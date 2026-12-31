@@ -1,0 +1,34 @@
+# Python environments, builds and caches
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage*
+htmlcov/
+.ipynb_checkpoints/
+
+# Local runs and large artifacts. Reviewed results under docs/results are tracked.
+/runs/
+/data/
+/models/
+/checkpoints/
+*.npz
+*.npy
+*.safetensors
+*.pt
+*.ckpt
+*.log
+
+# Editors and macOS
+.DS_Store
+.idea/
+.vscode/
