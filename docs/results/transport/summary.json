@@ -1,0 +1,41 @@
+{
+  "threshold": 0.07004875566196117,
+  "results": {
+    "unshifted": {
+      "hit": 1.0,
+      "alarm": 0.015,
+      "normal_mse": 0.0452227691539909,
+      "detected": 1.0
+    },
+    "same": {
+      "hit": 0.025,
+      "alarm": 1.0,
+      "normal_mse": 0.2895006791679112,
+      "detected": 1.0
+    },
+    "visible": {
+      "hit": 0.03,
+      "alarm": 1.0,
+      "normal_mse": 0.16752224225885526,
+      "detected": 1.0
+    },
+    "hidden": {
+      "hit": 0.035,
+      "alarm": 1.0,
+      "normal_mse": 0.16720120606304675,
+      "detected": 1.0
+    },
+    "both": {
+      "hit": 1.0,
+      "alarm": 0.015,
+      "normal_mse": 0.0452227691539909,
+      "detected": 1.0
+    },
+    "wrong": {
+      "hit": 0.02,
+      "alarm": 1.0,
+      "normal_mse": 0.2906177198295285,
+      "detected": 1.0
+    }
+  }
+}

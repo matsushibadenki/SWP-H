@@ -1,5 +1,7 @@
 # SWP-H 設計書
 
+[Rust・Metal統合設計と構築実験](rust-metal.md) · [360°-JEPAの応用](transport.md)
+
 [研究記録](experiments.md) · [ロードマップ](roadmap.md) · [English overview](../README.md) · [简体中文](../README.zh-CN.md)
 
 ## 研究の問い

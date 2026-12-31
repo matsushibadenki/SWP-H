@@ -1,0 +1,135 @@
+{
+  "first_seed": 8000,
+  "numpy": "1.25.2",
+  "platform": "macOS-27.3.1-arm64-arm-64bit",
+  "python": "3.10.18",
+  "stages": {
+    "censored": {
+      "cpu_us": 1.7166666666666668,
+      "traced_peak_bytes": 458,
+      "wall_p95_us": 2.3762308333333326,
+      "wall_us": 1.7131958333333333
+    },
+    "censored_local": {
+      "cpu_us": 198.9,
+      "traced_peak_bytes": 149092,
+      "wall_p95_us": 305.1159,
+      "wall_us": 198.7792
+    },
+    "clipped": {
+      "cpu_us": 1.6458333333333335,
+      "traced_peak_bytes": 458,
+      "wall_p95_us": 2.2760562499999994,
+      "wall_us": 1.6414916666666666
+    },
+    "compile": {
+      "cpu_us": 120.8125,
+      "traced_peak_bytes": 138344,
+      "wall_p95_us": 154.21355,
+      "wall_us": 121.5885
+    },
+    "count": {
+      "cpu_us": 1.7583333333333333,
+      "traced_peak_bytes": 458,
+      "wall_p95_us": 2.350639583333333,
+      "wall_us": 1.7505208333333333
+    },
+    "fit": {
+      "cpu_us": 448.0,
+      "traced_peak_bytes": 558000,
+      "wall_p95_us": 913.3839166666666,
+      "wall_us": 448.2498333333333
+    },
+    "guarded": {
+      "cpu_us": 1.9958333333333333,
+      "traced_peak_bytes": 458,
+      "wall_p95_us": 2.5457666666666667,
+      "wall_us": 1.9923583333333332
+    },
+    "guarded_local": {
+      "cpu_us": 197.60000000000002,
+      "traced_peak_bytes": 151748,
+      "wall_p95_us": 256.88957,
+      "wall_us": 197.525
+    },
+    "independent": {
+      "cpu_us": 2.5,
+      "traced_peak_bytes": 458,
+      "wall_p95_us": 3.367514583333333,
+      "wall_us": 2.485591666666667
+    },
+    "predict_error": {
+      "cpu_us": 58.95,
+      "traced_peak_bytes": 205912,
+      "wall_p95_us": 72.82938999999999,
+      "wall_us": 58.81875
+    },
+    "python_full": {
+      "cpu_us": 577.0,
+      "traced_peak_bytes": 1110412,
+      "wall_p95_us": 763.81885,
+      "wall_us": 576.7638333333334
+    },
+    "python_rsnn": {
+      "cpu_us": 356.6666666666667,
+      "traced_peak_bytes": 62600,
+      "wall_p95_us": 480.4758166666666,
+      "wall_us": 358.1318333333333
+    },
+    "recurrent": {
+      "cpu_us": 2.7916666666666665,
+      "traced_peak_bytes": 458,
+      "wall_p95_us": 3.31640375,
+      "wall_us": 2.787329166666667
+    },
+    "refractory": {
+      "cpu_us": 2.825,
+      "traced_peak_bytes": 458,
+      "wall_p95_us": 4.779360416666666,
+      "wall_us": 2.8210083333333333
+    },
+    "rust_local_same": {
+      "cpu_us": 203.2,
+      "traced_peak_bytes": 149327,
+      "wall_p95_us": 276.39677,
+      "wall_us": 204.95
+    },
+    "rust_rsnn_same": {
+      "cpu_us": 2.9291666666666667,
+      "traced_peak_bytes": 458,
+      "wall_p95_us": 3.1194791666666664,
+      "wall_us": 2.9158
+    },
+    "sensor_fixed": {
+      "cpu_us": 64.8,
+      "traced_peak_bytes": 262744,
+      "wall_p95_us": 74.06481,
+      "wall_us": 64.76249999999999
+    },
+    "sensor_rotate": {
+      "cpu_us": 84.9,
+      "traced_peak_bytes": 265632,
+      "wall_p95_us": 129.51708,
+      "wall_us": 84.8104
+    },
+    "spaced": {
+      "cpu_us": 1.95,
+      "traced_peak_bytes": 458,
+      "wall_p95_us": 2.95058875,
+      "wall_us": 1.9493041666666668
+    },
+    "validate_full": {
+      "cpu_us": 42.25,
+      "traced_peak_bytes": 1086688,
+      "wall_p95_us": 74.95081499999998,
+      "wall_us": 42.368750000000006
+    },
+    "validate_local": {
+      "cpu_us": 26.45,
+      "traced_peak_bytes": 54400,
+      "wall_p95_us": 33.18351999999999,
+      "wall_us": 26.33955
+    }
+  },
+  "windows": 32
+}

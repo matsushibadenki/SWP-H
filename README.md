@@ -6,7 +6,14 @@
 
 The CPU experiment holds a delayed input in memory, predicts a healthy readout, and uses prediction errors to select one of 64 weight matrices. A low-rank edit must improve validation error while preserving a specified input subspace. The original weights remain available for rollback. A separate delayed XOR task tests a circuit written directly from a specification.
 
-## Findings
+## Latest experiments
+
+- [Spiking control and cost](docs/controller-study.md) compares five training histories on the same 200 test seeds. Under three-tick bursts, a stabilized RSNN localized **91.3%** of faults, its fixed initialization **91.8%**, and a statistic suppressing sustained outliers **97.8%**. A refractory period helped on long bursts, but a simple spacing rule also worked. The study found no unique spiking advantage.
+- A Rust selector and local validation cut median CPU time from **577 to 203 µs** for selection through validation with matched settings. This excludes observation and training.
+- [Coordinate correspondence](docs/transport.md) tests known permutations in a synthetic control inspired by [360°-JEPA v4](https://arxiv.org/html/2612.22573v4).
+- [From scratch with Rust and Metal](docs/rust-metal.md) learns a small two-register machine by finite search and frequency counts. Apple M4 GPU inference matched Rust on 12,288 sequences. Integration with the continuous repair pipeline remains future work.
+
+## Initial findings
 
 On 200 synthetic trials with transient sensor noise, the trained controller found **84%** of rank-one faults and removed **68.7%** of held-out error on average. A clipped mean found **93%** and removed **76.0%**. These results leave the benefit of spiking control unproven.
 
@@ -28,6 +35,24 @@ python -m swph.experiment --followup
 ```
 
 The two runs write to `runs/main/` and `runs/followup/`. Each produces a training log, trial CSV, JSON summary and an example patch if a baseline edit passes validation under burst noise. Use `--seeds 5 --out runs/smoke` for a short run. To revisit the pilot seeds with the current comparison methods, use `--first-test 1000 --seeds 30 --out runs/pilot`.
+
+## Native experiments
+
+Run these commands from the project root after the Python setup. The Rust crate has no external dependencies. Build the release library before running the native Python tests. The CPU study uses macOS or Linux and a single OpenBLAS thread.
+
+```sh
+cargo test --offline
+cargo build --release --offline
+export OPENBLAS_NUM_THREADS=1
+python -m unittest -v
+python -m swph.study
+python -m swph.study --stable
+python -m swph.profile
+python -m swph.transport
+cargo run --release --offline --bin scratch
+```
+
+Outputs are under `runs/study/`, `runs/stable/`, `runs/profile.json` and `runs/transport/`. The checked-in trial CSVs for E4 and E5 use gzip. The Rust executable prints the model and scores. On a Metal-capable Mac with the macOS SDK, run `cargo run --release --offline --features metal --bin scratch` to compile the shader at runtime and check every output against the CPU.
 
 ## Research files
 

@@ -1,0 +1,9 @@
+Rust release, Apple M4, macOS arm64, Metal runtime validation
+cargo run --release --offline --features metal --bin scratch
+model=[1, 0, 2, 0, 1, 5, 6]
+width=8 exact=4096/4096 forced_write=2089/4096
+Metal matches all CPU predictions
+width=32 exact=4096/4096 forced_write=2062/4096
+Metal matches all CPU predictions
+width=128 exact=4096/4096 forced_write=2024/4096
+Metal matches all CPU predictions

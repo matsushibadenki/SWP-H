@@ -67,10 +67,11 @@ def propose(trial, bank, seed, protect=True, rank=1):
     residual = trial.labels(bank, "fit", seed) - trial.fit @ trial.damaged[bank]
     basis = trial.protected if protect else trial.protected[:, :0]
     patch = compile_patch(bank, trial.fit, residual, basis, rank)
-    candidate = patch.apply(trial.damaged)
+    # Validation only reads the selected bank. Keep the full copy for export.
+    candidate = trial.damaged[bank] + patch.left @ patch.right.T
     accepted, drift = validate(
         trial.damaged[bank],
-        candidate[bank],
+        candidate,
         trial.validation,
         trial.labels(bank, "validation", seed),
         trial.guard,
