@@ -2,6 +2,7 @@
 //! and the environment's masks remain private to generation and scoring.
 use super::*;
 pub mod long_run;
+pub mod switching_run;
 use std::{
     fs,
     io::{self, Write},

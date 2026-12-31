@@ -1,5 +1,21 @@
 use super::*;
 
+pub(super) type Signature = [[[i16; 4]; 4]; BANKS];
+pub(super) type Scores = [u32; BANKS];
+
+fn energy(observed: &Signature, reference: &Signature) -> Scores {
+    std::array::from_fn(|b| {
+        let mut sum = 0;
+        for s in 0..4 {
+            let [x, y, z, w]: [i32; 4] = std::array::from_fn(|j| {
+                i32::from(observed[b][s][j]) - i32::from(reference[b][s][j])
+            });
+            sum += 4 * ((x + z).pow(2) + (y + w).pow(2)) + 2 * ((x - z).pow(2) + (y - w).pow(2));
+        }
+        sum as u32
+    })
+}
+
 type Latent = [f64; 2];
 fn cpu(model: &Model, inputs: &[Input]) -> Vec<Latent> {
     let mut values = Vec::with_capacity(inputs.len() * BANKS);
@@ -36,6 +52,19 @@ impl Backend {
         cpu(model, inputs)
     }
 
+    pub(super) fn changes(
+        &mut self,
+        observed: &Signature,
+        references: &[Signature],
+    ) -> Vec<Scores> {
+        assert!((1..=6).contains(&references.len()));
+        #[cfg(all(target_os = "macos", feature = "metal"))]
+        if let Some(g) = &mut self.metal {
+            return g.changes(observed, references);
+        }
+        references.iter().map(|r| energy(observed, r)).collect()
+    }
+
     pub(super) fn compare(&mut self, model: &Model, inputs: &[Input]) -> f64 {
         let actual = self.predict(model, inputs);
         let reference = cpu(model, inputs);
@@ -69,6 +98,13 @@ mod gpu {
             gate: *const u32,
             out: *mut f32,
         ) -> i32;
+        fn swph_change_energy(
+            owner: *mut c_void,
+            observed: *const i16,
+            references: *const i16,
+            count: u32,
+            scores: *mut u32,
+        ) -> i32;
         fn swph_close_forecast(owner: *mut c_void);
     }
 
@@ -80,6 +116,30 @@ mod gpu {
             NonNull::new(unsafe { swph_open_forecast(src.as_ptr()) })
                 .map(Self)
                 .ok_or_else(|| "Metal device or pipeline unavailable".to_owned())
+        }
+
+        pub(super) fn changes(
+            &mut self,
+            observed: &Signature,
+            references: &[Signature],
+        ) -> Vec<Scores> {
+            const {
+                assert!(BANKS == 64);
+            }
+            let mut scores = vec![[0u32; BANKS]; references.len()];
+            // SAFETY: signatures are packed arrays of 1024 i16s. The bridge synchronously
+            // returns exactly 64 u32s per reference, and never retains these pointers.
+            let code = unsafe {
+                swph_change_energy(
+                    self.0.as_ptr(),
+                    observed.as_ptr().cast(),
+                    references.as_ptr().cast(),
+                    references.len() as u32,
+                    scores.as_mut_ptr().cast(),
+                )
+            };
+            assert_eq!(code, 0, "Metal change detection failed");
+            scores
         }
 
         pub(super) fn predict(&mut self, model: &Model, inputs: &[Input]) -> Vec<Latent> {

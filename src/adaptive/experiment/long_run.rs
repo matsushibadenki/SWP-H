@@ -111,9 +111,9 @@ impl Environments {
 
 // Scores are constant for each (true state, inferred state, x) triple.
 // Compress the independent test inputs into an exact frequency table.
-struct Test(Vec<(usize, usize, f64, f64)>);
+pub(super) struct Test(Vec<(usize, usize, f64, f64)>);
 impl Test {
-    fn new(model: &Model, rng: &mut Rng) -> Self {
+    pub(super) fn new(model: &Model, rng: &mut Rng) -> Self {
         let mut histogram = [0u32; 32];
         for _ in 0..128 {
             let x = rng.input(false);
@@ -136,7 +136,7 @@ impl Test {
                 .collect(),
         )
     }
-    fn mse(&self, w: &World, m: &Model) -> f64 {
+    pub(super) fn mse(&self, w: &World, m: &Model) -> f64 {
         let mut sum = 0.;
         for &(s, h, x, weight) in &self.0 {
             sum += weight
@@ -151,7 +151,7 @@ impl Test {
 }
 
 // A shared transient, including in validation, can masquerade as a real change.
-fn interfere(block: &mut Block, rng: &mut Rng) {
+pub(super) fn interfere(block: &mut Block, rng: &mut Rng) {
     if rng.next() & 3 != 0 {
         return;
     }

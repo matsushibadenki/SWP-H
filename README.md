@@ -6,6 +6,22 @@
 
 The CPU experiment holds a delayed input in memory, predicts a healthy readout, and uses prediction errors to select one of 64 weight matrices. A low-rank edit must improve validation error while preserving a specified input subspace. The original weights remain available for rollback. A separate delayed XOR task tests a circuit written directly from a specification.
 
+## Adaptive switching
+
+[E10](docs/switching.md) lets a Rust controller restore a snapshot, edit one local map, update several maps by regression or hold the current weights. It estimates the scale and persistence of a change using delivered observations. A Metal kernel compares the observed slopes against the current model, the last observation and up to four snapshots.
+
+Across six equally weighted synthetic conditions, switching reduced mean pre-update MSE by **7.84%** and CPU update time by **67.75%** versus E9 regression with recall. The error improvement depended on the fast, delayed condition. Across the other five, MSE increased by 1.80%. Selective regression with the same recall and hold rules performed about as well without the rank-one branch. A synchronous Metal dispatch per window was slower than CPU execution on the M4.
+
+```sh
+cargo run --release --offline --bin switching -- cpu
+python -m swph.switching_report runs/switching-cpu
+# Optional on macOS with Metal
+cargo run --release --offline --features metal --bin switching -- metal
+python -m swph.switching_report runs/switching-cpu --metal runs/switching-metal
+```
+
+[Results and paired comparisons](docs/results/switching/summary.json) cover 14 policies on 32 seeds with 256 windows each. CPU and Metal produced identical decision logs.
+
 ## Continual learning
 
 [E9](docs/continual.md) tests 12 policies over 256 windows in each of 32 synthetic environments under six schedules. The learner receives noisy feedback without change times or task IDs. It can recall up to four snapshots and predict the effect of a proposed edit before spending its single validation opportunity.

@@ -277,6 +277,9 @@ impl Learner {
     pub fn recall(&self, probe: &[Reading]) -> &Model {
         self.archive.nearest(&self.active, probe).0
     }
+    pub fn last_saved(&self) -> Option<u64> {
+        self.archive.slots.last().map(|m| m.revision)
+    }
     pub fn slots(&self) -> usize {
         self.archive.slots.len()
     }

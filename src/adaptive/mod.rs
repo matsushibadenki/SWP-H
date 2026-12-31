@@ -4,6 +4,7 @@ mod backend;
 mod checkpoint;
 mod continual;
 pub mod experiment;
+mod switching;
 use crate::{select_window, Rule, Window, BANKS, TICKS};
 pub use backend::Backend;
 
@@ -198,7 +199,7 @@ impl Model {
     }
 
     fn evaluate(&self, p: &Patch, guard: &[Reading], strict: bool) -> Option<(Bank, f64, bool)> {
-        if p.base != self.revision || guard.len() < 2 || p.bank >= BANKS {
+        if p.base != self.revision || p.bank >= BANKS {
             return None;
         }
         let old = self.banks[p.bank];
@@ -211,12 +212,26 @@ impl Model {
                 }
             }
         }
+        Self::validate(old, new, p.bank, self.gate, guard, strict)
+    }
+
+    fn validate(
+        old: Bank,
+        new: Bank,
+        bank: usize,
+        gate: [u32; 3],
+        guard: &[Reading],
+        strict: bool,
+    ) -> Option<(Bank, f64, bool)> {
+        if guard.len() < 2 {
+            return None;
+        }
         // Paired gains on fresh observations. Welford's algorithm avoids
         // cancellation near zero. The multiplier is a heuristic, not a p-value.
         let (mut original, mut mean, mut m2) = (0., 0., 0.);
         for (i, obs) in guard.iter().enumerate() {
-            let s = state(self.gate, &obs.input);
-            let y = obs.aligned(p.bank);
+            let s = state(gate, &obs.input);
+            let y = obs.aligned(bank);
             let before = distance(old.predict(s, obs.input.x), y);
             let gain = before - distance(new.predict(s, obs.input.x), y);
             let d = gain - mean;
