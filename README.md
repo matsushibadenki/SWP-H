@@ -6,6 +6,18 @@
 
 The CPU experiment holds a delayed input in memory, predicts a healthy readout, and uses prediction errors to select one of 64 weight matrices. A low-rank edit must improve validation error while preserving a specified input subspace. The original weights remain available for rollback. A separate delayed XOR task tests a circuit written directly from a specification.
 
+## Comparing verification timing
+
+E16 uses eight independent observations reserved for verification. It compares verifying a suspicious candidate in the same delivery with waiting for the next delivery, under the same budget. Across nine conditions with missing observations, same-delivery verification recovered in 594 of 1,152 stable periods versus 547 with next-delivery verification. After three stable observations arrived, the mean censored wait was 4.89 versus 5.38 windows. The baseline without extra verification recovered in 612 periods and waited 4.55 windows. [Study and results](docs/holdout.md)
+
+```sh
+cargo run --release --offline --bin holdout -- cpu
+python -m swph.holdout_report runs/holdout-cpu
+# Optional on macOS with Metal
+cargo run --release --offline --features metal --bin holdout -- metal
+python -m swph.holdout_report runs/holdout-cpu --metal runs/holdout-metal
+```
+
 ## Separating expiry rules
 
 E15 separates the seven-window deadline from expiry triggered by unfavorable new observations. It crosses three stable-period lengths with four outage positions and compares selective partial verification under the same budget. In 12-window stable periods, unfavorable feedback raised recovery from 32 to 46 of 512 periods when the deadline was active. Adding the deadline to unfavorable-feedback expiry lowered mean worst-16-window MSE across all conditions from 0.087864 to 0.087612. Verifying only candidates with strong unfavorable evidence reached 995 of 1,536 periods, compared with 996 for the baseline and 936 when every outage required verification. [Study and results](docs/expiry.md)

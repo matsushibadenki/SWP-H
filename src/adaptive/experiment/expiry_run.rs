@@ -2,7 +2,9 @@
 use super::long_run::{interfere, Test};
 use super::switching_run::{Regime, Schedule as Generator};
 use super::*;
-use crate::adaptive::coverage::{Controls, Expiry, Learner, PartialCheck, Schedule, Tick};
+use crate::adaptive::coverage::{
+    Controls, Expiry, Learner, PartialCheck, ProbeTiming, Schedule, Tick,
+};
 use std::{collections::VecDeque, time::Instant};
 
 const WINDOWS: usize = 512;
@@ -15,6 +17,7 @@ const OFF: Controls = Controls {
     persistence: false,
     validation: false,
     partial: PartialCheck::Off,
+    probe_timing: ProbeTiming::LegacyNext,
 };
 const BOTH: Controls = Controls {
     expiry: Expiry::Both,
@@ -84,7 +87,7 @@ fn stable_length(t: usize, length: usize) -> bool {
     (START..START + length).contains(&(t % CYCLE))
 }
 
-fn worlds(base: &World, seed: usize) -> (Vec<World>, [World; 4]) {
+pub(super) fn worlds(base: &World, seed: usize) -> (Vec<World>, [World; 4]) {
     let mut generator = Generator::new(base.clone(), Rng(seed as u64 + 10_000_000));
     let mut durations = Rng(seed as u64 + 20_000_000);
     let mut novelty = Rng(seed as u64 + 30_000_000);

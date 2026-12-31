@@ -40,12 +40,27 @@ pub(super) enum PartialCheck {
     AfterGap,
 }
 
+#[derive(Clone, Copy, Default, PartialEq)]
+pub(super) enum ProbeTiming {
+    #[default]
+    LegacyNext,
+    SameDelivery,
+    NextDelivery,
+}
+
+#[derive(Clone, Copy)]
+struct PendingProbe {
+    banks: [usize; PROBE_BANKS],
+    paid: bool,
+}
+
 #[derive(Clone, Copy, Default)]
 pub(super) struct Controls {
     pub expiry: Expiry,
     pub persistence: bool,
     pub validation: bool,
     pub partial: PartialCheck,
+    pub probe_timing: ProbeTiming,
 }
 
 #[derive(Clone, Copy, Default, PartialEq)]
@@ -277,6 +292,9 @@ pub(super) struct Tick {
     pub expire_deadline: bool,
     pub expire_adverse: bool,
     pub partial: u8, // 1 = attempted and rejected, 2 = passed
+    pub probe_reserved: bool,
+    pub probe_charged: bool,
+    pub same_delivery: bool,
 }
 
 pub(super) struct Learner {
@@ -291,7 +309,7 @@ pub(super) struct Learner {
     last_delivery: Option<usize>,
     adverse_at: Option<usize>,
     gap_unchecked: bool,
-    probe: Option<[usize; PROBE_BANKS]>,
+    probe: Option<PendingProbe>,
 }
 
 impl Learner {
@@ -321,6 +339,17 @@ impl Learner {
         anchor: &Model,
         now: usize,
         packet: Option<(usize, &[Reading], &[Reading])>,
+        backend: &mut Backend,
+    ) -> Tick {
+        self.advance_with_holdout(anchor, now, packet, &[], backend)
+    }
+
+    pub fn advance_with_holdout(
+        &mut self,
+        anchor: &Model,
+        now: usize,
+        packet: Option<(usize, &[Reading], &[Reading])>,
+        holdout: &[Reading],
         backend: &mut Backend,
     ) -> Tick {
         if self.last_delivery.is_some_and(|t| now - t == DELIVERY_GAP) {
@@ -354,27 +383,26 @@ impl Learner {
             || now - source <= 1
             || self.monitor.quiet >= 32
             || elapsed >= 16;
-        let available = self.credit >= 4;
+        // Reserve room for a possible check before training the first
+        // candidate after a gap. Both paired timings use this admission rule.
+        let reserve = self.gap_unchecked && self.controls.probe_timing != ProbeTiming::LegacyNext;
+        let available = self.credit >= 4 + usize::from(reserve);
         let mut tick = Tick {
             observation,
             ..Tick::default()
         };
-        if let Some(banks) = self.probe.take() {
-            // Every arrival supplies three credits, enough for this one-credit
-            // verification. It uses guard rows from a different packet.
-            self.credit -= 1;
-            let passed = supports_candidate(
-                &self.forecast.staging.active,
-                anchor,
-                guard,
-                &banks,
-                PROBE_ROWS,
-            );
-            tick.partial = if passed { 2 } else { 1 };
-            if !passed {
-                self.forecast.last = None;
-                self.forecast.serving.enabled = false;
+        if let Some(probe) = self.probe.take() {
+            if !probe.paid {
+                // Every arrival supplies at least one verification credit.
+                self.credit -= 1;
+                tick.probe_charged = true;
             }
+            let rows = if self.controls.probe_timing == ProbeTiming::LegacyNext {
+                guard
+            } else {
+                holdout
+            };
+            self.check_probe(anchor, rows, &probe.banks, &mut tick);
             self.forecast.advance(now, None, backend);
         } else if available && self.validation == Validation::Verify {
             self.credit -= 4;
@@ -408,11 +436,53 @@ impl Learner {
             self.gap_unchecked = false;
             let (banks, suspicious) = self.probe_banks(anchor, now, source);
             if suspicious {
-                self.probe = Some(banks);
-                self.forecast.serving.enabled = false;
+                self.schedule_probe(anchor, holdout, banks, &mut tick);
             }
         }
         tick
+    }
+
+    fn schedule_probe(
+        &mut self,
+        anchor: &Model,
+        holdout: &[Reading],
+        banks: [usize; PROBE_BANKS],
+        tick: &mut Tick,
+    ) {
+        let paid = self.controls.probe_timing != ProbeTiming::LegacyNext && self.credit > 0;
+        if paid {
+            self.credit -= 1;
+            tick.probe_charged = true;
+        }
+        if paid && self.controls.probe_timing == ProbeTiming::SameDelivery {
+            self.check_probe(anchor, holdout, &banks, tick);
+            tick.same_delivery = true;
+        } else {
+            self.probe = Some(PendingProbe { banks, paid });
+            self.forecast.serving.enabled = false;
+            tick.probe_reserved = true;
+        }
+    }
+
+    fn check_probe(
+        &mut self,
+        anchor: &Model,
+        rows: &[Reading],
+        banks: &[usize; PROBE_BANKS],
+        tick: &mut Tick,
+    ) {
+        let passed = supports_candidate(
+            &self.forecast.staging.active,
+            anchor,
+            rows,
+            banks,
+            PROBE_ROWS,
+        );
+        tick.partial = if passed { 2 } else { 1 };
+        if !passed {
+            self.forecast.last = None;
+            self.forecast.serving.enabled = false;
+        }
     }
 
     fn probe_banks(
@@ -680,7 +750,10 @@ mod tests {
                 ..Controls::default()
             },
         );
-        learner.probe = Some(std::array::from_fn(|i| i));
+        learner.probe = Some(PendingProbe {
+            banks: std::array::from_fn(|i| i),
+            paid: false,
+        });
         learner.credit = 4;
         let tick = learner.advance(&anchor, 6, Some((3, &[], &[])), &mut Backend::default());
         assert_eq!(tick.partial, 1);
@@ -715,6 +788,70 @@ mod tests {
             learner.expire(14, &mut tick);
             assert_eq!(tick.expire_deadline, rule == Expiry::Deadline);
             assert_eq!(tick.expire_adverse, rule == Expiry::Adverse);
+        }
+    }
+    #[test]
+    fn same_and_next_delivery_use_the_same_credit_and_disjoint_probe_rows() {
+        let anchor = Model {
+            gate: [1, 0, 2],
+            banks: [Bank::ZERO; BANKS],
+            revision: 0,
+        };
+        let probe_rows: Vec<_> = (0..PROBE_ROWS)
+            .map(|_| Reading {
+                input: Input {
+                    tokens: [2; WIDTH],
+                    x: 1.,
+                },
+                channels: [[0.5; 4]; BANKS],
+                frame: 0,
+            })
+            .collect();
+        for timing in [ProbeTiming::SameDelivery, ProbeTiming::NextDelivery] {
+            let mut learner = Learner::with_controls(
+                &anchor,
+                Schedule::Rotate,
+                Controls {
+                    expiry: Expiry::Both,
+                    partial: PartialCheck::Suspicious,
+                    probe_timing: timing,
+                    ..Controls::default()
+                },
+            );
+            learner.forecast.staging.active.banks.fill(Bank {
+                offset: [[0.; 4]; 4],
+                slope: [[0.5; 4]; 4],
+            });
+            learner.forecast.last = Some(super::super::lifetime::Forecast {
+                source: 3,
+                current: true,
+                validity: [1.; super::super::lifetime::H],
+                ..Default::default()
+            });
+            learner.forecast.serving.enabled = true;
+            learner.credit = 1;
+            let mut tick = Tick::default();
+            learner.schedule_probe(&anchor, &probe_rows, std::array::from_fn(|b| b), &mut tick);
+            assert_eq!(learner.credit, 0);
+            assert!(tick.probe_charged);
+            if timing == ProbeTiming::SameDelivery {
+                assert_eq!(tick.partial, 2);
+                assert!(learner.forecast.serving.enabled);
+            } else {
+                assert_eq!(tick.partial, 0);
+                assert!(!learner.forecast.serving.enabled);
+                // Only the separate probe rows can establish support.
+                let next = learner.advance_with_holdout(
+                    &anchor,
+                    7,
+                    Some((4, &[], &[])),
+                    &probe_rows,
+                    &mut Backend::default(),
+                );
+                assert_eq!(next.partial, 2);
+                assert!(!next.probe_charged);
+                assert!(!next.train);
+            }
         }
     }
 }
