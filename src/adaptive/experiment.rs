@@ -1,6 +1,7 @@
 //! A synthetic world exposes noisy delayed observations. Exact future values
 //! and the environment's masks remain private to generation and scoring.
 use super::*;
+pub mod long_run;
 use std::{
     fs,
     io::{self, Write},
@@ -60,6 +61,7 @@ enum Case {
     Protected,
 }
 
+#[derive(Clone)]
 struct World([Bank; BANKS]);
 impl World {
     fn new(rng: &mut Rng) -> Self {

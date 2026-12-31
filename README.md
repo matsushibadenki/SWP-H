@@ -6,6 +6,22 @@
 
 The CPU experiment holds a delayed input in memory, predicts a healthy readout, and uses prediction errors to select one of 64 weight matrices. A low-rank edit must improve validation error while preserving a specified input subspace. The original weights remain available for rollback. A separate delayed XOR task tests a circuit written directly from a specification.
 
+## Continual learning
+
+[E9](docs/continual.md) tests 12 policies over 256 windows in each of 32 synthetic environments under six schedules. The learner receives noisy feedback without change times or task IDs. It can recall up to four snapshots and predict the effect of a proposed edit before spending its single validation opportunity.
+
+On the standard schedule, recall reduced the integrated model’s mean **pre-update MSE by 34.8%** compared with removing memory. When a previous regime returned, the mean wait to reach MSE ≤ 0.003 fell from 6.28 windows without memory to 1.00. Clipped scores and a direct gain estimate performed as well as the spiking controller with learned gain correction. Updating all 64 readouts with regression and recall had the lowest error in five schedules, with a larger write budget. With changes every four windows and feedback three windows late, the frozen model won.
+
+```sh
+cargo run --release --offline --bin continual -- cpu
+python -m swph.continual_report runs/continual-cpu
+# Optional on macOS with Metal
+cargo run --release --offline --features metal --bin continual -- metal
+python -m swph.continual_report runs/continual-metal --compare-cpu runs/continual-cpu
+```
+
+[Results](docs/results/continual/summary.json) include paired intervals, historical recall, candidate forecasts and the cost of deploying stale updates.
+
 ## Integrated experiment
 
 [The E8 model](docs/adaptive.md) learns a state machine and 64 continuous readouts from scratch. Metal predicts a two-dimensional signal before the next reading arrives. Rust uses the residual to select two groups, runs a recurrent spiking controller on 16 candidates, and validates one rank-one update against fresh observations. No backpropagation, pretrained weights or test scores enter the update.

@@ -30,6 +30,15 @@ fn select_window<const N: usize>(
     scale: f64,
     weights: [f64; 3],
 ) -> usize {
+    first_max(&score_window(e, rule, scale, weights))
+}
+
+fn score_window<const N: usize>(
+    e: &[[f64; N]; TICKS],
+    rule: Rule,
+    scale: f64,
+    weights: [f64; 3],
+) -> [f64; N] {
     use Rule::*;
     let mut score = [0.; N];
     match rule {
@@ -127,7 +136,7 @@ fn select_window<const N: usize>(
             }
         }
     }
-    first_max(&score)
+    score
 }
 
 /// Returns the selected bank or -1 for an invalid selector/shape.

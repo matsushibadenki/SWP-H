@@ -2,6 +2,7 @@
 //! The learner never receives the simulator, the true state or the scoring set.
 mod backend;
 mod checkpoint;
+mod continual;
 pub mod experiment;
 use crate::{select_window, Rule, Window, BANKS, TICKS};
 pub use backend::Backend;
@@ -189,6 +190,14 @@ impl Model {
     }
 
     fn commit(&mut self, p: &Patch, guard: &[Reading], strict: bool) -> Option<Undo> {
+        let (new, _, pass) = self.evaluate(p, guard, strict)?;
+        if !pass {
+            return None;
+        }
+        self.install(p.bank, new)
+    }
+
+    fn evaluate(&self, p: &Patch, guard: &[Reading], strict: bool) -> Option<(Bank, f64, bool)> {
         if p.base != self.revision || guard.len() < 2 || p.bank >= BANKS {
             return None;
         }
@@ -217,20 +226,24 @@ impl Model {
         }
         let n = guard.len() as f64;
         let noise = (m2.max(0.) / (n * (n - 1.))).sqrt();
-        if !mean.is_finite()
-            || !m2.is_finite()
-            || !original.is_finite()
-            || mean <= 0.05 * original / n
-            || (strict && mean <= 2.5 * noise)
-            || new.offset != old.offset
+        if !mean.is_finite() || !m2.is_finite() || !original.is_finite() || new.offset != old.offset
         {
             return None;
         }
+        Some((
+            new,
+            mean,
+            mean > 0.05 * original / n && (!strict || mean > 2.5 * noise),
+        ))
+    }
+
+    fn install(&mut self, bank: usize, new: Bank) -> Option<Undo> {
+        let old = self.banks[bank];
         self.revision = self.revision.checked_add(1)?;
-        self.banks[p.bank] = new;
+        self.banks[bank] = new;
         Some(Undo {
             revision: self.revision,
-            bank: p.bank,
+            bank,
             old,
         })
     }
@@ -323,6 +336,19 @@ impl Model {
         inputs: &[Input],
         feedback: Option<&[Reading]>,
     ) -> Option<usize> {
+        choose(
+            self.evidence(backend, inputs, feedback, policy == Policy::NoForecast)?,
+            policy,
+        )
+    }
+
+    fn evidence(
+        &self,
+        backend: &mut Backend,
+        inputs: &[Input],
+        feedback: Option<&[Reading]>,
+        suppress: bool,
+    ) -> Option<Window> {
         if inputs.len() != TICKS {
             return None;
         }
@@ -335,7 +361,7 @@ impl Model {
         for (t, row) in feedback.iter().enumerate() {
             for b in 0..BANKS {
                 let z = project(row.aligned(b));
-                let p = if policy == Policy::NoForecast {
+                let p = if suppress {
                     [0.; 2]
                 } else {
                     predicted[t * BANKS + b]
@@ -353,7 +379,7 @@ impl Model {
                 *x /= denom;
             }
         }
-        choose(e, policy)
+        Some(e)
     }
 }
 

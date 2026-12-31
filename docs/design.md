@@ -1,6 +1,6 @@
 # SWP-H 設計書
 
-[E8 現在の統合実装](adaptive.md)
+[E9 継続学習と修正効果の事前予測](continual.md) · [E8 統合実装](adaptive.md)
 
 [Rust・Metal統合設計と構築実験](rust-metal.md) · [360°-JEPAの応用](transport.md)
 
