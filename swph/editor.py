@@ -1,4 +1,5 @@
 """One candidate, one validation decision. Arrays use row-vector conventions."""
+
 from dataclasses import dataclass
 
 import numpy as np
@@ -13,10 +14,16 @@ class Patch:
     def apply(self, base):
         if not 0 <= self.bank < len(base):
             raise IndexError(self.bank)
-        if (self.left.shape, self.right.shape) != ((base.shape[1],), (base.shape[2],)):
+        if (
+            self.left.ndim != 2
+            or self.right.ndim != 2
+            or self.left.shape[0] != base.shape[1]
+            or self.right.shape[0] != base.shape[2]
+            or self.left.shape[1] != self.right.shape[1]
+        ):
             raise ValueError("incompatible patch")
         candidate = base.copy()
-        candidate[self.bank] += np.outer(self.left, self.right)
+        candidate[self.bank] += self.left @ self.right.T
         return candidate
 
     def save(self, path):
@@ -28,9 +35,14 @@ class Patch:
             return cls(int(data["bank"].item()), data["left"], data["right"])
 
 
-def compile_patch(bank, x, residual, protected):
-    """Fit the dominant residual component with a ridge-regularized direction."""
-    direction = np.linalg.svd(residual, full_matrices=False)[2][0]
+def compile_patch(bank, x, residual, protected, rank=1):
+    """Fit leading residual components with ridge-regularized directions."""
+    _, singular, vt = np.linalg.svd(residual, full_matrices=False)
+    if rank is None:
+        rank = max(1, min(4, int(np.sum(singular > 0.35 * singular[0]))))
+    if not 1 <= rank <= min(residual.shape):
+        raise ValueError("invalid patch rank")
+    direction = vt[:rank].T
     # protected columns must form an orthonormal basis.
     design = x - (x @ protected) @ protected.T
     gram = design.T @ design + 0.5 * np.eye(x.shape[1])
@@ -40,7 +52,7 @@ def compile_patch(bank, x, residual, protected):
 
 
 def mse(a, b):
-    return float(np.mean((a - b)**2))
+    return float(np.mean((a - b) ** 2))
 
 
 def validate(before, after, x, desired, guard):
@@ -51,12 +63,16 @@ def validate(before, after, x, desired, guard):
     return bool(accepted), drift
 
 
-def propose(trial, bank, seed, protect=True):
+def propose(trial, bank, seed, protect=True, rank=1):
     residual = trial.labels(bank, "fit", seed) - trial.fit @ trial.damaged[bank]
     basis = trial.protected if protect else trial.protected[:, :0]
-    patch = compile_patch(bank, trial.fit, residual, basis)
+    patch = compile_patch(bank, trial.fit, residual, basis, rank)
     candidate = patch.apply(trial.damaged)
-    accepted, drift = validate(trial.damaged[bank], candidate[bank],
-                               trial.validation, trial.labels(bank, "validation", seed),
-                               trial.guard)
+    accepted, drift = validate(
+        trial.damaged[bank],
+        candidate[bank],
+        trial.validation,
+        trial.labels(bank, "validation", seed),
+        trial.guard,
+    )
     return patch, accepted, drift

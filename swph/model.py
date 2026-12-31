@@ -1,11 +1,12 @@
 """Synthetic delayed read task and an independent latent observer."""
+
 from dataclasses import dataclass
 
 import numpy as np
 
 BANKS, WIDTH, OUT = 64, 64, 32
 LATENT, KEEP, STEPS = 8, 16, 16
-RANK = {"single": 1, "bursts": 1, "rank4": 4, "healthy": 0}
+RANK = {"single": 1, "bursts": 1, "rank4": 4, "blind": 1, "healthy": 0}
 
 
 def remember(tokens, write):
@@ -26,7 +27,11 @@ def delayed_xor():
         hidden = np.maximum(0, w @ np.stack([first, bits[-1]]))
         return int(np.sum(hidden.sum(axis=0) == (bits[0] ^ bits[-1])))
 
-    return {"sequences": bits.shape[1], "selective": correct(h), "last": correct(bits[-2])}
+    return {
+        "sequences": bits.shape[1],
+        "selective": correct(h),
+        "last": correct(bits[-2]),
+    }
 
 
 @dataclass(frozen=True)
@@ -56,7 +61,7 @@ def latent_error(context, forecast, observed):
     return energy / np.maximum(np.median(energy, axis=1, keepdims=True), 1e-12)
 
 
-def make_trial(seed, scenario):
+def make_trial(seed, scenario, mixed=False):
     # Separate streams keep all scenarios paired, including the zero-fault control.
     streams = np.random.SeedSequence(seed).spawn(5)
     model, fault_rng, monitor, noise, data = map(np.random.default_rng, streams)
@@ -71,25 +76,35 @@ def make_trial(seed, scenario):
         # Equal Frobenius norm for both ranks. The editor never sees these factors.
         left = np.linalg.qr(fault_rng.normal(size=(WIDTH - KEEP, 4)))[0]
         right = np.linalg.qr(fault_rng.normal(size=(OUT, 4)))[0]
+        if scenario == "blind":
+            right[:LATENT, 0] = 0
+            right[:, 0] /= np.linalg.norm(right[:, 0])
         delta = basis[:, KEEP:] @ left[:, :rank] @ right[:, :rank].T
         damaged[fault] += 2.5 * delta / np.sqrt(rank)
     clean.setflags(write=False)
     damaged.setflags(write=False)
 
-    # Healthy context -> eight readout coordinates per bank, fitted once by ridge.
+    # Same eight-dimensional observation budget. Fixed projection across trials.
+    if mixed:
+        projection = np.linalg.qr(np.random.default_rng(71).normal(size=(OUT, LATENT)))[
+            0
+        ]
+        normal, current = clean @ projection, damaged @ projection
+    else:
+        normal, current = clean[:, :, :LATENT], damaged[:, :, :LATENT]
     train = monitor.normal(size=(96, WIDTH))
-    targets = train @ clean[:, :, :LATENT].transpose(1, 0, 2).reshape(WIDTH, -1)
+    targets = train @ normal.transpose(1, 0, 2).reshape(WIDTH, -1)
     targets += monitor.normal(0, 0.16, targets.shape)
     forecast = np.linalg.solve(train.T @ train + np.eye(WIDTH), train.T @ targets)
     tokens = monitor.normal(size=(5, STEPS, WIDTH))
     state = remember(tokens, [1, 0, 0, 0, 0])
-    observed = (state @ damaged[:, :, :LATENT]).transpose(1, 0, 2)
+    observed = (state @ current).transpose(1, 0, 2)
     observed += monitor.normal(0, 0.16, observed.shape)
     if scenario != "single":
         # Instrument noise only. It does not change weights or supervision.
         for bank in noise.choice(BANKS, 6, replace=False):
             start = int(noise.integers(STEPS - 2))
-            observed[start:start+3, bank] += noise.normal(0, 1.5, (3, LATENT))
+            observed[start : start + 3, bank] += noise.normal(0, 1.5, (3, LATENT))
 
     def inputs(n):
         return data.normal(size=(n, WIDTH))
@@ -97,7 +112,16 @@ def make_trial(seed, scenario):
     def safe_inputs(n):
         return data.normal(size=(n, KEEP)) @ protected.T
 
-    return Trial(clean, damaged, protected, fault,
-                 latent_error(state, forecast, observed),
-                 latent_error(tokens[-1], forecast, observed),
-                 inputs(40), inputs(48), safe_inputs(32), inputs(128), safe_inputs(128))
+    return Trial(
+        clean,
+        damaged,
+        protected,
+        fault,
+        latent_error(state, forecast, observed),
+        latent_error(tokens[-1], forecast, observed),
+        inputs(40),
+        inputs(48),
+        safe_inputs(32),
+        inputs(128),
+        safe_inputs(128),
+    )
