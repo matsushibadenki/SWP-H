@@ -6,6 +6,18 @@
 
 The CPU experiment holds a delayed input in memory, predicts a healthy readout, and uses prediction errors to select one of 64 weight matrices. A low-rank edit must improve validation error while preserving a specified input subspace. The original weights remain available for rollback. A separate delayed XOR task tests a circuit written directly from a specification.
 
+## Separating expiry rules
+
+E15 separates the seven-window deadline from expiry triggered by unfavorable new observations. It crosses three stable-period lengths with four outage positions and compares selective partial verification under the same budget. In 12-window stable periods, unfavorable feedback raised recovery from 32 to 46 of 512 periods when the deadline was active. Adding the deadline to unfavorable-feedback expiry lowered mean worst-16-window MSE across all conditions from 0.087864 to 0.087612. Verifying only candidates with strong unfavorable evidence reached 995 of 1,536 periods, compared with 996 for the baseline and 936 when every outage required verification. [Study and results](docs/expiry.md)
+
+```sh
+cargo run --release --offline --bin expiry -- cpu
+python -m swph.expiry_report runs/expiry-cpu
+# Optional on macOS with Metal
+cargo run --release --offline --features metal --bin expiry -- metal
+python -m swph.expiry_report runs/expiry-cpu --metal runs/expiry-metal
+```
+
 ## Expiring stale candidates
 
 E14 compares age-aware expiry, persistence checks for state-independent changes, and post-gap validation with the same monitoring and candidate-training budget. With a fixed three-window delay and short stable periods, expiry raised recovery from 106 to 111 of 128 periods. The mean worst-16-window MSE fell from 0.090712 to 0.088342, and its 95% difference interval includes zero. An extra validation pass after missing feedback reduced short-period recovery. [Study and results](docs/validation.md)

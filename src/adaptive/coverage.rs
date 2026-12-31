@@ -9,12 +9,43 @@ const ALL: u64 = u64::MAX;
 const SAMPLES: usize = 16;
 const DELIVERY_GAP: usize = 5;
 const MAX_LEAD: usize = 7;
+const PROBE_BANKS: usize = 8;
+const PROBE_ROWS: usize = 8;
+
+#[derive(Clone, Copy, Default, PartialEq)]
+pub(super) enum Expiry {
+    #[default]
+    None,
+    Deadline,
+    Adverse,
+    Both,
+}
+
+impl Expiry {
+    fn deadline(self) -> bool {
+        matches!(self, Self::Deadline | Self::Both)
+    }
+
+    fn adverse(self) -> bool {
+        matches!(self, Self::Adverse | Self::Both)
+    }
+}
+
+#[derive(Clone, Copy, Default, PartialEq)]
+pub(super) enum PartialCheck {
+    #[default]
+    Off,
+    Suspicious,
+    EvidenceOnly,
+    AfterGap,
+}
 
 #[derive(Clone, Copy, Default)]
 pub(super) struct Controls {
-    pub expiry: bool,
+    pub expiry: Expiry,
     pub persistence: bool,
     pub validation: bool,
+    pub partial: PartialCheck,
 }
 
 #[derive(Clone, Copy, Default, PartialEq)]
@@ -200,7 +231,7 @@ impl Monitor {
                     }
                     if changed {
                         result.detected |= 1 << b;
-                        if let Some((candidate, _)) = options.filter(|(_, c)| c.expiry) {
+                        if let Some((candidate, _)) = options.filter(|(_, c)| c.expiry.adverse()) {
                             let excess = (0..4)
                                 .filter(|&s| present & (1 << s) != 0)
                                 .map(|s| {
@@ -243,6 +274,9 @@ pub(super) struct Tick {
     pub train: bool,
     pub validation: u8, // 1 = attempted and rejected, 2 = passed
     pub expired: bool,
+    pub expire_deadline: bool,
+    pub expire_adverse: bool,
+    pub partial: u8, // 1 = attempted and rejected, 2 = passed
 }
 
 pub(super) struct Learner {
@@ -256,6 +290,8 @@ pub(super) struct Learner {
     validation: Validation,
     last_delivery: Option<usize>,
     adverse_at: Option<usize>,
+    gap_unchecked: bool,
+    probe: Option<[usize; PROBE_BANKS]>,
 }
 
 impl Learner {
@@ -275,6 +311,8 @@ impl Learner {
             validation: Validation::Clear,
             last_delivery: None,
             adverse_at: None,
+            gap_unchecked: false,
+            probe: None,
         }
     }
 
@@ -285,16 +323,21 @@ impl Learner {
         packet: Option<(usize, &[Reading], &[Reading])>,
         backend: &mut Backend,
     ) -> Tick {
-        if self.controls.validation && self.last_delivery.is_some_and(|t| now - t == DELIVERY_GAP) {
-            self.validation = Validation::Prepare;
-            self.forecast.serving.enabled = false;
+        if self.last_delivery.is_some_and(|t| now - t == DELIVERY_GAP) {
+            if self.controls.validation {
+                self.validation = Validation::Prepare;
+                self.forecast.serving.enabled = false;
+            }
+            if self.controls.partial != PartialCheck::Off {
+                self.gap_unchecked = true;
+                self.probe = None;
+            }
         }
         let Some((source, edit, guard)) = packet else {
             self.forecast.advance(now, None, backend);
-            return Tick {
-                expired: self.expire(now),
-                ..Tick::default()
-            };
+            let mut tick = Tick::default();
+            self.expire(now, &mut tick);
+            return tick;
         };
         self.last_delivery = Some(now);
         let options = Some((&self.forecast.staging.active, self.controls));
@@ -316,7 +359,24 @@ impl Learner {
             observation,
             ..Tick::default()
         };
-        if available && self.validation == Validation::Verify {
+        if let Some(banks) = self.probe.take() {
+            // Every arrival supplies three credits, enough for this one-credit
+            // verification. It uses guard rows from a different packet.
+            self.credit -= 1;
+            let passed = supports_candidate(
+                &self.forecast.staging.active,
+                anchor,
+                guard,
+                &banks,
+                PROBE_ROWS,
+            );
+            tick.partial = if passed { 2 } else { 1 };
+            if !passed {
+                self.forecast.last = None;
+                self.forecast.serving.enabled = false;
+            }
+            self.forecast.advance(now, None, backend);
+        } else if available && self.validation == Validation::Verify {
             self.credit -= 4;
             let passed = guard_supports(&self.forecast.staging.active, anchor, guard);
             tick.validation = if passed { 2 } else { 1 };
@@ -343,39 +403,116 @@ impl Learner {
             self.reset_on_resume |= !ready || tick.observation.detected != 0;
             self.forecast.advance(now, None, backend);
         }
-        tick.expired = self.expire(now);
+        self.expire(now, &mut tick);
+        if self.gap_unchecked && self.forecast.serving.enabled {
+            self.gap_unchecked = false;
+            let (banks, suspicious) = self.probe_banks(anchor, now, source);
+            if suspicious {
+                self.probe = Some(banks);
+                self.forecast.serving.enabled = false;
+            }
+        }
         tick
     }
 
-    fn expire(&mut self, now: usize) -> bool {
-        let eligible = self.forecast.last.as_ref().is_some_and(|last| {
-            !self.controls.expiry
-                || (now + 1 - last.source <= MAX_LEAD
-                    && self.adverse_at.is_none_or(|stamp| last.source > stamp))
+    fn probe_banks(
+        &self,
+        anchor: &Model,
+        now: usize,
+        source: usize,
+    ) -> ([usize; PROBE_BANKS], bool) {
+        let candidate = &self.forecast.staging.active;
+        let mut ranked = std::array::from_fn::<_, BANKS, _>(|b| {
+            let prior = &anchor.banks[b].slope;
+            let current = &candidate.banks[b].slope;
+            let changed = (0..4).map(|s| distance(prior[s], current[s])).sum::<f64>() / 4.;
+            let risk = self.monitor.previous[b]
+                .filter(|snapshot| snapshot.source == source)
+                .map_or(0., |snapshot| {
+                    (0..4)
+                        .filter(|&s| snapshot.present & (1 << s) != 0)
+                        .map(|s| {
+                            distance(snapshot.slope[s], current[s])
+                                - distance(snapshot.slope[s], prior[s])
+                        })
+                        .sum::<f64>()
+                        / f64::from(snapshot.present.count_ones().max(1))
+                });
+            (b, changed, risk)
         });
-        let expired =
-            self.forecast.serving.enabled && (!eligible || self.validation != Validation::Clear);
-        self.forecast.serving.enabled &= eligible && self.validation == Validation::Clear;
-        expired
+        let suspicious = match self.controls.partial {
+            PartialCheck::Off => false,
+            PartialCheck::AfterGap => true,
+            PartialCheck::EvidenceOnly => ranked
+                .iter()
+                .any(|&(_, delta, risk)| delta > 0.004 && risk > 0.025),
+            PartialCheck::Suspicious => {
+                let doubtful = ranked
+                    .iter()
+                    .any(|&(_, delta, risk)| delta > 0.004 && risk > 0.008);
+                let marginal = self.forecast.last.as_ref().is_some_and(|forecast| {
+                    forecast
+                        .validity
+                        .get(now - forecast.source)
+                        .is_some_and(|&p| p < 0.72)
+                });
+                doubtful || marginal
+            }
+        };
+        ranked.sort_unstable_by(|a, b| {
+            (b.1 + b.2.max(0.))
+                .total_cmp(&(a.1 + a.2.max(0.)))
+                .then(a.0.cmp(&b.0))
+        });
+        (std::array::from_fn(|i| ranked[i].0), suspicious)
+    }
+
+    fn expire(&mut self, now: usize, tick: &mut Tick) {
+        let (deadline, adverse) = self.forecast.last.as_ref().map_or((false, false), |last| {
+            (
+                self.controls.expiry.deadline() && now + 1 - last.source > MAX_LEAD,
+                self.controls.expiry.adverse()
+                    && self.adverse_at.is_some_and(|stamp| last.source <= stamp),
+            )
+        });
+        let eligible = self.forecast.last.is_some()
+            && !deadline
+            && !adverse
+            && self.validation == Validation::Clear
+            && self.probe.is_none();
+        let enabled = self.forecast.serving.enabled;
+        tick.expire_deadline = enabled && deadline;
+        tick.expire_adverse = enabled && adverse;
+        tick.expired = enabled && !eligible;
+        self.forecast.serving.enabled &= eligible;
     }
 }
 
 fn guard_supports(candidate: &Model, anchor: &Model, guard: &[Reading]) -> bool {
-    // The verification call spends one normal training slot, and reads just
-    // 16 existing guard rows, all 64 banks. It cannot edit the candidate.
+    let banks = std::array::from_fn::<_, BANKS, _>(|b| b);
+    supports_candidate(candidate, anchor, guard, &banks, SAMPLES)
+}
+
+fn supports_candidate(
+    candidate: &Model,
+    anchor: &Model,
+    guard: &[Reading],
+    banks: &[usize],
+    rows: usize,
+) -> bool {
     let mut mean = 0.;
     let mut m2 = 0.;
     let mut count = 0.;
-    for reading in guard.iter().take(SAMPLES) {
+    for reading in guard.iter().take(rows) {
         let s = state(anchor.gate, &reading.input);
         let x = reading.input.x;
         let mut gain = 0.;
-        for b in 0..BANKS {
+        for &b in banks {
             let y = reading.aligned(b);
             gain += distance(anchor.banks[b].predict(s, x), y)
                 - distance(candidate.banks[b].predict(s, x), y);
         }
-        gain /= BANKS as f64;
+        gain /= banks.len() as f64;
         count += 1.;
         let delta = gain - mean;
         mean += delta / count;
@@ -476,7 +613,7 @@ mod tests {
             &anchor,
             Schedule::Rotate,
             Controls {
-                expiry: true,
+                expiry: Expiry::Both,
                 ..Controls::default()
             },
         );
@@ -485,11 +622,17 @@ mod tests {
             ..Default::default()
         });
         learner.forecast.serving.enabled = true;
-        assert!(!learner.expire(16));
-        assert!(learner.expire(17));
+        let mut tick = Tick::default();
+        learner.expire(16, &mut tick);
+        assert!(!tick.expired);
+        learner.expire(17, &mut tick);
+        assert!(tick.expire_deadline);
+        assert!(!tick.expire_adverse);
         learner.forecast.serving.enabled = true;
         learner.adverse_at = Some(10);
-        assert!(learner.expire(13));
+        learner.expire(13, &mut tick);
+        assert!(tick.expire_adverse);
+        assert!(!tick.expire_deadline);
     }
 
     #[test]
@@ -520,5 +663,58 @@ mod tests {
         assert!(!tick.train);
         assert_eq!(learner.credit, 3);
         assert_eq!(learner.forecast.staging.active.revision, 0);
+    }
+    #[test]
+    fn a_partial_probe_charges_one_credit_and_cannot_change_weights() {
+        let anchor = Model {
+            gate: [1, 0, 2],
+            banks: [Bank::ZERO; BANKS],
+            revision: 0,
+        };
+        let mut learner = Learner::with_controls(
+            &anchor,
+            Schedule::Rotate,
+            Controls {
+                expiry: Expiry::Both,
+                partial: PartialCheck::Suspicious,
+                ..Controls::default()
+            },
+        );
+        learner.probe = Some(std::array::from_fn(|i| i));
+        learner.credit = 4;
+        let tick = learner.advance(&anchor, 6, Some((3, &[], &[])), &mut Backend::default());
+        assert_eq!(tick.partial, 1);
+        assert!(!tick.train);
+        assert_eq!(learner.credit, 6);
+        assert_eq!(learner.forecast.staging.active.revision, 0);
+    }
+
+    #[test]
+    fn the_two_expiry_reasons_can_be_enabled_independently() {
+        for rule in [Expiry::Deadline, Expiry::Adverse] {
+            let anchor = Model {
+                gate: [1, 0, 2],
+                banks: [Bank::ZERO; BANKS],
+                revision: 0,
+            };
+            let mut learner = Learner::with_controls(
+                &anchor,
+                Schedule::Rotate,
+                Controls {
+                    expiry: rule,
+                    ..Controls::default()
+                },
+            );
+            learner.forecast.last = Some(super::super::lifetime::Forecast {
+                source: 7,
+                ..Default::default()
+            });
+            learner.adverse_at = Some(7);
+            learner.forecast.serving.enabled = true;
+            let mut tick = Tick::default();
+            learner.expire(14, &mut tick);
+            assert_eq!(tick.expire_deadline, rule == Expiry::Deadline);
+            assert_eq!(tick.expire_adverse, rule == Expiry::Adverse);
+        }
     }
 }

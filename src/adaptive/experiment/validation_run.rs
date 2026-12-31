@@ -2,20 +2,21 @@
 use super::coverage_run::{experiment, Condition};
 use super::long_run::{interfere, Test};
 use super::*;
-use crate::adaptive::coverage::{Controls, Learner, Schedule};
+use crate::adaptive::coverage::{Controls, Expiry, Learner, PartialCheck, Schedule};
 use std::{collections::VecDeque, time::Instant};
 
 const OFF: Controls = Controls {
-    expiry: false,
+    expiry: Expiry::None,
     persistence: false,
     validation: false,
+    partial: PartialCheck::Off,
 };
 const METHODS: [(&str, Controls); 6] = [
     ("Rotate", OFF),
     (
         "Expiry",
         Controls {
-            expiry: true,
+            expiry: Expiry::Both,
             ..OFF
         },
     ),
@@ -36,7 +37,7 @@ const METHODS: [(&str, Controls); 6] = [
     (
         "ExpiryPersistence",
         Controls {
-            expiry: true,
+            expiry: Expiry::Both,
             persistence: true,
             ..OFF
         },
@@ -44,9 +45,10 @@ const METHODS: [(&str, Controls); 6] = [
     (
         "Combined",
         Controls {
-            expiry: true,
+            expiry: Expiry::Both,
             persistence: true,
             validation: true,
+            ..OFF
         },
     ),
 ];
