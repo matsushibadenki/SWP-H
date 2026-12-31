@@ -6,6 +6,18 @@
 
 The CPU experiment holds a delayed input in memory, predicts a healthy readout, and uses prediction errors to select one of 64 weight matrices. A low-rank edit must improve validation error while preserving a specified input subspace. The original weights remain available for rollback. A separate delayed XOR task tests a circuit written directly from a specification.
 
+## Rotating monitoring circuits
+
+E13 compares fixed monitoring, rotation, and periodic scans of all 64 circuits under the same monitoring budget and candidate-training cap. Rotation caught 128 of 128 state-dependent changes outside the fixed group. Full scans every fourth delivery caught 127. With three windows of delay and short stable periods, rotation reached the accuracy target in 110 of 128 periods, compared with 68 for full scans and 88 for fixed monitoring. Fixed monitoring had the lowest worst-16-window error in that condition. [Study and results](docs/coverage.md)
+
+```sh
+cargo run --release --offline --bin coverage -- cpu
+python -m swph.coverage_report runs/coverage-cpu
+# Optional on macOS with Metal
+cargo run --release --offline --features metal --bin coverage -- metal
+python -m swph.coverage_report runs/coverage-cpu --metal runs/coverage-metal
+```
+
 ## Resuming candidate training
 
 E12 monitors 16 observations and 16 circuits during delayed holds. After two consistent comparisons it resumes candidate learning. It also checks the full model periodically and uses the E11 update path for feedback at most one window old. Across eight synthetic conditions, it cut CPU time by **21.93%** and logical weight writes by **26.72%**, with **1.48%** higher mean MSE. With long variable delays and missing observations, mean recovery improved from 25.04 to 22.64 windows. Recovery reached the accuracy target in 56 of 128 short stable spells, up from 40. [Study and results](docs/recovery.md)

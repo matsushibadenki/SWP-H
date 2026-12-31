@@ -3,6 +3,7 @@
 mod backend;
 mod checkpoint;
 mod continual;
+mod coverage;
 pub mod experiment;
 mod lifetime;
 mod recovery;

@@ -1,0 +1,1172 @@
+{
+  "MixedLag": {
+    "delivered": 509.0,
+    "frozen_mse": 0.03900520082825928,
+    "methods": {
+      "E12": {
+        "mse": 0.024496038879425048,
+        "worst16": 0.08508138681914063,
+        "worst16_minus_fixed": [
+          0.00115760702265625,
+          -0.0012682067876171842,
+          0.0037612866487353445
+        ],
+        "worst16_minus_full4": [
+          -0.00236111659218751,
+          -0.005912611326513681,
+          0.0012252719021728436
+        ],
+        "weight_kib": 558.41796875,
+        "cpu_us": 4.621659606933593,
+        "monitor_only_us": 0.5415861551650236,
+        "monitor_banks": 4159.0,
+        "train": 363.1875,
+        "recovery_count": 128,
+        "spells": 128,
+        "censored_recovery_windows": 11.0703125,
+        "recovery_rate_difference_fixed": null,
+        "metal_us": 132.32933245849608
+      },
+      "Fixed": {
+        "mse": 0.024626917781597903,
+        "worst16": 0.08392377979648438,
+        "worst16_minus_fixed": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "worst16_minus_full4": [
+          -0.0035187236148437597,
+          -0.007439964214785164,
+          0.00018118250858397512
+        ],
+        "weight_kib": 539.02734375,
+        "cpu_us": 4.340203186035156,
+        "monitor_only_us": 0.7350652508464143,
+        "monitor_banks": 8144.0,
+        "train": 305.9375,
+        "recovery_count": 128,
+        "spells": 128,
+        "censored_recovery_windows": 12.3828125,
+        "recovery_rate_difference_fixed": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "metal_us": 112.08749670410157
+      },
+      "Rotate": {
+        "mse": 0.023882094824383547,
+        "worst16": 0.08403633310332032,
+        "worst16_minus_fixed": [
+          0.00011255330683594038,
+          -0.0034380054251904246,
+          0.0039165095164502
+        ],
+        "worst16_minus_full4": [
+          -0.0034061703080078194,
+          -0.0071827516455908215,
+          0.00034306584483885554
+        ],
+        "weight_kib": 301.8671875,
+        "cpu_us": 3.3397740478515625,
+        "monitor_only_us": 0.75424573117338,
+        "monitor_banks": 8144.0,
+        "train": 223.5,
+        "recovery_count": 128,
+        "spells": 128,
+        "censored_recovery_windows": 10.921875,
+        "recovery_rate_difference_fixed": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "metal_us": 82.44958074951172
+      },
+      "Full4": {
+        "mse": 0.02510549249755859,
+        "worst16": 0.08744250341132814,
+        "worst16_minus_fixed": [
+          0.0035187236148437597,
+          -0.00018118250858397563,
+          0.007439964214785162
+        ],
+        "worst16_minus_full4": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "weight_kib": 350.265625,
+        "cpu_us": 3.342775085449219,
+        "monitor_only_us": 1.9436577889447235,
+        "monitor_banks": 8128.0,
+        "train": 230.5,
+        "recovery_count": 128,
+        "spells": 128,
+        "censored_recovery_windows": 13.296875,
+        "recovery_rate_difference_fixed": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "metal_us": 83.65630700683593
+      },
+      "Hybrid8": {
+        "mse": 0.024444961347143555,
+        "worst16": 0.08516326378515623,
+        "worst16_minus_fixed": [
+          0.0012394839886718772,
+          -0.002422436238828123,
+          0.004890469415034177
+        ],
+        "worst16_minus_full4": [
+          -0.0022792396261718823,
+          -0.006494429297031257,
+          0.0019667003924121024
+        ],
+        "weight_kib": 333.1015625,
+        "cpu_us": 3.2301633911132814,
+        "monitor_only_us": 1.1114596589910355,
+        "monitor_banks": 8112.0,
+        "train": 223.21875,
+        "recovery_count": 128,
+        "spells": 128,
+        "censored_recovery_windows": 12.2109375,
+        "recovery_rate_difference_fixed": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "metal_us": 82.444306640625
+      },
+      "RotateEnergy": {
+        "mse": 0.026420495509967043,
+        "worst16": 0.0845269499890625,
+        "worst16_minus_fixed": [
+          0.0006031701925781302,
+          -0.003084839522387692,
+          0.004408942988891604
+        ],
+        "worst16_minus_full4": [
+          -0.00291555342226563,
+          -0.006909491779306645,
+          0.0009070815360156172
+        ],
+        "weight_kib": 278.14453125,
+        "cpu_us": 2.998919006347656,
+        "monitor_only_us": 0.7539309619238477,
+        "monitor_banks": 8144.0,
+        "train": 197.125,
+        "recovery_count": 122,
+        "spells": 128,
+        "censored_recovery_windows": 18.3515625,
+        "recovery_rate_difference_fixed": [
+          -0.046875,
+          -0.1015625,
+          -0.0078125
+        ],
+        "metal_us": 71.82997058105468
+      }
+    }
+  },
+  "ShortLag": {
+    "delivered": 509.0,
+    "frozen_mse": 0.03760924577562256,
+    "methods": {
+      "E12": {
+        "mse": 0.037837088616583255,
+        "worst16": 0.08670818660507813,
+        "worst16_minus_fixed": [
+          0.0008977266707031238,
+          -0.0007536590641259763,
+          0.0026686217427148366
+        ],
+        "worst16_minus_full4": [
+          -0.004093901830078128,
+          -0.007571524430771489,
+          -0.0006933921416992171
+        ],
+        "weight_kib": 829.6015625,
+        "cpu_us": 3.7315853881835936,
+        "monitor_only_us": 0.5202578024245551,
+        "monitor_banks": 7129.5,
+        "train": 266.6875,
+        "recovery_count": 98,
+        "spells": 128,
+        "censored_recovery_windows": 12.21875,
+        "recovery_rate_difference_fixed": null,
+        "metal_us": 94.90239068603516
+      },
+      "Fixed": {
+        "mse": 0.037926247029370114,
+        "worst16": 0.085810459934375,
+        "worst16_minus_fixed": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "worst16_minus_full4": [
+          -0.004991628500781253,
+          -0.008803213364321293,
+          -0.0014388466316552807
+        ],
+        "weight_kib": 802.9140625,
+        "cpu_us": 3.7338939819335937,
+        "monitor_only_us": 0.6864687878054682,
+        "monitor_banks": 8144.0,
+        "train": 250.6875,
+        "recovery_count": 88,
+        "spells": 128,
+        "censored_recovery_windows": 12.8671875,
+        "recovery_rate_difference_fixed": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "metal_us": 88.75058453369141
+      },
+      "Rotate": {
+        "mse": 0.03760757877559204,
+        "worst16": 0.09096463969960938,
+        "worst16_minus_fixed": [
+          0.005154179765234374,
+          0.0017716370194580102,
+          0.008758920115595698
+        ],
+        "worst16_minus_full4": [
+          0.00016255126445312122,
+          -0.004042486621831055,
+          0.00415688675907226
+        ],
+        "weight_kib": 345.21484375,
+        "cpu_us": 2.06363232421875,
+        "monitor_only_us": 0.7190566953797964,
+        "monitor_banks": 8144.0,
+        "train": 109.9375,
+        "recovery_count": 110,
+        "spells": 128,
+        "censored_recovery_windows": 11.140625,
+        "recovery_rate_difference_fixed": [
+          0.171875,
+          0.0859375,
+          0.265625
+        ],
+        "metal_us": 39.802314453125
+      },
+      "Full4": {
+        "mse": 0.03872556240464477,
+        "worst16": 0.09080208843515626,
+        "worst16_minus_fixed": [
+          0.004991628500781253,
+          0.0014388466316552753,
+          0.008803213364321293
+        ],
+        "worst16_minus_full4": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "weight_kib": 405.4140625,
+        "cpu_us": 2.0906318359375,
+        "monitor_only_us": 1.8630166939443535,
+        "monitor_banks": 8128.0,
+        "train": 120.15625,
+        "recovery_count": 68,
+        "spells": 128,
+        "censored_recovery_windows": 14.1796875,
+        "recovery_rate_difference_fixed": [
+          -0.15625,
+          -0.2578125,
+          -0.046875
+        ],
+        "metal_us": 42.67148516845703
+      },
+      "Hybrid8": {
+        "mse": 0.03777102905444336,
+        "worst16": 0.08681182461757812,
+        "worst16_minus_fixed": [
+          0.001001364683203122,
+          -0.0019341009753369182,
+          0.0039808385484082
+        ],
+        "worst16_minus_full4": [
+          -0.003990263817578131,
+          -0.008179584283686531,
+          0.00021116544514159598
+        ],
+        "weight_kib": 394.2421875,
+        "cpu_us": 1.9905820922851563,
+        "monitor_only_us": 0.9830941526263628,
+        "monitor_banks": 8112.0,
+        "train": 110.8125,
+        "recovery_count": 85,
+        "spells": 128,
+        "censored_recovery_windows": 13.1171875,
+        "recovery_rate_difference_fixed": [
+          -0.0234375,
+          -0.09375,
+          0.0546875
+        ],
+        "metal_us": 39.606897888183596
+      },
+      "RotateEnergy": {
+        "mse": 0.03829289224470215,
+        "worst16": 0.08699720279453124,
+        "worst16_minus_fixed": [
+          0.0011867428601562468,
+          -0.0016925742424414114,
+          0.004420777369814449
+        ],
+        "worst16_minus_full4": [
+          -0.0038048856406250058,
+          -0.007824953530371102,
+          0.0002109793339745964
+        ],
+        "weight_kib": 284.58984375,
+        "cpu_us": 1.658647216796875,
+        "monitor_only_us": 0.7148414991774551,
+        "monitor_banks": 8144.0,
+        "train": 72.09375,
+        "recovery_count": 48,
+        "spells": 128,
+        "censored_recovery_windows": 15.125,
+        "recovery_rate_difference_fixed": [
+          -0.3125,
+          -0.4375,
+          -0.1796875
+        ],
+        "metal_us": 26.40693231201172
+      }
+    }
+  },
+  "ShortMissing": {
+    "delivered": 180.53125,
+    "frozen_mse": 0.03760924577562256,
+    "methods": {
+      "E12": {
+        "mse": 0.037113234537408446,
+        "worst16": 0.08615807380039063,
+        "worst16_minus_fixed": [
+          -8.135201191406547e-05,
+          -0.002985464334560546,
+          0.0024868406004199175
+        ],
+        "worst16_minus_full4": [
+          0.001132758390625,
+          -0.0011344177775341807,
+          0.003488419350859372
+        ],
+        "weight_kib": 572.921875,
+        "cpu_us": 1.6184554443359376,
+        "monitor_only_us": 0.5012322491983509,
+        "monitor_banks": 1219.5,
+        "train": 112.3125,
+        "recovery_count": 48,
+        "spells": 128,
+        "censored_recovery_windows": 15.890625,
+        "recovery_rate_difference_fixed": null,
+        "metal_us": 40.242247619628905
+      },
+      "Fixed": {
+        "mse": 0.03757578394829102,
+        "worst16": 0.08623942581230469,
+        "worst16_minus_fixed": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "worst16_minus_full4": [
+          0.0012141104025390655,
+          -0.0011341245015820257,
+          0.0037339898303271495
+        ],
+        "weight_kib": 556.140625,
+        "cpu_us": 1.7693203735351561,
+        "monitor_only_us": 0.7003890675241157,
+        "monitor_banks": 2888.5,
+        "train": 112.5,
+        "recovery_count": 51,
+        "spells": 128,
+        "censored_recovery_windows": 15.703125,
+        "recovery_rate_difference_fixed": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "metal_us": 39.99397637939453
+      },
+      "Rotate": {
+        "mse": 0.03737466794465942,
+        "worst16": 0.08427923157734374,
+        "worst16_minus_fixed": [
+          -0.0019601942349609406,
+          -0.004205905611191412,
+          9.605186444335385e-05
+        ],
+        "worst16_minus_full4": [
+          -0.0007460838324218752,
+          -0.002347271808901365,
+          0.000844240609965818
+        ],
+        "weight_kib": 531.6640625,
+        "cpu_us": 1.6411832885742188,
+        "monitor_only_us": 0.6972249311836414,
+        "monitor_banks": 2888.5,
+        "train": 101.0625,
+        "recovery_count": 46,
+        "spells": 128,
+        "censored_recovery_windows": 16.0234375,
+        "recovery_rate_difference_fixed": [
+          -0.0390625,
+          -0.1328125,
+          0.046875
+        ],
+        "metal_us": 35.99267736816406
+      },
+      "Full4": {
+        "mse": 0.037227208875897214,
+        "worst16": 0.08502531540976563,
+        "worst16_minus_fixed": [
+          -0.0012141104025390655,
+          -0.00373398983032715,
+          0.0011341245015820255
+        ],
+        "worst16_minus_full4": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "weight_kib": 549.96484375,
+        "cpu_us": 1.6602642822265625,
+        "monitor_only_us": 1.875579661016949,
+        "monitor_banks": 2866.0,
+        "train": 102.90625,
+        "recovery_count": 54,
+        "spells": 128,
+        "censored_recovery_windows": 15.7734375,
+        "recovery_rate_difference_fixed": [
+          0.0234375,
+          -0.0703125,
+          0.1171875
+        ],
+        "metal_us": 36.845236083984375
+      },
+      "Hybrid8": {
+        "mse": 0.03743501794249878,
+        "worst16": 0.08571366565390626,
+        "worst16_minus_fixed": [
+          -0.0005257601583984373,
+          -0.0029267461996679684,
+          0.0015967939472509803
+        ],
+        "worst16_minus_full4": [
+          0.0006883502441406282,
+          -0.0014330283671240218,
+          0.0031726963670214853
+        ],
+        "weight_kib": 533.57421875,
+        "cpu_us": 1.6290848388671875,
+        "monitor_only_us": 0.9291693393200771,
+        "monitor_banks": 2864.0,
+        "train": 102.65625,
+        "recovery_count": 52,
+        "spells": 128,
+        "censored_recovery_windows": 15.84375,
+        "recovery_rate_difference_fixed": [
+          0.0078125,
+          -0.1015625,
+          0.1171875
+        ],
+        "metal_us": 36.800386413574216
+      },
+      "RotateEnergy": {
+        "mse": 0.03745926698600464,
+        "worst16": 0.08426221282636719,
+        "worst16_minus_fixed": [
+          -0.0019772129859375043,
+          -0.0042496088065576195,
+          8.687395841796203e-05
+        ],
+        "worst16_minus_full4": [
+          -0.0007631025833984388,
+          -0.0026452635770898426,
+          0.0012793633546240204
+        ],
+        "weight_kib": 531.48046875,
+        "cpu_us": 1.6399478149414062,
+        "monitor_only_us": 0.7087366795366795,
+        "monitor_banks": 2888.5,
+        "train": 99.59375,
+        "recovery_count": 47,
+        "spells": 128,
+        "censored_recovery_windows": 16.015625,
+        "recovery_rate_difference_fixed": [
+          -0.03125,
+          -0.1171875,
+          0.046875
+        ],
+        "metal_us": 35.75403546142578
+      }
+    }
+  },
+  "SparseSeen": {
+    "delivered": 509.0,
+    "frozen_mse": 0.004478171337188721,
+    "methods": {
+      "E12": {
+        "mse": 0.0024111769747436522,
+        "worst16": 0.014084367984570311,
+        "worst16_minus_fixed": [
+          -1.144215175781266e-05,
+          -2.6454729418946316e-05,
+          4.625585937500414e-07
+        ],
+        "worst16_minus_full4": [
+          -0.0015927458712890633,
+          -0.00257952237925293,
+          -0.0006530211626806666
+        ],
+        "weight_kib": 111.1484375,
+        "cpu_us": 4.853257080078125,
+        "monitor_only_us": 0.5236921675774134,
+        "monitor_banks": 7180.5,
+        "train": 491.84375,
+        "recovery_count": 128,
+        "spells": 128,
+        "censored_recovery_windows": 6.015625,
+        "recovery_rate_difference_fixed": null,
+        "metal_us": 178.881787109375
+      },
+      "Fixed": {
+        "mse": 0.0024460344816833496,
+        "worst16": 0.014095810136328126,
+        "worst16_minus_fixed": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "worst16_minus_full4": [
+          -0.0015813037195312506,
+          -0.002567809644833986,
+          -0.000640690307353517
+        ],
+        "weight_kib": 110.6796875,
+        "cpu_us": 4.104356262207031,
+        "monitor_only_us": 0.7529961722488039,
+        "monitor_banks": 8144.0,
+        "train": 378.375,
+        "recovery_count": 128,
+        "spells": 128,
+        "censored_recovery_windows": 6.015625,
+        "recovery_rate_difference_fixed": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "detection": {
+          "onsets": 128,
+          "overlap": 128,
+          "hits": 128,
+          "detected_banks": 512,
+          "changed_banks": 512,
+          "quiet_compared": 200592,
+          "quiet_alerts": 18,
+          "quiet_alarm_fraction": 8.973438621679828e-05
+        },
+        "metal_us": 137.41437744140626
+      },
+      "Rotate": {
+        "mse": 0.0021996752176513673,
+        "worst16": 0.013288191066601562,
+        "worst16_minus_fixed": [
+          -0.0008076190697265625,
+          -0.001516894186689452,
+          -0.00012387851102050787
+        ],
+        "worst16_minus_full4": [
+          -0.002388922789257813,
+          -0.0035644692375781267,
+          -0.0012156020463769527
+        ],
+        "weight_kib": 110.66796875,
+        "cpu_us": 4.118670043945312,
+        "monitor_only_us": 0.7336558579881657,
+        "monitor_banks": 8144.0,
+        "train": 376.96875,
+        "recovery_count": 128,
+        "spells": 128,
+        "censored_recovery_windows": 5.0859375,
+        "recovery_rate_difference_fixed": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "detection": {
+          "onsets": 128,
+          "overlap": 128,
+          "hits": 128,
+          "detected_banks": 512,
+          "changed_banks": 512,
+          "quiet_compared": 200592,
+          "quiet_alerts": 22,
+          "quiet_alarm_fraction": 0.00010967536093164234
+        },
+        "metal_us": 137.44200366210939
+      },
+      "Full4": {
+        "mse": 0.002433555342071533,
+        "worst16": 0.015677113855859376,
+        "worst16_minus_fixed": [
+          0.0015813037195312506,
+          0.0006406903073535165,
+          0.002567809644833985
+        ],
+        "worst16_minus_full4": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "weight_kib": 111.125,
+        "cpu_us": 3.966128662109375,
+        "monitor_only_us": 1.8986222222222222,
+        "monitor_banks": 8128.0,
+        "train": 367.6875,
+        "recovery_count": 127,
+        "spells": 128,
+        "censored_recovery_windows": 5.4140625,
+        "recovery_rate_difference_fixed": [
+          -0.0078125,
+          -0.0234375,
+          0.0
+        ],
+        "detection": {
+          "onsets": 128,
+          "overlap": 128,
+          "hits": 127,
+          "detected_banks": 508,
+          "changed_banks": 512,
+          "quiet_compared": 197504,
+          "quiet_alerts": 17,
+          "quiet_alarm_fraction": 8.607420609202851e-05
+        },
+        "metal_us": 133.88361730957033
+      },
+      "Hybrid8": {
+        "mse": 0.0022406308567016605,
+        "worst16": 0.014116333460937498,
+        "worst16_minus_fixed": [
+          2.0523324609374692e-05,
+          -0.0009740679150634763,
+          0.001052587555097655
+        ],
+        "worst16_minus_full4": [
+          -0.001560780394921876,
+          -0.0030360635484130848,
+          -9.466002081054851e-05
+        ],
+        "weight_kib": 110.19921875,
+        "cpu_us": 3.93051513671875,
+        "monitor_only_us": 0.884964501510574,
+        "monitor_banks": 8112.0,
+        "train": 372.09375,
+        "recovery_count": 128,
+        "spells": 128,
+        "censored_recovery_windows": 5.0703125,
+        "recovery_rate_difference_fixed": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "detection": {
+          "onsets": 128,
+          "overlap": 69,
+          "hits": 69,
+          "detected_banks": 276,
+          "changed_banks": 512,
+          "quiet_compared": 202000,
+          "quiet_alerts": 15,
+          "quiet_alarm_fraction": 7.425742574257426e-05
+        },
+        "metal_us": 135.6632893676758
+      },
+      "RotateEnergy": {
+        "mse": 0.0029106116438293453,
+        "worst16": 0.023180836094140626,
+        "worst16_minus_fixed": [
+          0.0090850259578125,
+          0.006982858460771482,
+          0.011219392138403316
+        ],
+        "worst16_minus_full4": [
+          0.00750372223828125,
+          0.005009452001958009,
+          0.01001360346210449
+        ],
+        "weight_kib": 105.0,
+        "cpu_us": 2.4651171264648437,
+        "monitor_only_us": 0.7583311643497979,
+        "monitor_banks": 8144.0,
+        "train": 192.03125,
+        "recovery_count": 117,
+        "spells": 128,
+        "censored_recovery_windows": 8.09375,
+        "recovery_rate_difference_fixed": [
+          -0.0859375,
+          -0.1328125,
+          -0.046875
+        ],
+        "detection": {
+          "onsets": 128,
+          "overlap": 128,
+          "hits": 128,
+          "detected_banks": 512,
+          "changed_banks": 512,
+          "quiet_compared": 200592,
+          "quiet_alerts": 11995,
+          "quiet_alarm_fraction": 0.05979799792613863
+        },
+        "metal_us": 70.87563659667968
+      }
+    }
+  },
+  "SparseBlind": {
+    "delivered": 509.0,
+    "frozen_mse": 0.0044782572763610844,
+    "methods": {
+      "E12": {
+        "mse": 0.0019594868989440918,
+        "worst16": 0.010550092972851564,
+        "worst16_minus_fixed": [
+          -0.0008333564669921866,
+          -0.001146430852558593,
+          -0.0005312694790087876
+        ],
+        "worst16_minus_full4": [
+          -0.005162128044140627,
+          -0.0061806432398828146,
+          -0.0042219588959521515
+        ],
+        "weight_kib": 111.60546875,
+        "cpu_us": 5.991127563476563,
+        "monitor_only_us": 0.6235864406779662,
+        "monitor_banks": 7053.5,
+        "train": 499.78125,
+        "recovery_count": 128,
+        "spells": 128,
+        "censored_recovery_windows": 4.0703125,
+        "recovery_rate_difference_fixed": null,
+        "metal_us": 180.25727899169922
+      },
+      "Fixed": {
+        "mse": 0.002030336229974365,
+        "worst16": 0.011383449439843749,
+        "worst16_minus_fixed": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "worst16_minus_full4": [
+          -0.00432877157714844,
+          -0.0052649053171630895,
+          -0.003476387181083987
+        ],
+        "weight_kib": 109.73046875,
+        "cpu_us": 5.879522216796875,
+        "monitor_only_us": 1.1006343483556638,
+        "monitor_banks": 8144.0,
+        "train": 380.71875,
+        "recovery_count": 128,
+        "spells": 128,
+        "censored_recovery_windows": 4.375,
+        "recovery_rate_difference_fixed": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "detection": {
+          "onsets": 128,
+          "overlap": 0,
+          "hits": 0,
+          "detected_banks": 0,
+          "changed_banks": 512,
+          "quiet_compared": 200592,
+          "quiet_alerts": 18,
+          "quiet_alarm_fraction": 8.973438621679828e-05
+        },
+        "metal_us": 137.21923431396485
+      },
+      "Rotate": {
+        "mse": 0.002187429979516602,
+        "worst16": 0.012974644332812499,
+        "worst16_minus_fixed": [
+          0.00159119489296875,
+          0.0007107565278417969,
+          0.002441661027856445
+        ],
+        "worst16_minus_full4": [
+          -0.0027375766841796897,
+          -0.003974063783481446,
+          -0.0015121306654882836
+        ],
+        "weight_kib": 111.609375,
+        "cpu_us": 5.0675137329101565,
+        "monitor_only_us": 0.9275613218524552,
+        "monitor_banks": 8144.0,
+        "train": 374.71875,
+        "recovery_count": 128,
+        "spells": 128,
+        "censored_recovery_windows": 4.9453125,
+        "recovery_rate_difference_fixed": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "detection": {
+          "onsets": 128,
+          "overlap": 128,
+          "hits": 128,
+          "detected_banks": 512,
+          "changed_banks": 512,
+          "quiet_compared": 200592,
+          "quiet_alerts": 22,
+          "quiet_alarm_fraction": 0.00010967536093164234
+        },
+        "metal_us": 135.3453198852539
+      },
+      "Full4": {
+        "mse": 0.0024371984281188965,
+        "worst16": 0.015712221016992187,
+        "worst16_minus_fixed": [
+          0.00432877157714844,
+          0.003476387181083987,
+          0.0052649053171630895
+        ],
+        "worst16_minus_full4": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "weight_kib": 109.73046875,
+        "cpu_us": 4.864535278320313,
+        "monitor_only_us": 2.4773111111111112,
+        "monitor_banks": 8128.0,
+        "train": 367.6875,
+        "recovery_count": 127,
+        "spells": 128,
+        "censored_recovery_windows": 5.53125,
+        "recovery_rate_difference_fixed": [
+          -0.0078125,
+          -0.0234375,
+          0.0
+        ],
+        "detection": {
+          "onsets": 128,
+          "overlap": 128,
+          "hits": 127,
+          "detected_banks": 508,
+          "changed_banks": 512,
+          "quiet_compared": 197504,
+          "quiet_alerts": 17,
+          "quiet_alarm_fraction": 8.607420609202851e-05
+        },
+        "metal_us": 132.2835770263672
+      },
+      "Hybrid8": {
+        "mse": 0.002294831929797363,
+        "worst16": 0.013958045488476562,
+        "worst16_minus_fixed": [
+          0.0025745960486328132,
+          0.001633408792783204,
+          0.0035349379851123052
+        ],
+        "worst16_minus_full4": [
+          -0.0017541755285156264,
+          -0.0030750584125634785,
+          -0.00042820711467773617
+        ],
+        "weight_kib": 108.80078125,
+        "cpu_us": 5.485348449707031,
+        "monitor_only_us": 1.1555720942982457,
+        "monitor_banks": 8112.0,
+        "train": 372.6875,
+        "recovery_count": 127,
+        "spells": 128,
+        "censored_recovery_windows": 5.109375,
+        "recovery_rate_difference_fixed": [
+          -0.0078125,
+          -0.0234375,
+          0.0
+        ],
+        "detection": {
+          "onsets": 128,
+          "overlap": 94,
+          "hits": 94,
+          "detected_banks": 376,
+          "changed_banks": 512,
+          "quiet_compared": 202000,
+          "quiet_alerts": 15,
+          "quiet_alarm_fraction": 7.425742574257426e-05
+        },
+        "metal_us": 133.82103015136718
+      },
+      "RotateEnergy": {
+        "mse": 0.0027395197251159666,
+        "worst16": 0.021459201891210936,
+        "worst16_minus_fixed": [
+          0.010075752451367189,
+          0.008223824295512699,
+          0.01196212494432617
+        ],
+        "worst16_minus_full4": [
+          0.005746980874218749,
+          0.003462635087592772,
+          0.00802324225937988
+        ],
+        "weight_kib": 104.53125,
+        "cpu_us": 2.9902266845703127,
+        "monitor_only_us": 0.9505203597548924,
+        "monitor_banks": 8144.0,
+        "train": 192.8125,
+        "recovery_count": 119,
+        "spells": 128,
+        "censored_recovery_windows": 7.4375,
+        "recovery_rate_difference_fixed": [
+          -0.0703125,
+          -0.109375,
+          -0.03125
+        ],
+        "detection": {
+          "onsets": 128,
+          "overlap": 128,
+          "hits": 128,
+          "detected_banks": 512,
+          "changed_banks": 512,
+          "quiet_compared": 200592,
+          "quiet_alerts": 11995,
+          "quiet_alarm_fraction": 0.05979799792613863
+        },
+        "metal_us": 69.31886938476562
+      }
+    }
+  },
+  "SparseShared": {
+    "delivered": 509.0,
+    "frozen_mse": 0.004484035439276123,
+    "methods": {
+      "E12": {
+        "mse": 0.0023115152376281733,
+        "worst16": 0.016777186995898436,
+        "worst16_minus_fixed": [
+          -0.002872087566796874,
+          -0.003398143935517577,
+          -0.0023628039765380845
+        ],
+        "worst16_minus_full4": [
+          -0.003269899371679686,
+          -0.003978538270419922,
+          -0.0026039171442041
+        ],
+        "weight_kib": 105.96875,
+        "cpu_us": 6.677072692871094,
+        "monitor_only_us": 0.796728813559322,
+        "monitor_banks": 7147.5,
+        "train": 499.78125,
+        "recovery_count": 126,
+        "spells": 128,
+        "censored_recovery_windows": 5.65625,
+        "recovery_rate_difference_fixed": null,
+        "metal_us": 183.64864837646485
+      },
+      "Fixed": {
+        "mse": 0.002760400785180664,
+        "worst16": 0.019649274562695315,
+        "worst16_minus_fixed": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "worst16_minus_full4": [
+          -0.0003978118048828122,
+          -0.001012186429492188,
+          0.00020071293948242228
+        ],
+        "weight_kib": 87.17578125,
+        "cpu_us": 5.453709838867187,
+        "monitor_only_us": 1.167794640682095,
+        "monitor_banks": 8144.0,
+        "train": 380.71875,
+        "recovery_count": 124,
+        "spells": 128,
+        "censored_recovery_windows": 7.90625,
+        "recovery_rate_difference_fixed": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "detection": {
+          "onsets": 128,
+          "overlap": 0,
+          "hits": 0,
+          "detected_banks": 0,
+          "changed_banks": 512,
+          "quiet_compared": 200592,
+          "quiet_alerts": 18,
+          "quiet_alarm_fraction": 8.973438621679828e-05
+        },
+        "metal_us": 139.41491259765624
+      },
+      "Rotate": {
+        "mse": 0.002697408533282471,
+        "worst16": 0.0196084755796875,
+        "worst16_minus_fixed": [
+          -4.079898300781218e-05,
+          -0.0005672386055957004,
+          0.0004571945113916026
+        ],
+        "worst16_minus_full4": [
+          -0.00043861078789062436,
+          -0.0011416693847216784,
+          0.00024980360631835907
+        ],
+        "weight_kib": 92.09375,
+        "cpu_us": 5.3354873046875,
+        "monitor_only_us": 1.068875807609476,
+        "monitor_banks": 8144.0,
+        "train": 378.40625,
+        "recovery_count": 126,
+        "spells": 128,
+        "censored_recovery_windows": 7.453125,
+        "recovery_rate_difference_fixed": [
+          0.015625,
+          -0.015625,
+          0.046875
+        ],
+        "detection": {
+          "onsets": 128,
+          "overlap": 128,
+          "hits": 0,
+          "detected_banks": 0,
+          "changed_banks": 512,
+          "quiet_compared": 200592,
+          "quiet_alerts": 22,
+          "quiet_alarm_fraction": 0.00010967536093164234
+        },
+        "metal_us": 138.3393720703125
+      },
+      "Full4": {
+        "mse": 0.0029119167950073244,
+        "worst16": 0.020047086367578126,
+        "worst16_minus_fixed": [
+          0.0003978118048828122,
+          -0.00020071293948242228,
+          0.001012186429492187
+        ],
+        "worst16_minus_full4": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "weight_kib": 88.734375,
+        "cpu_us": 5.262537902832031,
+        "monitor_only_us": 2.8707755102040813,
+        "monitor_banks": 8128.0,
+        "train": 375.90625,
+        "recovery_count": 123,
+        "spells": 128,
+        "censored_recovery_windows": 7.875,
+        "recovery_rate_difference_fixed": [
+          -0.0078125,
+          -0.03125,
+          0.015625
+        ],
+        "detection": {
+          "onsets": 128,
+          "overlap": 128,
+          "hits": 0,
+          "detected_banks": 0,
+          "changed_banks": 512,
+          "quiet_compared": 197504,
+          "quiet_alerts": 17,
+          "quiet_alarm_fraction": 8.607420609202851e-05
+        },
+        "metal_us": 137.6512266845703
+      },
+      "Hybrid8": {
+        "mse": 0.0028785027105773923,
+        "worst16": 0.019811412648828124,
+        "worst16_minus_fixed": [
+          0.00016213808613281153,
+          -0.0003550107723388705,
+          0.0006876307666503909
+        ],
+        "worst16_minus_full4": [
+          -0.00023567371875000064,
+          -0.0005951541447656269,
+          6.782099578124927e-05
+        ],
+        "weight_kib": 87.26171875,
+        "cpu_us": 5.183080383300782,
+        "monitor_only_us": 1.2813652511795726,
+        "monitor_banks": 8112.0,
+        "train": 376.4375,
+        "recovery_count": 124,
+        "spells": 128,
+        "censored_recovery_windows": 7.921875,
+        "recovery_rate_difference_fixed": [
+          0.0,
+          -0.0234375,
+          0.0234375
+        ],
+        "detection": {
+          "onsets": 128,
+          "overlap": 94,
+          "hits": 0,
+          "detected_banks": 0,
+          "changed_banks": 512,
+          "quiet_compared": 202000,
+          "quiet_alerts": 15,
+          "quiet_alarm_fraction": 7.425742574257426e-05
+        },
+        "metal_us": 138.12349462890626
+      },
+      "RotateEnergy": {
+        "mse": 0.004293808642303467,
+        "worst16": 0.028793261208789063,
+        "worst16_minus_fixed": [
+          0.00914398664609375,
+          0.008044971677504882,
+          0.010139885056904293
+        ],
+        "worst16_minus_full4": [
+          0.008746174841210937,
+          0.0075814166147656235,
+          0.009816008133793942
+        ],
+        "weight_kib": 16.046875,
+        "cpu_us": 3.0193131103515625,
+        "monitor_only_us": 1.1124663706170783,
+        "monitor_banks": 8144.0,
+        "train": 171.21875,
+        "recovery_count": 22,
+        "spells": 128,
+        "censored_recovery_windows": 16.6875,
+        "recovery_rate_difference_fixed": [
+          -0.796875,
+          -0.8828125,
+          -0.7029296875000028
+        ],
+        "detection": {
+          "onsets": 128,
+          "overlap": 128,
+          "hits": 128,
+          "detected_banks": 512,
+          "changed_banks": 512,
+          "quiet_compared": 200592,
+          "quiet_alerts": 11995,
+          "quiet_alarm_fraction": 0.05979799792613863
+        },
+        "metal_us": 63.559809448242184
+      }
+    }
+  }
+}
