@@ -84,7 +84,7 @@ def read_steps(reader, condition):
     return data, masks, target, source, frozen, spells
 
 
-def detections(masks, target, source, spells):
+def detections(masks, target, source, spells, horizon=4):
     covered = 0
     found = 0
     found_banks = 0
@@ -93,9 +93,9 @@ def detections(masks, target, source, spells):
         expected = int(target[seed, start])
         assert expected.bit_count() == 4
         exposure, detected = 0, 0
-        # Generated within the first four windows, delivered three windows later.
+        # Score generated observations within the specified post-change horizon.
         for _, compared, alert in masks[
-            seed, (source[seed] >= start) & (source[seed] < start + 4)
+            seed, (source[seed] >= start) & (source[seed] < start + horizon)
         ]:
             exposure |= int(compared)
             detected |= int(alert)

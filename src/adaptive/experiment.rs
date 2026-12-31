@@ -6,6 +6,7 @@ pub mod lifetime_run;
 pub mod long_run;
 pub mod recovery_run;
 pub mod switching_run;
+pub mod validation_run;
 use std::{
     fs,
     io::{self, Write},

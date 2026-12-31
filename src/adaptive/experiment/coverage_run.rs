@@ -14,7 +14,7 @@ const METHODS: [(&str, coverage::Schedule); 5] = [
 ];
 
 #[derive(Clone, Copy, Debug)]
-enum Condition {
+pub(super) enum Condition {
     MixedLag,
     ShortLag,
     ShortMissing,
@@ -23,7 +23,11 @@ enum Condition {
     SparseShared,
 }
 
-fn experiment(base: &World, seed: usize, condition: Condition) -> (Vec<Frame>, Vec<Option<usize>>) {
+pub(super) fn experiment(
+    base: &World,
+    seed: usize,
+    condition: Condition,
+) -> (Vec<Frame>, Vec<Option<usize>>) {
     let lag3 = || (0..512).map(|t: usize| t.checked_sub(3)).collect();
     let stream = match condition {
         Condition::MixedLag => Stream::MixedLag,
@@ -133,6 +137,7 @@ fn series(
                         ..coverage::Observation::default()
                     },
                     train: reference.train,
+                    ..coverage::Tick::default()
                 }
             } else {
                 learners[j - 1].advance(&initial, t, packet, backend)

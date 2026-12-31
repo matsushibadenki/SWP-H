@@ -7,6 +7,23 @@ use super::*;
 const QUARTER: u64 = 0x1111_1111_1111_1111;
 const ALL: u64 = u64::MAX;
 const SAMPLES: usize = 16;
+const DELIVERY_GAP: usize = 5;
+const MAX_LEAD: usize = 7;
+
+#[derive(Clone, Copy, Default)]
+pub(super) struct Controls {
+    pub expiry: bool,
+    pub persistence: bool,
+    pub validation: bool,
+}
+
+#[derive(Clone, Copy, Default, PartialEq)]
+enum Validation {
+    #[default]
+    Clear,
+    Prepare,
+    Verify,
+}
 
 #[derive(Clone, Copy, Debug)]
 pub(super) enum Schedule {
@@ -37,11 +54,18 @@ struct Snapshot {
     source: usize,
 }
 
+#[derive(Clone, Copy)]
+struct CommonChange {
+    before: Snapshot,
+    onset: Snapshot,
+}
+
 struct Monitor {
     previous: [Option<Snapshot>; BANKS],
     packets: usize,
     quiet: usize,
     changed: bool,
+    common: [Option<CommonChange>; BANKS],
 }
 
 impl Default for Monitor {
@@ -51,6 +75,7 @@ impl Default for Monitor {
             packets: 0,
             quiet: 0,
             changed: false,
+            common: [None; BANKS],
         }
     }
 }
@@ -60,9 +85,11 @@ pub(super) struct Observation {
     pub scanned: u64,
     pub compared: u64,
     pub detected: u64,
+    pub confirmed: u64,
+    pub(super) adverse: bool,
 }
 
-fn detects(current: &Matrix, old: &Snapshot, common: u8, raw: bool) -> bool {
+fn difference(current: &Matrix, old: &Snapshot, common: u8) -> (f64, f64, Vector) {
     let n = f64::from(common.count_ones());
     let mut sum = [0.; 4];
     let mut square = 0.;
@@ -77,7 +104,20 @@ fn detects(current: &Matrix, old: &Snapshot, common: u8, raw: bool) -> bool {
     }
     let energy = square / (4. * n);
     let centered = energy - dot(sum, sum) / (4. * n * n);
-    energy > 0.015 && (raw || centered > 0.009)
+    (energy, centered, sum.map(|v| v / n))
+}
+
+impl CommonChange {
+    fn confirmed(self, latest: Snapshot) -> bool {
+        let states = self.before.present & self.onset.present & latest.present;
+        if latest.source - self.onset.source > 12 || states.count_ones() < 2 {
+            return false;
+        }
+        let (_, _, first) = difference(&self.onset.slope, &self.before, states);
+        let (energy, _, second) = difference(&latest.slope, &self.before, states);
+        let overlap = dot(first, second);
+        energy > 0.015 && overlap > 0.5 * dot(first, first) && overlap > 0.5 * dot(second, second)
+    }
 }
 
 impl Monitor {
@@ -87,6 +127,7 @@ impl Monitor {
         anchor: &Model,
         source: usize,
         edit: &[Reading],
+        options: Option<(&Model, Controls)>,
     ) -> Observation {
         let scanned = schedule.banks(self.packets);
         self.packets += 1;
@@ -120,29 +161,72 @@ impl Monitor {
                     *row = row.map(|v| v / n as f64);
                 }
             }
+            let latest = Snapshot {
+                slope,
+                present,
+                source,
+            };
             if let Some(old) = &self.previous[b] {
                 let common = present & old.present;
                 if source - old.source <= 12 && common.count_ones() >= 2 {
                     result.compared |= 1 << b;
-                    if detects(
-                        &slope,
-                        old,
-                        common,
-                        matches!(schedule, Schedule::RotateEnergy),
-                    ) {
-                        result.detected |= 1 << b;
+                    let (energy, centered, _) = difference(&latest.slope, old, common);
+                    let mut changed = energy > 0.015
+                        && (matches!(schedule, Schedule::RotateEnergy) || centered > 0.009);
+                    if options.is_some_and(|(_, c)| c.persistence) {
+                        if let Some(pending) = self.common[b].take() {
+                            // A return to the pre-change reference cancels a transient,
+                            // even if the newest step back looked like another shift.
+                            if pending.confirmed(latest) {
+                                changed = true;
+                                result.confirmed |= 1 << b;
+                            } else {
+                                let reference_states = present & pending.before.present;
+                                changed = reference_states.count_ones() >= 2 && {
+                                    let (energy, centered, _) = difference(
+                                        &latest.slope,
+                                        &pending.before,
+                                        reference_states,
+                                    );
+                                    energy > 0.015 && centered > 0.009
+                                };
+                            }
+                        } else if energy > 0.015 && !changed {
+                            self.common[b] = Some(CommonChange {
+                                before: *old,
+                                onset: latest,
+                            });
+                        }
                     }
+                    if changed {
+                        result.detected |= 1 << b;
+                        if let Some((candidate, _)) = options.filter(|(_, c)| c.expiry) {
+                            let excess = (0..4)
+                                .filter(|&s| present & (1 << s) != 0)
+                                .map(|s| {
+                                    distance(latest.slope[s], candidate.banks[b].slope[s])
+                                        - distance(latest.slope[s], anchor.banks[b].slope[s])
+                                })
+                                .sum::<f64>()
+                                / f64::from(present.count_ones());
+                            result.adverse |= excess > 0.025;
+                        }
+                    }
+                } else {
+                    self.common[b] = None;
                 }
             }
-            self.previous[b] = Some(Snapshot {
-                slope,
-                present,
-                source,
-            });
+            self.previous[b] = Some(latest);
         }
         if result.detected != 0 {
             self.changed = true;
-            self.quiet = 0;
+            // A common shift already seen on two visits is a reason to test
+            // a candidate. An independent structured jump still resets quiet.
+            self.quiet = if result.detected == result.confirmed {
+                32
+            } else {
+                0
+            };
         } else if result.compared != 0 {
             self.quiet = (self.quiet + result.compared.count_ones() as usize).min(BANKS);
         } else {
@@ -157,6 +241,8 @@ pub(super) struct Tick {
     pub decision: Decision,
     pub observation: Observation,
     pub train: bool,
+    pub validation: u8, // 1 = attempted and rejected, 2 = passed
+    pub expired: bool,
 }
 
 pub(super) struct Learner {
@@ -166,10 +252,18 @@ pub(super) struct Learner {
     last_training: Option<usize>,
     reset_on_resume: bool,
     credit: usize,
+    controls: Controls,
+    validation: Validation,
+    last_delivery: Option<usize>,
+    adverse_at: Option<usize>,
 }
 
 impl Learner {
     pub fn new(model: &Model, schedule: Schedule) -> Self {
+        Self::with_controls(model, schedule, Controls::default())
+    }
+
+    pub fn with_controls(model: &Model, schedule: Schedule, controls: Controls) -> Self {
         Self {
             forecast: Forecaster::new(model),
             schedule,
@@ -177,6 +271,10 @@ impl Learner {
             last_training: None,
             reset_on_resume: false,
             credit: 0,
+            controls,
+            validation: Validation::Clear,
+            last_delivery: None,
+            adverse_at: None,
         }
     }
 
@@ -187,19 +285,47 @@ impl Learner {
         packet: Option<(usize, &[Reading], &[Reading])>,
         backend: &mut Backend,
     ) -> Tick {
-        let Some((source, edit, _)) = packet else {
+        if self.controls.validation && self.last_delivery.is_some_and(|t| now - t == DELIVERY_GAP) {
+            self.validation = Validation::Prepare;
+            self.forecast.serving.enabled = false;
+        }
+        let Some((source, edit, guard)) = packet else {
             self.forecast.advance(now, None, backend);
-            return Tick::default();
+            return Tick {
+                expired: self.expire(now),
+                ..Tick::default()
+            };
         };
-        let observation = self.monitor.observe(self.schedule, anchor, source, edit);
+        self.last_delivery = Some(now);
+        let options = Some((&self.forecast.staging.active, self.controls));
+        let observation = self
+            .monitor
+            .observe(self.schedule, anchor, source, edit, options);
+        if observation.adverse {
+            self.adverse_at = Some(source);
+        }
+
         self.credit = (self.credit + 3).min(8);
         let elapsed = self.last_training.map_or(source + 1, |last| source - last);
         let ready = self.forecast.serving.enabled
             || now - source <= 1
             || self.monitor.quiet >= 32
             || elapsed >= 16;
-        let train = ready && self.credit >= 4;
-        let decision = if train {
+        let available = self.credit >= 4;
+        let mut tick = Tick {
+            observation,
+            ..Tick::default()
+        };
+        if available && self.validation == Validation::Verify {
+            self.credit -= 4;
+            let passed = guard_supports(&self.forecast.staging.active, anchor, guard);
+            tick.validation = if passed { 2 } else { 1 };
+            self.validation = Validation::Clear;
+            if !passed {
+                self.forecast.last = None;
+            }
+            self.forecast.advance(now, None, backend);
+        } else if available && ready {
             self.credit -= 4;
             if self.reset_on_resume || elapsed > 12 {
                 self.forecast.resume_training(self.monitor.changed);
@@ -207,19 +333,55 @@ impl Learner {
             self.reset_on_resume = false;
             self.last_training = Some(source);
             self.monitor.changed = false;
-            self.forecast.advance(now, packet, backend)
+            tick.decision = self.forecast.advance(now, packet, backend);
+            tick.train = true;
+            if self.validation == Validation::Prepare && self.forecast.serving.enabled {
+                self.validation = Validation::Verify;
+            }
         } else {
-            // A skipped training slot need not break a stable run. For
-            // example, a 3/4 budget still allows five supporting packets.
-            self.reset_on_resume |= !ready || observation.detected != 0;
-            self.forecast.advance(now, None, backend)
-        };
-        Tick {
-            decision,
-            observation,
-            train,
+            // A skipped training slot need not break a stable run.
+            self.reset_on_resume |= !ready || tick.observation.detected != 0;
+            self.forecast.advance(now, None, backend);
         }
+        tick.expired = self.expire(now);
+        tick
     }
+
+    fn expire(&mut self, now: usize) -> bool {
+        let eligible = self.forecast.last.as_ref().is_some_and(|last| {
+            !self.controls.expiry
+                || (now + 1 - last.source <= MAX_LEAD
+                    && self.adverse_at.is_none_or(|stamp| last.source > stamp))
+        });
+        let expired =
+            self.forecast.serving.enabled && (!eligible || self.validation != Validation::Clear);
+        self.forecast.serving.enabled &= eligible && self.validation == Validation::Clear;
+        expired
+    }
+}
+
+fn guard_supports(candidate: &Model, anchor: &Model, guard: &[Reading]) -> bool {
+    // The verification call spends one normal training slot, and reads just
+    // 16 existing guard rows, all 64 banks. It cannot edit the candidate.
+    let mut mean = 0.;
+    let mut m2 = 0.;
+    let mut count = 0.;
+    for reading in guard.iter().take(SAMPLES) {
+        let s = state(anchor.gate, &reading.input);
+        let x = reading.input.x;
+        let mut gain = 0.;
+        for b in 0..BANKS {
+            let y = reading.aligned(b);
+            gain += distance(anchor.banks[b].predict(s, x), y)
+                - distance(candidate.banks[b].predict(s, x), y);
+        }
+        gain /= BANKS as f64;
+        count += 1.;
+        let delta = gain - mean;
+        mean += delta / count;
+        m2 += delta * (gain - mean);
+    }
+    count >= 2. && mean > 0.0001 && mean > 1.5 * (m2.max(0.) / (count * (count - 1.))).sqrt()
 }
 
 #[cfg(test)]
@@ -271,9 +433,92 @@ mod tests {
                     }
                 })
                 .collect();
-            let o = monitor.observe(Schedule::Rotate, &anchor, source, &edit);
+            let o = monitor.observe(Schedule::Rotate, &anchor, source, &edit, None);
             assert_eq!(o.compared, if source < 4 { 0 } else { o.scanned });
             assert_eq!(o.detected, if source == 5 { 1 << 1 } else { 0 });
         }
+    }
+    #[test]
+    fn common_shift_requires_a_second_matching_visit() {
+        let baseline = Snapshot {
+            slope: [[0.; 4]; 4],
+            present: 15,
+            source: 0,
+        };
+        let onset = Snapshot {
+            slope: [[0.5; 4]; 4],
+            present: 15,
+            source: 4,
+        };
+        let suspected = CommonChange {
+            before: baseline,
+            onset,
+        };
+        assert!(suspected.confirmed(Snapshot { source: 8, ..onset }));
+        assert!(!suspected.confirmed(Snapshot {
+            source: 8,
+            ..baseline
+        }));
+        assert!(!suspected.confirmed(Snapshot {
+            source: 17,
+            ..onset
+        }));
+    }
+
+    #[test]
+    fn expiry_uses_the_next_prediction_horizon() {
+        let anchor = Model {
+            gate: [1, 0, 2],
+            banks: [Bank::ZERO; BANKS],
+            revision: 0,
+        };
+        let mut learner = Learner::with_controls(
+            &anchor,
+            Schedule::Rotate,
+            Controls {
+                expiry: true,
+                ..Controls::default()
+            },
+        );
+        learner.forecast.last = Some(super::super::lifetime::Forecast {
+            source: 10,
+            ..Default::default()
+        });
+        learner.forecast.serving.enabled = true;
+        assert!(!learner.expire(16));
+        assert!(learner.expire(17));
+        learner.forecast.serving.enabled = true;
+        learner.adverse_at = Some(10);
+        assert!(learner.expire(13));
+    }
+
+    #[test]
+    fn post_gap_check_consumes_training_credit_without_writes() {
+        let anchor = Model {
+            gate: [1, 0, 2],
+            banks: [Bank::ZERO; BANKS],
+            revision: 0,
+        };
+        let mut learner = Learner::with_controls(
+            &anchor,
+            Schedule::Rotate,
+            Controls {
+                validation: true,
+                ..Controls::default()
+            },
+        );
+        let mut backend = Backend::default();
+        learner.last_delivery = Some(0);
+        learner.forecast.serving.enabled = true;
+        learner.advance(&anchor, DELIVERY_GAP, None, &mut backend);
+        assert!(!learner.forecast.serving.enabled);
+        assert!(learner.validation == Validation::Prepare);
+        learner.validation = Validation::Verify;
+        learner.credit = 4;
+        let tick = learner.advance(&anchor, 6, Some((3, &[], &[])), &mut backend);
+        assert_eq!(tick.validation, 1);
+        assert!(!tick.train);
+        assert_eq!(learner.credit, 3);
+        assert_eq!(learner.forecast.staging.active.revision, 0);
     }
 }

@@ -1,6 +1,6 @@
 # SWP-H 設計書
 
-[E13 監視回路のローテーション](coverage.md) · [E12 低コスト監視と候補学習の再開](recovery.md) · [E11 持続時間・有効期間と自律復帰](lifetime.md) · [E10 環境変化に応じた自律切替](switching.md) · [E9 継続学習と修正効果の事前予測](continual.md) · [E8 統合実装](adaptive.md)
+[E14 失効・持続確認・候補検証](validation.md) · [E13 監視回路のローテーション](coverage.md) · [E12 低コスト監視と候補学習の再開](recovery.md) · [E11 持続時間・有効期間と自律復帰](lifetime.md) · [E10 環境変化に応じた自律切替](switching.md) · [E9 継続学習と修正効果の事前予測](continual.md) · [E8 統合実装](adaptive.md)
 
 [Rust・Metal統合設計と構築実験](rust-metal.md) · [360°-JEPAの応用](transport.md)
 

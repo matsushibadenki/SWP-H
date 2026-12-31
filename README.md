@@ -6,6 +6,18 @@
 
 The CPU experiment holds a delayed input in memory, predicts a healthy readout, and uses prediction errors to select one of 64 weight matrices. A low-rank edit must improve validation error while preserving a specified input subspace. The original weights remain available for rollback. A separate delayed XOR task tests a circuit written directly from a specification.
 
+## Expiring stale candidates
+
+E14 compares age-aware expiry, persistence checks for state-independent changes, and post-gap validation with the same monitoring and candidate-training budget. With a fixed three-window delay and short stable periods, expiry raised recovery from 106 to 111 of 128 periods. The mean worst-16-window MSE fell from 0.090712 to 0.088342, and its 95% difference interval includes zero. An extra validation pass after missing feedback reduced short-period recovery. [Study and results](docs/validation.md)
+
+```sh
+cargo run --release --offline --bin validation -- cpu
+python -m swph.validation_report runs/validation-cpu
+# Optional on macOS with Metal
+cargo run --release --offline --features metal --bin validation -- metal
+python -m swph.validation_report runs/validation-cpu --metal runs/validation-metal
+```
+
 ## Rotating monitoring circuits
 
 E13 compares fixed monitoring, rotation, and periodic scans of all 64 circuits under the same monitoring budget and candidate-training cap. Rotation caught 128 of 128 state-dependent changes outside the fixed group. Full scans every fourth delivery caught 127. With three windows of delay and short stable periods, rotation reached the accuracy target in 110 of 128 periods, compared with 68 for full scans and 88 for fixed monitoring. Fixed monitoring had the lowest worst-16-window error in that condition. [Study and results](docs/coverage.md)

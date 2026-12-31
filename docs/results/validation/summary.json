@@ -1,0 +1,1184 @@
+{
+  "MixedLag": {
+    "frozen": 0.0395038709361206,
+    "methods": {
+      "Rotate": {
+        "mse": 0.024418847278723146,
+        "worst16": 0.08757967965644531,
+        "worst16_delta": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "recovery": 128,
+        "spells": 128,
+        "recovery_rate_delta": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "censored_wait": 10.7265625,
+        "cpu_us": 3.270212829589844,
+        "kib": 296.453125,
+        "train": 229.5,
+        "checks": 0,
+        "passed": 0,
+        "expired": 0,
+        "used": 0.5020751953125,
+        "metal_us": 89.20917626953126
+      },
+      "Expiry": {
+        "mse": 0.023776128538354493,
+        "worst16": 0.08497497367519531,
+        "worst16_delta": [
+          -0.0026047059812499954,
+          -0.005065379732739254,
+          -0.00036612113066894085
+        ],
+        "recovery": 128,
+        "spells": 128,
+        "recovery_rate_delta": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "censored_wait": 10.53125,
+        "cpu_us": 3.233215759277343,
+        "kib": 282.125,
+        "train": 225.125,
+        "checks": 0,
+        "passed": 0,
+        "expired": 431,
+        "used": 0.49127197265625,
+        "metal_us": 87.55415594482423
+      },
+      "Persistence": {
+        "mse": 0.02466049340373535,
+        "worst16": 0.08654375929902343,
+        "worst16_delta": [
+          -0.0010359203574218782,
+          -0.0037508459907568395,
+          0.0013661695671972629
+        ],
+        "recovery": 128,
+        "spells": 128,
+        "recovery_rate_delta": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "censored_wait": 11.0390625,
+        "cpu_us": 3.4029462890624993,
+        "kib": 308.69921875,
+        "train": 233.71875,
+        "checks": 0,
+        "passed": 0,
+        "expired": 0,
+        "used": 0.50518798828125,
+        "metal_us": 92.03723608398435
+      },
+      "Validation": {
+        "mse": 0.024418847278723146,
+        "worst16": 0.08757967965644531,
+        "worst16_delta": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "recovery": 128,
+        "spells": 128,
+        "recovery_rate_delta": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "censored_wait": 10.7265625,
+        "cpu_us": 3.2910261840820314,
+        "kib": 296.453125,
+        "train": 229.5,
+        "checks": 0,
+        "passed": 0,
+        "expired": 0,
+        "used": 0.5020751953125,
+        "metal_us": 90.37944635009765
+      },
+      "ExpiryPersistence": {
+        "mse": 0.024047105481756592,
+        "worst16": 0.08374657430917969,
+        "worst16_delta": [
+          -0.0038331053472656224,
+          -0.006483426912661125,
+          -0.0013359427197900413
+        ],
+        "recovery": 128,
+        "spells": 128,
+        "recovery_rate_delta": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "censored_wait": 10.6484375,
+        "cpu_us": 3.3445626831054684,
+        "kib": 296.74609375,
+        "train": 230.5625,
+        "checks": 0,
+        "passed": 0,
+        "expired": 444,
+        "used": 0.49798583984375,
+        "metal_us": 90.12928442382812
+      },
+      "Combined": {
+        "mse": 0.024047105481756592,
+        "worst16": 0.08374657430917969,
+        "worst16_delta": [
+          -0.0038331053472656224,
+          -0.006483426912661125,
+          -0.0013359427197900413
+        ],
+        "recovery": 128,
+        "spells": 128,
+        "recovery_rate_delta": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "censored_wait": 10.6484375,
+        "cpu_us": 3.3411505737304688,
+        "kib": 296.74609375,
+        "train": 230.5625,
+        "checks": 0,
+        "passed": 0,
+        "expired": 444,
+        "used": 0.49798583984375,
+        "metal_us": 89.59128723144532
+      }
+    }
+  },
+  "ShortLag": {
+    "frozen": 0.03795691107922364,
+    "methods": {
+      "Rotate": {
+        "mse": 0.038323403257202154,
+        "worst16": 0.09071204580390624,
+        "worst16_delta": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "recovery": 106,
+        "spells": 128,
+        "recovery_rate_delta": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "censored_wait": 11.71875,
+        "cpu_us": 2.1427338867187498,
+        "kib": 348.36328125,
+        "train": 114.8125,
+        "checks": 0,
+        "passed": 0,
+        "expired": 0,
+        "used": 0.14825439453125,
+        "metal_us": 48.04049005126954
+      },
+      "Expiry": {
+        "mse": 0.03791344804291992,
+        "worst16": 0.0883423811388672,
+        "worst16_delta": [
+          -0.002369664665039059,
+          -0.005008006974208983,
+          2.7496980483400456e-05
+        ],
+        "recovery": 111,
+        "spells": 128,
+        "recovery_rate_delta": [
+          0.0390625,
+          0.0078125,
+          0.0703125
+        ],
+        "censored_wait": 10.9765625,
+        "cpu_us": 2.1561962280273432,
+        "kib": 345.12890625,
+        "train": 113.375,
+        "checks": 0,
+        "passed": 0,
+        "expired": 507,
+        "used": 0.14788818359375,
+        "metal_us": 47.36735443115234
+      },
+      "Persistence": {
+        "mse": 0.038139937198809815,
+        "worst16": 0.09065315172949218,
+        "worst16_delta": [
+          -5.8894074414060724e-05,
+          -0.0030210758304687513,
+          0.0028474576742968777
+        ],
+        "recovery": 107,
+        "spells": 128,
+        "recovery_rate_delta": [
+          0.0078125,
+          -0.046875,
+          0.0703125
+        ],
+        "censored_wait": 11.515625,
+        "cpu_us": 2.312455139160156,
+        "kib": 373.7890625,
+        "train": 122.0,
+        "checks": 0,
+        "passed": 0,
+        "expired": 0,
+        "used": 0.15411376953125,
+        "metal_us": 51.307378051757816
+      },
+      "Validation": {
+        "mse": 0.038323403257202154,
+        "worst16": 0.09071204580390624,
+        "worst16_delta": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "recovery": 106,
+        "spells": 128,
+        "recovery_rate_delta": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "censored_wait": 11.71875,
+        "cpu_us": 2.16512158203125,
+        "kib": 348.36328125,
+        "train": 114.8125,
+        "checks": 0,
+        "passed": 0,
+        "expired": 0,
+        "used": 0.14825439453125,
+        "metal_us": 47.47156506347657
+      },
+      "ExpiryPersistence": {
+        "mse": 0.037743699081915286,
+        "worst16": 0.08806251842246093,
+        "worst16_delta": [
+          -0.002649527381445311,
+          -0.006248648034980467,
+          0.000664493080205079
+        ],
+        "recovery": 107,
+        "spells": 128,
+        "recovery_rate_delta": [
+          0.0078125,
+          -0.046875,
+          0.0625
+        ],
+        "censored_wait": 11.1640625,
+        "cpu_us": 2.2801806030273437,
+        "kib": 369.5859375,
+        "train": 119.875,
+        "checks": 0,
+        "passed": 0,
+        "expired": 500,
+        "used": 0.14990234375,
+        "metal_us": 50.414421630859366
+      },
+      "Combined": {
+        "mse": 0.037743699081915286,
+        "worst16": 0.08806251842246093,
+        "worst16_delta": [
+          -0.002649527381445311,
+          -0.006248648034980467,
+          0.000664493080205079
+        ],
+        "recovery": 107,
+        "spells": 128,
+        "recovery_rate_delta": [
+          0.0078125,
+          -0.046875,
+          0.0625
+        ],
+        "censored_wait": 11.1640625,
+        "cpu_us": 2.2449417114257812,
+        "kib": 369.5859375,
+        "train": 119.875,
+        "checks": 0,
+        "passed": 0,
+        "expired": 500,
+        "used": 0.14990234375,
+        "metal_us": 50.18628179931641
+      }
+    }
+  },
+  "ShortOutage": {
+    "frozen": 0.03795691107922364,
+    "methods": {
+      "Rotate": {
+        "mse": 0.038961296413031005,
+        "worst16": 0.0895812972859375,
+        "worst16_delta": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "recovery": 98,
+        "spells": 128,
+        "recovery_rate_delta": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "censored_wait": 13.546875,
+        "cpu_us": 2.090255676269531,
+        "kib": 344.7109375,
+        "train": 109.125,
+        "checks": 0,
+        "passed": 0,
+        "expired": 0,
+        "used": 0.13446044921875,
+        "metal_us": 56.39061151123049
+      },
+      "Expiry": {
+        "mse": 0.03846444027080079,
+        "worst16": 0.08889339614921873,
+        "worst16_delta": [
+          -0.0006879011367187484,
+          -0.005149434212944337,
+          0.0036852129810546843
+        ],
+        "recovery": 103,
+        "spells": 128,
+        "recovery_rate_delta": [
+          0.0390625,
+          -0.015625,
+          0.1015625
+        ],
+        "censored_wait": 12.984375,
+        "cpu_us": 2.0848071899414067,
+        "kib": 337.375,
+        "train": 106.1875,
+        "checks": 0,
+        "passed": 0,
+        "expired": 574,
+        "used": 0.13226318359375,
+        "metal_us": 56.31016278076172
+      },
+      "Persistence": {
+        "mse": 0.03928573213123779,
+        "worst16": 0.09273599123515625,
+        "worst16_delta": [
+          0.0031546939492187497,
+          -0.0009595888709277337,
+          0.008159257661962887
+        ],
+        "recovery": 97,
+        "spells": 128,
+        "recovery_rate_delta": [
+          -0.0078125,
+          -0.0625,
+          0.046875
+        ],
+        "censored_wait": 13.6640625,
+        "cpu_us": 2.2630663452148436,
+        "kib": 361.8828125,
+        "train": 115.375,
+        "checks": 0,
+        "passed": 0,
+        "expired": 0,
+        "used": 0.13824462890625,
+        "metal_us": 61.21913861083985
+      },
+      "Validation": {
+        "mse": 0.039113286511425774,
+        "worst16": 0.08926494811249999,
+        "worst16_delta": [
+          -0.0003163491734375001,
+          -0.0018709478519482396,
+          0.0011981001987060567
+        ],
+        "recovery": 83,
+        "spells": 128,
+        "recovery_rate_delta": [
+          -0.1171875,
+          -0.1875,
+          -0.046875
+        ],
+        "censored_wait": 15.0390625,
+        "cpu_us": 2.042065551757813,
+        "kib": 330.2265625,
+        "train": 101.625,
+        "checks": 126,
+        "passed": 126,
+        "expired": 147,
+        "used": 0.11334228515625,
+        "metal_us": 54.09751977539061
+      },
+      "ExpiryPersistence": {
+        "mse": 0.03869808882960206,
+        "worst16": 0.08813970610390626,
+        "worst16_delta": [
+          -0.001441591182031247,
+          -0.005094673217753901,
+          0.0020327549214550814
+        ],
+        "recovery": 100,
+        "spells": 128,
+        "recovery_rate_delta": [
+          0.015625,
+          -0.0390625,
+          0.0703125
+        ],
+        "censored_wait": 13.2734375,
+        "cpu_us": 2.2135878295898443,
+        "kib": 356.6484375,
+        "train": 112.34375,
+        "checks": 0,
+        "passed": 0,
+        "expired": 551,
+        "used": 0.1339111328125,
+        "metal_us": 58.17218957519532
+      },
+      "Combined": {
+        "mse": 0.03886390594765014,
+        "worst16": 0.0878703607158203,
+        "worst16_delta": [
+          -0.0017109365701171839,
+          -0.005352914205624994,
+          0.0016687887013769507
+        ],
+        "recovery": 85,
+        "spells": 128,
+        "recovery_rate_delta": [
+          -0.1015625,
+          -0.171875,
+          -0.03125
+        ],
+        "censored_wait": 14.4609375,
+        "cpu_us": 2.1138818359375002,
+        "kib": 343.33984375,
+        "train": 105.625,
+        "checks": 128,
+        "passed": 128,
+        "expired": 638,
+        "used": 0.114501953125,
+        "metal_us": 58.28326416015626
+      }
+    }
+  },
+  "ShortMissing": {
+    "frozen": 0.03795691107922364,
+    "methods": {
+      "Rotate": {
+        "mse": 0.037778073764941404,
+        "worst16": 0.08610486944296875,
+        "worst16_delta": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "recovery": 43,
+        "spells": 128,
+        "recovery_rate_delta": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "censored_wait": 16.6015625,
+        "cpu_us": 1.8160523071289065,
+        "kib": 550.59765625,
+        "train": 103.625,
+        "checks": 0,
+        "passed": 0,
+        "expired": 0,
+        "used": 0.20379638671875,
+        "metal_us": 38.26853570556642
+      },
+      "Expiry": {
+        "mse": 0.03766211681747436,
+        "worst16": 0.08535651792558593,
+        "worst16_delta": [
+          -0.0007483515173828115,
+          -0.002104100537426757,
+          0.00039513507690429664
+        ],
+        "recovery": 41,
+        "spells": 128,
+        "recovery_rate_delta": [
+          -0.015625,
+          -0.0390625,
+          0.0
+        ],
+        "censored_wait": 16.671875,
+        "cpu_us": 1.8363765869140627,
+        "kib": 549.6640625,
+        "train": 103.40625,
+        "checks": 0,
+        "passed": 0,
+        "expired": 181,
+        "used": 0.19085693359375,
+        "metal_us": 38.16100134277344
+      },
+      "Persistence": {
+        "mse": 0.037755708422290035,
+        "worst16": 0.08522970838437499,
+        "worst16_delta": [
+          -0.0008751610585937511,
+          -0.002057822155078127,
+          0.0
+        ],
+        "recovery": 44,
+        "spells": 128,
+        "recovery_rate_delta": [
+          0.0078125,
+          0.0,
+          0.0234375
+        ],
+        "censored_wait": 16.5546875,
+        "cpu_us": 1.9142832641601562,
+        "kib": 550.57421875,
+        "train": 104.125,
+        "checks": 0,
+        "passed": 0,
+        "expired": 0,
+        "used": 0.20391845703125,
+        "metal_us": 38.64890405273437
+      },
+      "Validation": {
+        "mse": 0.038743465065002446,
+        "worst16": 0.08522741768886719,
+        "worst16_delta": [
+          -0.0008774517541015568,
+          -0.003256930631879877,
+          0.001721676925029301
+        ],
+        "recovery": 20,
+        "spells": 128,
+        "recovery_rate_delta": [
+          -0.1796875,
+          -0.2421875,
+          -0.1171875
+        ],
+        "censored_wait": 17.734375,
+        "cpu_us": 1.7711562500000002,
+        "kib": 503.35546875,
+        "train": 91.03125,
+        "checks": 447,
+        "passed": 239,
+        "expired": 1094,
+        "used": 0.12921142578125,
+        "metal_us": 34.156521301269535
+      },
+      "ExpiryPersistence": {
+        "mse": 0.037688546342968754,
+        "worst16": 0.08505596442871094,
+        "worst16_delta": [
+          -0.0010489050142578125,
+          -0.00253960846854004,
+          0.0002164772330468749
+        ],
+        "recovery": 42,
+        "spells": 128,
+        "recovery_rate_delta": [
+          -0.0078125,
+          -0.0390625,
+          0.015625
+        ],
+        "censored_wait": 16.625,
+        "cpu_us": 1.9435300903320316,
+        "kib": 551.12109375,
+        "train": 103.90625,
+        "checks": 0,
+        "passed": 0,
+        "expired": 177,
+        "used": 0.18951416015625,
+        "metal_us": 38.3649575805664
+      },
+      "Combined": {
+        "mse": 0.03862721714850464,
+        "worst16": 0.08525381629140626,
+        "worst16_delta": [
+          -0.0008510531515624957,
+          -0.003388301820322263,
+          0.001845835056469729
+        ],
+        "recovery": 19,
+        "spells": 128,
+        "recovery_rate_delta": [
+          -0.1875,
+          -0.2578125,
+          -0.1171875
+        ],
+        "censored_wait": 17.75,
+        "cpu_us": 1.7456431884765624,
+        "kib": 505.9453125,
+        "train": 91.375,
+        "checks": 446,
+        "passed": 238,
+        "expired": 1271,
+        "used": 0.116455078125,
+        "metal_us": 34.16257379150391
+      }
+    }
+  },
+  "SparseBlind": {
+    "frozen": 0.00465025475057373,
+    "methods": {
+      "Rotate": {
+        "mse": 0.0023151440015258787,
+        "worst16": 0.014536086296289063,
+        "worst16_delta": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "recovery": 128,
+        "spells": 128,
+        "recovery_rate_delta": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "censored_wait": 5.203125,
+        "cpu_us": 4.084759338378905,
+        "kib": 112.078125,
+        "train": 375.25,
+        "checks": 0,
+        "passed": 0,
+        "expired": 0,
+        "used": 0.13031005859375,
+        "metal_us": 137.75807794189453,
+        "first4": {
+          "onsets": 128,
+          "overlap": 128,
+          "hits": 128,
+          "detected_banks": 512,
+          "changed_banks": 512,
+          "quiet_compared": 199472,
+          "quiet_alerts": 18,
+          "quiet_alarm_fraction": 9.023822892436032e-05
+        },
+        "first8": {
+          "onsets": 128,
+          "overlap": 128,
+          "hits": 128,
+          "detected_banks": 512,
+          "changed_banks": 512,
+          "quiet_compared": 199472,
+          "quiet_alerts": 18,
+          "quiet_alarm_fraction": 9.023822892436032e-05
+        },
+        "confirmed_banks": 0
+      },
+      "Expiry": {
+        "mse": 0.0023151440015258787,
+        "worst16": 0.014536086296289063,
+        "worst16_delta": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "recovery": 128,
+        "spells": 128,
+        "recovery_rate_delta": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "censored_wait": 5.203125,
+        "cpu_us": 4.111079406738282,
+        "kib": 112.078125,
+        "train": 375.25,
+        "checks": 0,
+        "passed": 0,
+        "expired": 0,
+        "used": 0.13031005859375,
+        "metal_us": 137.5269494018555,
+        "first4": {
+          "onsets": 128,
+          "overlap": 128,
+          "hits": 128,
+          "detected_banks": 512,
+          "changed_banks": 512,
+          "quiet_compared": 199472,
+          "quiet_alerts": 18,
+          "quiet_alarm_fraction": 9.023822892436032e-05
+        },
+        "first8": {
+          "onsets": 128,
+          "overlap": 128,
+          "hits": 128,
+          "detected_banks": 512,
+          "changed_banks": 512,
+          "quiet_compared": 199472,
+          "quiet_alerts": 18,
+          "quiet_alarm_fraction": 9.023822892436032e-05
+        },
+        "confirmed_banks": 0
+      },
+      "Persistence": {
+        "mse": 0.0023120606066162107,
+        "worst16": 0.014496305835742188,
+        "worst16_delta": [
+          -3.978046054687505e-05,
+          -0.00016554939902343774,
+          4.6208017382812585e-05
+        ],
+        "recovery": 127,
+        "spells": 128,
+        "recovery_rate_delta": [
+          -0.0078125,
+          -0.0234375,
+          0.0
+        ],
+        "censored_wait": 5.25,
+        "cpu_us": 4.137590087890625,
+        "kib": 110.671875,
+        "train": 375.59375,
+        "checks": 0,
+        "passed": 0,
+        "expired": 0,
+        "used": 0.1304931640625,
+        "metal_us": 137.59212969970702,
+        "first4": {
+          "onsets": 128,
+          "overlap": 128,
+          "hits": 128,
+          "detected_banks": 512,
+          "changed_banks": 512,
+          "quiet_compared": 199472,
+          "quiet_alerts": 217,
+          "quiet_alarm_fraction": 0.001087871982032566
+        },
+        "first8": {
+          "onsets": 128,
+          "overlap": 128,
+          "hits": 128,
+          "detected_banks": 512,
+          "changed_banks": 512,
+          "quiet_compared": 199472,
+          "quiet_alerts": 217,
+          "quiet_alarm_fraction": 0.001087871982032566
+        },
+        "confirmed_banks": 354
+      },
+      "Validation": {
+        "mse": 0.0023151440015258787,
+        "worst16": 0.014536086296289063,
+        "worst16_delta": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "recovery": 128,
+        "spells": 128,
+        "recovery_rate_delta": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "censored_wait": 5.203125,
+        "cpu_us": 4.130815612792968,
+        "kib": 112.078125,
+        "train": 375.25,
+        "checks": 0,
+        "passed": 0,
+        "expired": 0,
+        "used": 0.13031005859375,
+        "metal_us": 138.2511622314453,
+        "first4": {
+          "onsets": 128,
+          "overlap": 128,
+          "hits": 128,
+          "detected_banks": 512,
+          "changed_banks": 512,
+          "quiet_compared": 199472,
+          "quiet_alerts": 18,
+          "quiet_alarm_fraction": 9.023822892436032e-05
+        },
+        "first8": {
+          "onsets": 128,
+          "overlap": 128,
+          "hits": 128,
+          "detected_banks": 512,
+          "changed_banks": 512,
+          "quiet_compared": 199472,
+          "quiet_alerts": 18,
+          "quiet_alarm_fraction": 9.023822892436032e-05
+        },
+        "confirmed_banks": 0
+      },
+      "ExpiryPersistence": {
+        "mse": 0.0023120606066162107,
+        "worst16": 0.014496305835742188,
+        "worst16_delta": [
+          -3.978046054687505e-05,
+          -0.00016554939902343774,
+          4.6208017382812585e-05
+        ],
+        "recovery": 127,
+        "spells": 128,
+        "recovery_rate_delta": [
+          -0.0078125,
+          -0.0234375,
+          0.0
+        ],
+        "censored_wait": 5.25,
+        "cpu_us": 4.149730651855467,
+        "kib": 110.671875,
+        "train": 375.59375,
+        "checks": 0,
+        "passed": 0,
+        "expired": 0,
+        "used": 0.1304931640625,
+        "metal_us": 137.66433392333983,
+        "first4": {
+          "onsets": 128,
+          "overlap": 128,
+          "hits": 128,
+          "detected_banks": 512,
+          "changed_banks": 512,
+          "quiet_compared": 199472,
+          "quiet_alerts": 217,
+          "quiet_alarm_fraction": 0.001087871982032566
+        },
+        "first8": {
+          "onsets": 128,
+          "overlap": 128,
+          "hits": 128,
+          "detected_banks": 512,
+          "changed_banks": 512,
+          "quiet_compared": 199472,
+          "quiet_alerts": 217,
+          "quiet_alarm_fraction": 0.001087871982032566
+        },
+        "confirmed_banks": 354
+      },
+      "Combined": {
+        "mse": 0.0023120606066162107,
+        "worst16": 0.014496305835742188,
+        "worst16_delta": [
+          -3.978046054687505e-05,
+          -0.00016554939902343774,
+          4.6208017382812585e-05
+        ],
+        "recovery": 127,
+        "spells": 128,
+        "recovery_rate_delta": [
+          -0.0078125,
+          -0.0234375,
+          0.0
+        ],
+        "censored_wait": 5.25,
+        "cpu_us": 4.1864275512695315,
+        "kib": 110.671875,
+        "train": 375.59375,
+        "checks": 0,
+        "passed": 0,
+        "expired": 0,
+        "used": 0.1304931640625,
+        "metal_us": 137.67934967041015,
+        "first4": {
+          "onsets": 128,
+          "overlap": 128,
+          "hits": 128,
+          "detected_banks": 512,
+          "changed_banks": 512,
+          "quiet_compared": 199472,
+          "quiet_alerts": 217,
+          "quiet_alarm_fraction": 0.001087871982032566
+        },
+        "first8": {
+          "onsets": 128,
+          "overlap": 128,
+          "hits": 128,
+          "detected_banks": 512,
+          "changed_banks": 512,
+          "quiet_compared": 199472,
+          "quiet_alerts": 217,
+          "quiet_alarm_fraction": 0.001087871982032566
+        },
+        "confirmed_banks": 354
+      }
+    }
+  },
+  "SparseShared": {
+    "frozen": 0.004653613015863037,
+    "methods": {
+      "Rotate": {
+        "mse": 0.0028890508631469725,
+        "worst16": 0.020575499938671873,
+        "worst16_delta": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "recovery": 118,
+        "spells": 128,
+        "recovery_rate_delta": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "censored_wait": 8.5390625,
+        "cpu_us": 4.099154235839844,
+        "kib": 82.53515625,
+        "train": 378.65625,
+        "checks": 0,
+        "passed": 0,
+        "expired": 0,
+        "used": 0.10833740234375,
+        "metal_us": 147.7774767456055,
+        "first4": {
+          "onsets": 128,
+          "overlap": 128,
+          "hits": 0,
+          "detected_banks": 0,
+          "changed_banks": 512,
+          "quiet_compared": 199472,
+          "quiet_alerts": 18,
+          "quiet_alarm_fraction": 9.023822892436032e-05
+        },
+        "first8": {
+          "onsets": 128,
+          "overlap": 128,
+          "hits": 0,
+          "detected_banks": 0,
+          "changed_banks": 512,
+          "quiet_compared": 199472,
+          "quiet_alerts": 18,
+          "quiet_alarm_fraction": 9.023822892436032e-05
+        },
+        "confirmed_banks": 0
+      },
+      "Expiry": {
+        "mse": 0.0028890508631469725,
+        "worst16": 0.020575499938671873,
+        "worst16_delta": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "recovery": 118,
+        "spells": 128,
+        "recovery_rate_delta": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "censored_wait": 8.5390625,
+        "cpu_us": 4.116212341308593,
+        "kib": 82.53515625,
+        "train": 378.65625,
+        "checks": 0,
+        "passed": 0,
+        "expired": 0,
+        "used": 0.10833740234375,
+        "metal_us": 149.10193572998048,
+        "first4": {
+          "onsets": 128,
+          "overlap": 128,
+          "hits": 0,
+          "detected_banks": 0,
+          "changed_banks": 512,
+          "quiet_compared": 199472,
+          "quiet_alerts": 18,
+          "quiet_alarm_fraction": 9.023822892436032e-05
+        },
+        "first8": {
+          "onsets": 128,
+          "overlap": 128,
+          "hits": 0,
+          "detected_banks": 0,
+          "changed_banks": 512,
+          "quiet_compared": 199472,
+          "quiet_alerts": 18,
+          "quiet_alarm_fraction": 9.023822892436032e-05
+        },
+        "confirmed_banks": 0
+      },
+      "Persistence": {
+        "mse": 0.003212396597680664,
+        "worst16": 0.02392370329980469,
+        "worst16_delta": [
+          0.0033482033611328143,
+          0.0019973033285595712,
+          0.00476164385355957
+        ],
+        "recovery": 107,
+        "spells": 128,
+        "recovery_rate_delta": [
+          -0.0859375,
+          -0.15625,
+          -0.0234375
+        ],
+        "censored_wait": 10.2734375,
+        "cpu_us": 4.130564270019532,
+        "kib": 75.10546875,
+        "train": 378.8125,
+        "checks": 0,
+        "passed": 0,
+        "expired": 0,
+        "used": 0.09527587890625,
+        "metal_us": 152.884374206543,
+        "first4": {
+          "onsets": 128,
+          "overlap": 128,
+          "hits": 2,
+          "detected_banks": 2,
+          "changed_banks": 512,
+          "quiet_compared": 199472,
+          "quiet_alerts": 234,
+          "quiet_alarm_fraction": 0.0011730969760166841
+        },
+        "first8": {
+          "onsets": 128,
+          "overlap": 128,
+          "hits": 128,
+          "detected_banks": 492,
+          "changed_banks": 512,
+          "quiet_compared": 199472,
+          "quiet_alerts": 234,
+          "quiet_alarm_fraction": 0.0011730969760166841
+        },
+        "confirmed_banks": 1221
+      },
+      "Validation": {
+        "mse": 0.0028890508631469725,
+        "worst16": 0.020575499938671873,
+        "worst16_delta": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "recovery": 118,
+        "spells": 128,
+        "recovery_rate_delta": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "censored_wait": 8.5390625,
+        "cpu_us": 4.138153747558594,
+        "kib": 82.53515625,
+        "train": 378.65625,
+        "checks": 0,
+        "passed": 0,
+        "expired": 0,
+        "used": 0.10833740234375,
+        "metal_us": 148.5651852416992,
+        "first4": {
+          "onsets": 128,
+          "overlap": 128,
+          "hits": 0,
+          "detected_banks": 0,
+          "changed_banks": 512,
+          "quiet_compared": 199472,
+          "quiet_alerts": 18,
+          "quiet_alarm_fraction": 9.023822892436032e-05
+        },
+        "first8": {
+          "onsets": 128,
+          "overlap": 128,
+          "hits": 0,
+          "detected_banks": 0,
+          "changed_banks": 512,
+          "quiet_compared": 199472,
+          "quiet_alerts": 18,
+          "quiet_alarm_fraction": 9.023822892436032e-05
+        },
+        "confirmed_banks": 0
+      },
+      "ExpiryPersistence": {
+        "mse": 0.003212396597680664,
+        "worst16": 0.02392370329980469,
+        "worst16_delta": [
+          0.0033482033611328143,
+          0.0019973033285595712,
+          0.00476164385355957
+        ],
+        "recovery": 107,
+        "spells": 128,
+        "recovery_rate_delta": [
+          -0.0859375,
+          -0.15625,
+          -0.0234375
+        ],
+        "censored_wait": 10.2734375,
+        "cpu_us": 4.14773779296875,
+        "kib": 75.10546875,
+        "train": 378.8125,
+        "checks": 0,
+        "passed": 0,
+        "expired": 0,
+        "used": 0.09527587890625,
+        "metal_us": 146.84577221679692,
+        "first4": {
+          "onsets": 128,
+          "overlap": 128,
+          "hits": 2,
+          "detected_banks": 2,
+          "changed_banks": 512,
+          "quiet_compared": 199472,
+          "quiet_alerts": 234,
+          "quiet_alarm_fraction": 0.0011730969760166841
+        },
+        "first8": {
+          "onsets": 128,
+          "overlap": 128,
+          "hits": 128,
+          "detected_banks": 492,
+          "changed_banks": 512,
+          "quiet_compared": 199472,
+          "quiet_alerts": 234,
+          "quiet_alarm_fraction": 0.0011730969760166841
+        },
+        "confirmed_banks": 1221
+      },
+      "Combined": {
+        "mse": 0.003212396597680664,
+        "worst16": 0.02392370329980469,
+        "worst16_delta": [
+          0.0033482033611328143,
+          0.0019973033285595712,
+          0.00476164385355957
+        ],
+        "recovery": 107,
+        "spells": 128,
+        "recovery_rate_delta": [
+          -0.0859375,
+          -0.15625,
+          -0.0234375
+        ],
+        "censored_wait": 10.2734375,
+        "cpu_us": 4.193038391113281,
+        "kib": 75.10546875,
+        "train": 378.8125,
+        "checks": 0,
+        "passed": 0,
+        "expired": 0,
+        "used": 0.09527587890625,
+        "metal_us": 148.01890686035154,
+        "first4": {
+          "onsets": 128,
+          "overlap": 128,
+          "hits": 2,
+          "detected_banks": 2,
+          "changed_banks": 512,
+          "quiet_compared": 199472,
+          "quiet_alerts": 234,
+          "quiet_alarm_fraction": 0.0011730969760166841
+        },
+        "first8": {
+          "onsets": 128,
+          "overlap": 128,
+          "hits": 128,
+          "detected_banks": 492,
+          "changed_banks": 512,
+          "quiet_compared": 199472,
+          "quiet_alerts": 234,
+          "quiet_alarm_fraction": 0.0011730969760166841
+        },
+        "confirmed_banks": 1221
+      }
+    }
+  }
+}
