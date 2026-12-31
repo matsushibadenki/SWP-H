@@ -20,4 +20,6 @@
 
 [設計書](docs/design.md) · [実験記録](docs/experiments.md) · [ロードマップ](docs/roadmap.md) · [本実験](docs/results/main/summary.json) · [追加実験](docs/results/followup/summary.json)
 
-LIFニューロンと三因子学習には、[MITライセンス](swph/sara/LICENSE) の下で [SARAのコード](swph/sara/) を使用しています。
+## ライセンス
+
+SWP-Hは[MITライセンス](LICENSE)で公開しています。LIFニューロンと三因子学習に使用した[SARAのコード](swph/sara/)には、[元のMITライセンスと著作権表示](swph/sara/LICENSE)を残しています。

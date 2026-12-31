@@ -20,4 +20,6 @@
 
 [设计文档](docs/design.md) · [实验记录](docs/experiments.md) · [路线图](docs/roadmap.md) · [主实验](docs/results/main/summary.json) · [后续实验](docs/results/followup/summary.json)
 
-LIF 神经元和三因子学习模块使用了 [SARA 的代码](swph/sara/)，遵循 [MIT 许可证](swph/sara/LICENSE)。
+## 许可证
+
+SWP-H 采用 [MIT 许可证](LICENSE)。LIF 神经元和三因子学习模块使用了 [SARA 的代码](swph/sara/)，并保留了[原始 MIT 许可证和版权声明](swph/sara/LICENSE)。

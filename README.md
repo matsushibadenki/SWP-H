@@ -33,4 +33,7 @@ The two runs write to `runs/main/` and `runs/followup/`. Each produces a trainin
 
 - [Design and primary sources](docs/design.md), [experiment log](docs/experiments.md) and [roadmap](docs/roadmap.md) are in Japanese.
 - [Main results](docs/results/main/summary.json) and [follow-up results](docs/results/followup/summary.json) include paired bootstrap intervals. Trial-level CSV files sit alongside each summary.
-- [SARA components](swph/sara/) include the LIF neuron and three-factor learning manager from `sara-engine-project`, used under the [MIT license](swph/sara/LICENSE).
+
+## License
+
+SWP-H is released under the [MIT License](LICENSE). The [SARA components](swph/sara/) include the LIF neuron and three-factor learning manager from `sara-engine-project` and retain their [original MIT notice](swph/sara/LICENSE).
