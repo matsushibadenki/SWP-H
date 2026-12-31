@@ -5,6 +5,7 @@ mod checkpoint;
 mod continual;
 pub mod experiment;
 mod lifetime;
+mod recovery;
 mod switching;
 use crate::{select_window, Rule, Window, BANKS, TICKS};
 pub use backend::Backend;

@@ -158,6 +158,13 @@ impl Controller {
         )
     }
 
+    pub fn break_observation_streak(&mut self) {
+        self.streak.fill(0);
+        self.quiet = 0;
+        self.hits = 0;
+        self.candidate = None;
+    }
+
     pub fn slots(&self) -> usize {
         self.memories.len()
     }

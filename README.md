@@ -6,6 +6,18 @@
 
 The CPU experiment holds a delayed input in memory, predicts a healthy readout, and uses prediction errors to select one of 64 weight matrices. A low-rank edit must improve validation error while preserving a specified input subspace. The original weights remain available for rollback. A separate delayed XOR task tests a circuit written directly from a specification.
 
+## Resuming candidate training
+
+E12 monitors 16 observations and 16 circuits during delayed holds. After two consistent comparisons it resumes candidate learning. It also checks the full model periodically and uses the E11 update path for feedback at most one window old. Across eight synthetic conditions, it cut CPU time by **21.93%** and logical weight writes by **26.72%**, with **1.48%** higher mean MSE. With long variable delays and missing observations, mean recovery improved from 25.04 to 22.64 windows. Recovery reached the accuracy target in 56 of 128 short stable spells, up from 40. [Study and results](docs/recovery.md)
+
+```sh
+cargo run --release --offline --bin recovery -- cpu
+python -m swph.recovery_report runs/recovery-cpu
+# Optional on macOS with Metal
+cargo run --release --offline --features metal --bin recovery -- metal
+python -m swph.recovery_report runs/recovery-cpu --metal runs/recovery-metal
+```
+
 ## Predicting when to resume updates
 
 [E11](docs/lifetime.md) forecasts how long the current environment will last and how long a candidate will keep improving on the initial model. During a hold, the initial weights serve predictions while a separate candidate continues learning. Only timestamped observations update the two forecasts. The controller can resume without a task ID or a signal that the environment has stabilized.

@@ -9,7 +9,7 @@ use std::time::Instant;
 const WINDOWS: usize = 512;
 const SEEDS: std::ops::Range<usize> = 17000..17032;
 #[derive(Clone, Copy, Debug, PartialEq)]
-enum Stream {
+pub(super) enum Stream {
     Fast,
     FastLag,
     Mixed,
@@ -17,17 +17,18 @@ enum Stream {
     Jitter,
     Missing,
     Severe,
+    Short,
 }
 
-struct Frame {
-    world: World,
-    fast: bool,
-    start: usize,
-    end: usize,
+pub(super) struct Frame {
+    pub(super) world: World,
+    pub(super) fast: bool,
+    pub(super) start: usize,
+    pub(super) end: usize,
     regime: Regime,
 }
 
-fn timeline(base: &World, seed: usize, stream: Stream) -> Vec<Frame> {
+pub(super) fn timeline(base: &World, seed: usize, stream: Stream) -> Vec<Frame> {
     let mut tasks = Schedule::new(base.clone(), Rng(seed as u64 + 10_000_000));
     let mut durations = Rng(seed as u64 + 20_000_000);
     let mut novelty = Rng(seed as u64 + 30_000_000);
@@ -39,6 +40,8 @@ fn timeline(base: &World, seed: usize, stream: Stream) -> Vec<Frame> {
         let end = (cycle + 1) * 128;
         let stable = if matches!(stream, Stream::Fast | Stream::FastLag) {
             end
+        } else if stream == Stream::Short {
+            end - 12 - durations.next() % 13
         } else {
             cycle * 128 + 48 + durations.next() % 33
         };
@@ -84,7 +87,16 @@ fn timeline(base: &World, seed: usize, stream: Stream) -> Vec<Frame> {
     frames
 }
 
-fn transport(seed: usize, stream: Stream) -> Vec<Option<usize>> {
+fn in_blackout(stream: Stream, source: usize) -> bool {
+    let cycle_offset = source % 128;
+    match stream {
+        Stream::Short => (105..117).contains(&cycle_offset),
+        Stream::Missing | Stream::Severe => (55..67).contains(&cycle_offset),
+        _ => false,
+    }
+}
+
+pub(super) fn transport(seed: usize, stream: Stream) -> Vec<Option<usize>> {
     let mut lag = Rng(seed as u64 + 40_000_000);
     let mut loss = Rng(seed as u64 + 50_000_000);
     let mut arrivals = vec![None; WINDOWS];
@@ -92,11 +104,11 @@ fn transport(seed: usize, stream: Stream) -> Vec<Option<usize>> {
         let delay = match stream {
             Stream::Fast | Stream::Mixed => 0,
             Stream::FastLag | Stream::MixedLag => 3,
-            Stream::Jitter | Stream::Missing => lag.next() % 7,
+            Stream::Jitter | Stream::Missing | Stream::Short => lag.next() % 7,
             Stream::Severe => 4 + lag.next() % 7,
         };
-        if matches!(stream, Stream::Missing | Stream::Severe)
-            && (loss.next().is_multiple_of(5) || (55..67).contains(&(s % 128)))
+        if matches!(stream, Stream::Missing | Stream::Severe | Stream::Short)
+            && (loss.next().is_multiple_of(5) || in_blackout(stream, s))
         {
             continue;
         }
@@ -291,15 +303,18 @@ pub fn run(out: &Path, backend: &mut Backend) -> io::Result<()> {
 
 #[test]
 fn packets_are_causal_and_missing_sources_stay_missing() {
-    for stream in [Stream::Jitter, Stream::Missing, Stream::Severe] {
+    for stream in [
+        Stream::Jitter,
+        Stream::Missing,
+        Stream::Severe,
+        Stream::Short,
+    ] {
         let arrivals = transport(123, stream);
         let mut previous = None;
         for (t, entry) in arrivals.into_iter().enumerate() {
             if let Some(s) = entry {
                 assert!(s <= t && Some(s) > previous);
-                if stream != Stream::Jitter {
-                    assert!(!(55..67).contains(&(s % 128)));
-                }
+                assert!(!in_blackout(stream, s));
                 previous = entry;
             }
         }

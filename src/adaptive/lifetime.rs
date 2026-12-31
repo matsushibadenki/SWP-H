@@ -210,6 +210,15 @@ impl Forecaster {
             serving: Deployment::default(),
         }
     }
+    // Preserve learned rates and expire unobserved candidate comparisons when
+    // a pause overlaps a detected change. No synthetic labels are added.
+    pub fn resume_training(&mut self, changed: bool) {
+        self.staging.break_observation_streak();
+        if changed {
+            self.predictor.pending.clear();
+        }
+    }
+
     pub fn deployed<'a>(&'a self, initial: &'a Model) -> &'a Model {
         if self.serving.enabled {
             &self.staging.active
