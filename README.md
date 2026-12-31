@@ -6,12 +6,28 @@
 
 The CPU experiment holds a delayed input in memory, predicts a healthy readout, and uses prediction errors to select one of 64 weight matrices. A low-rank edit must improve validation error while preserving a specified input subspace. The original weights remain available for rollback. A separate delayed XOR task tests a circuit written directly from a specification.
 
-## Latest experiments
+## Integrated experiment
+
+[The E8 model](docs/adaptive.md) learns a state machine and 64 continuous readouts from scratch. Metal predicts a two-dimensional signal before the next reading arrives. Rust uses the residual to select two groups, runs a recurrent spiking controller on 16 candidates, and validates one rank-one update against fresh observations. No backpropagation, pretrained weights or test scores enter the update.
+
+Across 64 synthetic environments, 16 rounds reduced held-out MSE by **82.36%** on average when initial observations were incomplete and **96.58%** after changes to editable weights in the environment. In the first condition, a clipped sum reached **83.99%**. The evidence supports adaptation using future readings. A unique advantage of spiking remains unproven. Changes confined to protected directions could not be learned.
+
+```sh
+cargo run --release --offline --bin adaptive -- cpu
+python -m swph.adaptive_report runs/adaptive-cpu
+# Optional on macOS with Metal
+cargo run --release --offline --features metal --bin adaptive -- metal
+python -m swph.adaptive_report runs/adaptive-metal --compare-cpu runs/adaptive-cpu
+```
+
+The native executable has no external crate dependencies. The reporting step requires NumPy. [E8 results](docs/results/adaptive/summary.json) include paired intervals, controls and error trajectories.
+
+## Earlier experiments
 
 - [Spiking control and cost](docs/controller-study.md) compares five training histories on the same 200 test seeds. Under three-tick bursts, a stabilized RSNN localized **91.3%** of faults, its fixed initialization **91.8%**, and a statistic suppressing sustained outliers **97.8%**. A refractory period helped on long bursts, but a simple spacing rule also worked. The study found no unique spiking advantage.
 - A Rust selector and local validation cut median CPU time from **577 to 203 µs** for selection through validation with matched settings. This excludes observation and training.
 - [Coordinate correspondence](docs/transport.md) tests known permutations in a synthetic control inspired by [360°-JEPA v4](https://arxiv.org/html/2612.22573v4).
-- [From scratch with Rust and Metal](docs/rust-metal.md) learns a small two-register machine by finite search and frequency counts. Apple M4 GPU inference matched Rust on 12,288 sequences. Integration with the continuous repair pipeline remains future work.
+- [From scratch with Rust and Metal](docs/rust-metal.md) learns a small two-register machine by finite search and frequency counts. Apple M4 GPU inference matched Rust on 12,288 sequences. E8 extends this task to continuous forecasts and online edits.
 
 ## Initial findings
 
@@ -19,7 +35,7 @@ On 200 synthetic trials with transient sensor noise, the trained controller foun
 
 In a separate 200-seed study, mixing output coordinates and changing group selection raised localization from **1% to 90%** for faults hidden from the original sensor. With the same localization, selecting the edit rank from the residual spectrum raised recovery on rank-four faults from **21.4% to 79.6%**.
 
-The target consists of 131,072 synthetic linear weights. Repair requires healthy reference data, noisy desired outputs and a known protected subspace. The study does not establish LLM performance, energy savings or autonomous discovery of logic.
+The initial repair target consists of 131,072 synthetic linear weights. Repair requires healthy reference data, noisy desired outputs and a known protected subspace. The study does not establish LLM performance, energy savings or autonomous discovery of logic.
 
 ## Reproduce
 

@@ -16,13 +16,22 @@ pub enum Rule {
     Censored,
 }
 
-fn first_max(score: &[f64; BANKS]) -> usize {
-    (1..BANKS).fold(0, |a, b| if score[b] > score[a] { b } else { a })
+fn first_max<const N: usize>(score: &[f64; N]) -> usize {
+    (1..N).fold(0, |a, b| if score[b] > score[a] { b } else { a })
 }
 
 pub fn select(e: &Window, rule: Rule, scale: f64, weights: [f64; 3]) -> usize {
+    select_window(e, rule, scale, weights)
+}
+
+fn select_window<const N: usize>(
+    e: &[[f64; N]; TICKS],
+    rule: Rule,
+    scale: f64,
+    weights: [f64; 3],
+) -> usize {
     use Rule::*;
-    let mut score = [0.; BANKS];
+    let mut score = [0.; N];
     match rule {
         Count | Clipped | Censored => {
             for row in e {
@@ -57,9 +66,9 @@ pub fn select(e: &Window, rule: Rule, scale: f64, weights: [f64; 3]) -> usize {
         Spaced => {
             // Non-neural baseline: greedily count threshold crossings at least
             // three ticks apart.
-            let mut next = [0; BANKS];
+            let mut next = [0; N];
             for (t, row) in e.iter().enumerate() {
-                for i in 0..BANKS {
+                for i in 0..N {
                     if t >= next[i] && row[i] > scale {
                         score[i] += 1.;
                         next[i] = t + 3;
@@ -68,9 +77,9 @@ pub fn select(e: &Window, rule: Rule, scale: f64, weights: [f64; 3]) -> usize {
             }
         }
         Recurrent | Independent | Refractory => {
-            let mut v = [0.; BANKS];
-            let mut last = [false; BANKS];
-            let mut next = [0; BANKS];
+            let mut v = [0.; N];
+            let mut last = [false; N];
+            let mut next = [0; N];
             let mut total = 0;
             let levels = [1.6 * scale, 3. * scale, 12. * scale];
             let cumulative = [
@@ -81,7 +90,7 @@ pub fn select(e: &Window, rule: Rule, scale: f64, weights: [f64; 3]) -> usize {
             ];
             for (t, row) in e.iter().enumerate() {
                 let mut fired = 0;
-                for i in 0..BANKS {
+                for i in 0..N {
                     if t < next[i] {
                         last[i] = false;
                         continue;
@@ -113,7 +122,7 @@ pub fn select(e: &Window, rule: Rule, scale: f64, weights: [f64; 3]) -> usize {
                 }
                 total = fired;
             }
-            for i in 0..BANKS {
+            for i in 0..N {
                 score[i] += v[i];
             }
         }
@@ -195,3 +204,5 @@ mod tests {
         assert_eq!(select(&e, Rule::Guarded, 8., [1.; 3]), 5);
     }
 }
+
+pub mod adaptive;

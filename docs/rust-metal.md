@@ -1,5 +1,7 @@
 # SWP-Hをゼロから構築するためのRust・Metal設計
 
+[E8 統合実装と実測結果](adaptive.md)　この文書はE7時点の設計を記録している。E8では、状態更新と連続予測をMetalに、階層探索・発火制御・差分の学習と採否判定をRustに実装した。
+
 [既存の数式](design.md) · [制御器の実験](controller-study.md) · [座標対応の研究](transport.md) · [ロードマップ](roadmap.md)
 
 ## 1. 実装の境界

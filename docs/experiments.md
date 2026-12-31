@@ -1,5 +1,7 @@
 # SWP-H 実験記録
 
+[E8 統合モデルの自律改善実験](adaptive.md)
+
 [続きのE4〜E5](controller-study.md) · [E6](transport.md) · [E7](rust-metal.md)
 
 2026-12-31 · macOS arm64 · Python 3.10.18 · NumPy 1.25.2 · CPU / float64

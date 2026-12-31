@@ -40,3 +40,73 @@ int swph_metal(const char *source, const uint32_t *tokens, uint32_t rows,
         return 0;
     }
 }
+
+// Reusable E8 pipeline. Each owner issues synchronous, non-overlapping batches.
+@interface SWPHForecast : NSObject
+@property (strong) id<MTLCommandQueue> queue;
+@property (strong) id<MTLComputePipelineState> pipeline;
+@property (strong) id<MTLBuffer> input, weights, output;
+@end
+@implementation SWPHForecast
+@end
+
+void *swph_open_forecast(const char *source) {
+    @autoreleasepool {
+        id<MTLDevice> device = MTLCreateSystemDefaultDevice();
+        if (!device) return NULL;
+        fprintf(stderr, "Metal device: %s\n", device.name.UTF8String);
+        NSError *error = nil;
+        id<MTLLibrary> lib = [device newLibraryWithSource:@(source) options:nil error:&error];
+        if (!lib) { NSLog(@"%@", error); return NULL; }
+        id<MTLFunction> fn = [lib newFunctionWithName:@"forecast"];
+        if (!fn) return NULL;
+        SWPHForecast *p = [SWPHForecast new];
+        p.pipeline = [device newComputePipelineStateWithFunction:fn error:&error];
+        if (!p.pipeline) { NSLog(@"%@", error); return NULL; }
+        p.queue = [device newCommandQueue];
+        p.weights = [device newBufferWithLength:64*8*4*sizeof(float)
+            options:MTLResourceStorageModeShared];
+        if (!p.queue || !p.weights) return NULL;
+        return (__bridge_retained void *)p;
+    }
+}
+
+int swph_forecast(void *owner, const uint32_t *words, uint32_t rows,
+                  const float *weights, const uint32_t *gate, float *output) {
+    @autoreleasepool {
+        SWPHForecast *p = (__bridge SWPHForecast *)owner;
+        if (!p || rows == 0 || rows > 8192) return 1;
+        NSUInteger inBytes = rows*13*sizeof(uint32_t);
+        NSUInteger outBytes = rows*64*2*sizeof(float);
+        if (p.input.length < inBytes || p.output.length < outBytes) {
+            p.input = [p.queue.device newBufferWithLength:inBytes options:MTLResourceStorageModeShared];
+            p.output = [p.queue.device newBufferWithLength:outBytes options:MTLResourceStorageModeShared];
+            if (!p.input || !p.output) return 2;
+        }
+        memcpy(p.input.contents, words, inBytes);
+        memcpy(p.weights.contents, weights, p.weights.length);
+        id<MTLCommandBuffer> cmd = [p.queue commandBuffer];
+        id<MTLComputeCommandEncoder> encoder = [cmd computeCommandEncoder];
+        if (!encoder) return 3;
+        [encoder setComputePipelineState:p.pipeline];
+        [encoder setBuffer:p.input offset:0 atIndex:0];
+        [encoder setBuffer:p.weights offset:0 atIndex:1];
+        [encoder setBytes:gate length:3*sizeof(uint32_t) atIndex:2];
+        [encoder setBuffer:p.output offset:0 atIndex:3];
+        [encoder dispatchThreads:MTLSizeMake(rows*64,1,1)
+            threadsPerThreadgroup:MTLSizeMake(p.pipeline.threadExecutionWidth,1,1)];
+        [encoder endEncoding];
+        [cmd commit];
+        [cmd waitUntilCompleted];
+        if (cmd.status != MTLCommandBufferStatusCompleted) { NSLog(@"%@", cmd.error); return 4; }
+        memcpy(output,p.output.contents,outBytes);
+        return 0;
+    }
+}
+
+void swph_close_forecast(void *owner) {
+    @autoreleasepool {
+        SWPHForecast *p = (__bridge_transfer SWPHForecast *)owner;
+        (void)p;
+    }
+}
