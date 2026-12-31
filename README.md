@@ -6,6 +6,22 @@
 
 The CPU experiment holds a delayed input in memory, predicts a healthy readout, and uses prediction errors to select one of 64 weight matrices. A low-rank edit must improve validation error while preserving a specified input subspace. The original weights remain available for rollback. A separate delayed XOR task tests a circuit written directly from a specification.
 
+## Predicting when to resume updates
+
+[E11](docs/lifetime.md) forecasts how long the current environment will last and how long a candidate will keep improving on the initial model. During a hold, the initial weights serve predictions while a separate candidate continues learning. Only timestamped observations update the two forecasts. The controller can resume without a task ID or a signal that the environment has stabilized.
+
+Across seven equally weighted synthetic conditions, E11 reduced pre-update MSE by **5.86%** versus the E10 three-action controller. With 4–10 windows of delay and missing observations, mean recovery time fell from 31.45 to 23.06 windows. CPU time rose by 17.25% and logical weight writes by 51.06%. Under continuous rapid changes with a three-window delay, freezing the initial model still performed better.
+
+```sh
+cargo run --release --offline --bin lifetime -- cpu
+python -m swph.lifetime_report runs/lifetime-cpu
+# Optional on macOS with Metal
+cargo run --release --offline --features metal --bin lifetime -- metal
+python -m swph.lifetime_report runs/lifetime-cpu --metal runs/lifetime-metal
+```
+
+[Results](docs/results/lifetime/summary.json) include survival probabilities, recovery times, worst rolling errors and costs for 32 seeds with 512 windows each.
+
 ## Adaptive switching
 
 [E10](docs/switching.md) lets a Rust controller restore a snapshot, edit one local map, update several maps by regression or hold the current weights. It estimates the scale and persistence of a change using delivered observations. A Metal kernel compares the observed slopes against the current model, the last observation and up to four snapshots.

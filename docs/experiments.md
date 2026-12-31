@@ -1,6 +1,6 @@
 # SWP-H 実験記録
 
-[E10 環境変化に応じた自律切替](switching.md) · [E9 継続学習と修正効果の事前予測](continual.md) · [E8 統合モデルの自律改善実験](adaptive.md)
+[E11 持続時間・有効期間と自律復帰](lifetime.md) · [E10 環境変化に応じた自律切替](switching.md) · [E9 継続学習と修正効果の事前予測](continual.md) · [E8 統合モデルの自律改善実験](adaptive.md)
 
 [続きのE4〜E5](controller-study.md) · [E6](transport.md) · [E7](rust-metal.md)
 

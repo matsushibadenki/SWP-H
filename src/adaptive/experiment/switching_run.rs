@@ -35,7 +35,7 @@ impl Stream {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
-enum Regime {
+pub(super) enum Regime {
     Initial,
     Single,
     Small,
@@ -47,7 +47,7 @@ enum Regime {
     Shared,
 }
 
-struct Schedule {
+pub(super) struct Schedule {
     base: World,
     single: World,
     small: World,
@@ -58,7 +58,7 @@ struct Schedule {
     order: Vec<Regime>,
 }
 impl Schedule {
-    fn new(base: World, mut rng: Rng) -> Self {
+    pub(super) fn new(base: World, mut rng: Rng) -> Self {
         let ids = rng.banks();
         let mut make = |case, banks: &[usize]| {
             let mut world = base.clone();
@@ -93,7 +93,7 @@ impl Schedule {
         }
     }
 
-    fn next(&mut self, previous: Regime) -> (Regime, World) {
+    pub(super) fn next(&mut self, previous: Regime) -> (Regime, World) {
         use Regime::*;
         if self.order.is_empty() {
             self.order = vec![
@@ -136,7 +136,7 @@ impl Schedule {
         (regime, world)
     }
 
-    fn ramp(&self, target: &World, f: f64) -> World {
+    pub(super) fn ramp(&self, target: &World, f: f64) -> World {
         let mut w = self.base.clone();
         for (b, t) in w.0.iter_mut().zip(&target.0) {
             for (v, x) in b.slope.iter_mut().flatten().zip(t.slope.iter().flatten()) {

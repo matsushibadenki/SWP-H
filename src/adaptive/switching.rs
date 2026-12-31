@@ -11,6 +11,7 @@ pub(super) enum Mode {
     NoRecall,
     LocalOnly,
     RegressionOnly,
+    Tracking,
     Cap(usize),
 }
 
@@ -37,6 +38,7 @@ pub(super) struct Decision {
     pub energy_sum: u64,
     pub stale: bool,
     pub events: u32,
+    pub jump: bool,
 }
 
 const SCALE: f64 = 512.;
@@ -145,6 +147,17 @@ impl Controller {
         }
     }
 
+    // Packed slopes after the latest decision, the delivered observation and
+    // the pinned initial model. The latter is present for Tracking.
+    pub fn tracking_signatures(&self) -> (&Signature, &Signature, &Signature) {
+        assert_eq!(self.mode, Mode::Tracking);
+        (
+            &self.references[0],
+            &self.references[1],
+            &self.references[2],
+        )
+    }
+
     pub fn slots(&self) -> usize {
         self.memories.len()
     }
@@ -192,6 +205,7 @@ impl Controller {
         self.history = (self.history << 1) | u32::from(event);
         self.references[1] = observed;
         let mut decision = Decision {
+            jump,
             energy_sum: scores.iter().flatten().map(|&v| u64::from(v)).sum(),
             ..Decision::default()
         };
@@ -222,7 +236,7 @@ impl Controller {
         // 32 observations makes stale changes risky. Resume after eight quiet windows.
         if !instant
             && !fixed
-            && self.mode != Mode::NoRate
+            && !matches!(self.mode, Mode::NoRate | Mode::Tracking)
             && age > 0
             && (decision.events as usize) * 2 * (age + 1) >= 32
             && self.history & 255 != 0
@@ -279,7 +293,7 @@ impl Controller {
         ids.sort_unstable_by_key(|&b| (std::cmp::Reverse(scores[0][b]), b));
         let local = match self.mode {
             Mode::LocalOnly => true,
-            Mode::RegressionOnly => false,
+            Mode::RegressionOnly | Mode::Tracking => false,
             _ => ids.len() <= 2,
         };
         if local {
