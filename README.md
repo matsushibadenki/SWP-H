@@ -6,6 +6,8 @@
 
 The CPU experiment holds a delayed input in memory, predicts a healthy readout, and uses prediction errors to select one of 64 weight matrices. A low-rank edit must improve validation error while preserving a specified input subspace. The original weights remain available for rollback. A separate delayed XOR task tests a circuit written directly from a specification.
 
+The roadmap includes a planned study on transferring local weight changes between models. It starts with controlled synthetic circuits to measure how activation alignment affects the transferred capability and the recipient’s existing capabilities. [Weight transfer study plan](docs/weight-transplant.md)
+
 ## Replaying deliveries after an abrupt change
 
 E26 changes the first training decision and replays the same subsequent observations under a shared budget. Adverse evidence blocked deployment in all 111 paired decisions spanning a real change. After later deliveries, starting with the newest observation reduced mean recovery wait from 3.000 to 2.200 windows compared with holding the update. The initial forecast was never deployed in these paired decisions. [Study and results](docs/replay-recovery.md)
