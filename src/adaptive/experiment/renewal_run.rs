@@ -61,9 +61,9 @@ enum Noise {
     Shared,
 }
 
-type Burst = [(usize, Vector); 16];
+pub(super) type Burst = [(usize, Vector); 16];
 
-fn burst(rng: &mut Rng) -> Option<Burst> {
+pub(super) fn burst(rng: &mut Rng) -> Option<Burst> {
     if rng.next() & 3 != 0 {
         return None;
     }
@@ -71,7 +71,7 @@ fn burst(rng: &mut Rng) -> Option<Burst> {
     Some(std::array::from_fn(|i| (banks[i], rng.vector(0.95))))
 }
 
-fn corrupt(rows: &mut [Reading], event: Option<Burst>) {
+pub(super) fn corrupt(rows: &mut [Reading], event: Option<Burst>) {
     if let Some(event) = event {
         for row in rows {
             for (bank, direction) in event {

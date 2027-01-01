@@ -69,16 +69,18 @@ def read_cell(reader, cell, study):
     return data, frozen, sources
 
 
-def read_timing(path, study, delays=DELAYS):
+def read_timing(path, study, delays=DELAYS, sharings=()):
     result = {}
     with path.open() as stream:
         reader = csv.reader(stream)
         next(reader)
-        for cell in product(OUTAGES, delays):
+        groups = (OUTAGES, delays, sharings) if sharings else (OUTAGES, delays)
+        for cell in product(*groups):
             times = []
             for seed in study.seeds:
-                s, outage, delay, *values = next(reader)
-                assert (int(s), outage, delay) == (seed, *cell)
+                s, *fields = next(reader)
+                assert (int(s), *fields[: len(cell)]) == (seed, *cell)
+                values = fields[len(cell) :]
                 times.append(np.asarray(values, dtype=float) / (1000 * WINDOWS))
             result[cell] = np.mean(times, axis=0)
         assert next(reader, None) is None

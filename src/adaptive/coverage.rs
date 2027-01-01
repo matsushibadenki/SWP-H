@@ -118,12 +118,73 @@ pub(super) enum Resume {
 pub(super) enum BatchPriority {
     Oldest,
     Newest,
+    Deadline,
+    AgeGap,
+    Disagreement,
+    Conditional,
+}
+
+pub(super) const MAX_BATCH: usize = 3;
+const SHORT_DEADLINE: u8 = 1;
+const AGE_GAP: u8 = 2;
+const DISAGREEMENT: u8 = 4;
+
+impl BatchPriority {
+    fn prefers_newest(self, signals: u8) -> bool {
+        match self {
+            Self::Oldest => false,
+            Self::Newest => true,
+            Self::Deadline => signals & SHORT_DEADLINE != 0,
+            Self::AgeGap => signals & AGE_GAP != 0,
+            Self::Disagreement => signals & DISAGREEMENT != 0,
+            Self::Conditional => signals.count_ones() >= 2,
+        }
+    }
+}
+
+#[derive(Clone, Copy, Default)]
+struct MonitorSummary {
+    compared: u32,
+    changed: u32,
+    adverse: bool,
+}
+
+impl From<&Observation> for MonitorSummary {
+    fn from(observation: &Observation) -> Self {
+        Self {
+            compared: observation.compared.count_ones(),
+            changed: observation.detected.count_ones(),
+            adverse: observation.adverse,
+        }
+    }
+}
+
+fn ranking_signals(
+    now: usize,
+    older: (usize, MonitorSummary),
+    newer: (usize, MonitorSummary),
+) -> u8 {
+    let (old_source, old) = older;
+    let (new_source, new) = newer;
+    let short = MAX_LEAD - (now + 1 - old_source) <= 1;
+    let age_gap = new_source - old_source >= 2;
+    // Rotation may compare disjoint banks. Compare rates across each
+    // packet's valid comparisons, not the physical bank masks.
+    let rates_differ = (old.changed * new.compared).abs_diff(new.changed * old.compared) * 4
+        >= old.compared * new.compared;
+    let disagree =
+        old.compared.min(new.compared) >= 8 && (rates_differ || old.adverse != new.adverse);
+    (u8::from(short) * SHORT_DEADLINE)
+        | (u8::from(age_gap) * AGE_GAP)
+        | (u8::from(disagree) * DISAGREEMENT)
 }
 
 pub(super) struct BatchTick {
     pub trained_source: Option<usize>,
     pub scanned: usize,
     pub decision: Decision,
+    pub choice: bool,
+    pub signals: u8,
 }
 
 #[derive(Clone, Copy, Default, PartialEq)]
@@ -555,8 +616,11 @@ impl Learner {
                 trained_source: packet.filter(|_| tick.train).map(|p| p.0),
                 scanned: tick.observation.scanned.count_ones() as usize,
                 decision: tick.decision,
+                choice: false,
+                signals: 0,
             };
         }
+        assert!(packets.len() <= MAX_BATCH);
         assert!(self.controls.resume == Resume::Source);
         assert!(self.controls.partial == PartialCheck::Off && !self.controls.validation);
         let previous_delivery = self.last_delivery.replace(now);
@@ -565,8 +629,10 @@ impl Learner {
         let mut first_after_gap = None;
         let mut detected = false;
         let mut scanned = 0;
-        for &(source, edit, _) in packets {
+        let mut summaries = [MonitorSummary::default(); MAX_BATCH];
+        for (&(source, edit, _), summary) in packets.iter().zip(&mut summaries) {
             let (observation, source_gap) = self.observe_packet(anchor, source, edit);
+            *summary = (&observation).into();
             if source_gap {
                 first_after_gap = Some(source);
             }
@@ -582,24 +648,37 @@ impl Learner {
                     || first_after_gap.is_some()
                     || (followup && self.can_verify(now, source)))
         };
-        let mut eligible_packets = packets.iter().copied().filter(|p| eligible(p.0));
-        let selected = match order {
-            BatchPriority::Oldest => eligible_packets.next(),
-            BatchPriority::Newest => eligible_packets.next_back(),
-        };
-        let (trained_source, decision) = if let Some(packet) = selected.filter(|_| self.credit >= 4)
-        {
-            self.resume_followup = first_after_gap.is_some() && !self.can_verify(now, packet.0);
-            (Some(packet.0), self.train(now, packet, backend))
+        let mut eligible_packets = packets
+            .iter()
+            .copied()
+            .zip(summaries)
+            .filter(|(p, _)| eligible(p.0));
+        let oldest = eligible_packets.next();
+        let newest = eligible_packets.next_back();
+        let alternatives = oldest.zip(newest);
+        let signals = alternatives.map_or(0, |((older, old), (newer, new))| {
+            ranking_signals(now, (older.0, old), (newer.0, new))
+        });
+        let selected = if order.prefers_newest(signals) {
+            newest.or(oldest)
         } else {
-            self.reset_on_resume |= selected.is_none() || detected;
-            (None, self.forecast.advance(now, None, backend))
+            oldest
         };
+        let (trained_source, decision) =
+            if let Some((packet, _)) = selected.filter(|_| self.credit >= 4) {
+                self.resume_followup = first_after_gap.is_some() && !self.can_verify(now, packet.0);
+                (Some(packet.0), self.train(now, packet, backend))
+            } else {
+                self.reset_on_resume |= selected.is_none() || detected;
+                (None, self.forecast.advance(now, None, backend))
+            };
         self.expire(now, &mut Tick::default());
         BatchTick {
             trained_source,
             scanned,
             decision,
+            choice: alternatives.is_some() && trained_source.is_some(),
+            signals,
         }
     }
 
@@ -1154,6 +1233,32 @@ mod tests {
             assert_eq!(learner.last_source, Some(newest));
             assert_eq!(learner.forecast.last.unwrap().source, expected);
         }
+    }
+
+    #[test]
+    fn conditional_batch_selection_requires_two_supported_indicators() {
+        let quiet = MonitorSummary {
+            compared: 16,
+            ..MonitorSummary::default()
+        };
+        let changed = MonitorSummary {
+            changed: 4,
+            ..quiet
+        };
+        let sparse = MonitorSummary {
+            compared: 7,
+            changed: 4,
+            ..quiet
+        };
+        let deadline_and_gap = ranking_signals(15, (9, quiet), (11, quiet));
+        assert_eq!(deadline_and_gap, SHORT_DEADLINE | AGE_GAP);
+        let gap_and_disagreement = ranking_signals(15, (11, quiet), (13, changed));
+        assert_eq!(gap_and_disagreement, AGE_GAP | DISAGREEMENT);
+        let unconfirmed_gap = ranking_signals(15, (11, quiet), (13, sparse));
+        assert_eq!(unconfirmed_gap, AGE_GAP);
+        assert!(BatchPriority::Conditional.prefers_newest(deadline_and_gap));
+        assert!(BatchPriority::Conditional.prefers_newest(gap_and_disagreement));
+        assert!(!BatchPriority::Conditional.prefers_newest(unconfirmed_gap));
     }
 
     #[test]

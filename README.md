@@ -6,6 +6,18 @@
 
 The CPU experiment holds a delayed input in memory, predicts a healthy readout, and uses prediction errors to select one of 64 weight matrices. A low-rank edit must improve validation error while preserving a specified input subspace. The original weights remain available for rollback. A separate delayed XOR task tests a circuit written directly from a specification.
 
+## Switching to the newest observation conditionally
+
+E22 compares timestamp order, always choosing the newest eligible observation, and switching to the newest when at least two signals agree. The signals are the older observation's remaining lifetime, the age gap, and disagreement between monitoring results. With variable delay and outages, the conditional policy recovered in 99 of 512 short stable periods, compared with 98 for each fixed policy. Its wait and weight-write differences against timestamp order were small, with uncertainty intervals that include zero. At a fixed three-window delay all policies matched. [Study and results](docs/conditional-delivery.md)
+
+```sh
+cargo run --release --offline --bin conditional -- cpu
+python -m swph.batch_report runs/conditional-cpu --conditional
+# Optional on macOS with Metal
+cargo run --release --offline --features metal --bin conditional -- metal
+python -m swph.batch_report runs/conditional-cpu --conditional --metal runs/conditional-metal
+```
+
 ## Choosing a regression input when deliveries coincide
 
 E21 lets two observations arrive in one window as delays fall. Both policies monitor both observations in timestamp order and have one training slot per window. They differ in whether they choose the oldest or newest eligible observation. With variable delay and outages, both recovered in 71 of 256 short stable periods. Choosing the newest reduced worst-16-window MSE from 0.084776 to 0.084618 and increased the mean wait after observations arrived from 4.026 to 4.125 windows. The histories matched at a fixed three-window delay. [Study and results](docs/batch-delivery.md)
