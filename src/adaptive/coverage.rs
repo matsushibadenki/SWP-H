@@ -9,6 +9,7 @@ const ALL: u64 = u64::MAX;
 const SAMPLES: usize = 16;
 const DELIVERY_GAP: usize = 5;
 const MAX_LEAD: usize = 7;
+const MAX_RENEWAL: usize = 2;
 const PROBE_BANKS: usize = 8;
 const PROBE_ROWS: usize = 8;
 
@@ -46,6 +47,7 @@ pub(super) enum ProbeTiming {
     LegacyNext,
     SameDelivery,
     NextDelivery,
+    NextRenewal,
 }
 
 #[derive(Clone, Copy)]
@@ -295,6 +297,8 @@ pub(super) struct Tick {
     pub probe_reserved: bool,
     pub probe_charged: bool,
     pub same_delivery: bool,
+    pub renewal_granted: bool,
+    pub renewal_used: bool,
 }
 
 pub(super) struct Learner {
@@ -310,6 +314,7 @@ pub(super) struct Learner {
     adverse_at: Option<usize>,
     gap_unchecked: bool,
     probe: Option<PendingProbe>,
+    renewed_until: Option<usize>,
 }
 
 impl Learner {
@@ -331,6 +336,7 @@ impl Learner {
             adverse_at: None,
             gap_unchecked: false,
             probe: None,
+            renewed_until: None,
         }
     }
 
@@ -360,6 +366,7 @@ impl Learner {
             if self.controls.partial != PartialCheck::Off {
                 self.gap_unchecked = true;
                 self.probe = None;
+                self.renewed_until = None;
             }
         }
         let Some((source, edit, guard)) = packet else {
@@ -403,6 +410,9 @@ impl Learner {
                 holdout
             };
             self.check_probe(anchor, rows, &probe.banks, &mut tick);
+            if tick.partial == 2 && self.controls.probe_timing == ProbeTiming::NextRenewal {
+                tick.renewal_granted = self.renew(now, source);
+            }
             self.forecast.advance(now, None, backend);
         } else if available && self.validation == Validation::Verify {
             self.credit -= 4;
@@ -421,6 +431,9 @@ impl Learner {
             self.reset_on_resume = false;
             self.last_training = Some(source);
             self.monitor.changed = false;
+            // Each new candidate forecast needs its own supporting evidence,
+            // even if a candidate update happened to leave the weights intact.
+            self.renewed_until = None;
             tick.decision = self.forecast.advance(now, packet, backend);
             tick.train = true;
             if self.validation == Validation::Prepare && self.forecast.serving.enabled {
@@ -481,6 +494,7 @@ impl Learner {
         tick.partial = if passed { 2 } else { 1 };
         if !passed {
             self.forecast.last = None;
+            self.renewed_until = None;
             self.forecast.serving.enabled = false;
         }
     }
@@ -537,6 +551,26 @@ impl Learner {
         (std::array::from_fn(|i| ranked[i].0), suspicious)
     }
 
+    fn renew(&mut self, now: usize, source: usize) -> bool {
+        let Some(last) = self.forecast.last.as_ref() else {
+            return false;
+        };
+        if source <= last.source
+            || now + 1 - source > MAX_LEAD
+            || self.adverse_at.is_some_and(|stamp| stamp >= last.source)
+        {
+            return false;
+        }
+        let original_end = last.source + MAX_LEAD;
+        let until = (source + MAX_LEAD).min(original_end + MAX_RENEWAL);
+        if now < until {
+            self.renewed_until = Some(until);
+            true
+        } else {
+            false
+        }
+    }
+
     fn expire(&mut self, now: usize, tick: &mut Tick) {
         let (deadline, adverse) = self.forecast.last.as_ref().map_or((false, false), |last| {
             (
@@ -545,16 +579,19 @@ impl Learner {
                     && self.adverse_at.is_some_and(|stamp| last.source <= stamp),
             )
         });
-        let eligible = self.forecast.last.is_some()
-            && !deadline
+        let valid_candidate = self.forecast.last.is_some()
             && !adverse
             && self.validation == Validation::Clear
             && self.probe.is_none();
+        let renewed =
+            valid_candidate && deadline && self.renewed_until.is_some_and(|until| now < until);
+        let eligible = valid_candidate && (!deadline || renewed);
+        tick.renewal_used = renewed;
         let enabled = self.forecast.serving.enabled;
-        tick.expire_deadline = enabled && deadline;
+        tick.expire_deadline = enabled && deadline && !renewed;
         tick.expire_adverse = enabled && adverse;
         tick.expired = enabled && !eligible;
-        self.forecast.serving.enabled &= eligible;
+        self.forecast.serving.enabled = (enabled || renewed) && eligible;
     }
 }
 
@@ -853,5 +890,42 @@ mod tests {
                 assert!(!next.train);
             }
         }
+    }
+    #[test]
+    fn positive_check_can_extend_the_same_candidate_but_adverse_evidence_vetoes() {
+        let anchor = Model {
+            gate: [1, 0, 2],
+            banks: [Bank::ZERO; BANKS],
+            revision: 0,
+        };
+        let mut learner = Learner::with_controls(
+            &anchor,
+            Schedule::Rotate,
+            Controls {
+                expiry: Expiry::Both,
+                partial: PartialCheck::Suspicious,
+                probe_timing: ProbeTiming::NextRenewal,
+                ..Controls::default()
+            },
+        );
+        learner.forecast.last = Some(super::super::lifetime::Forecast {
+            source: 10,
+            current: true,
+            validity: [1.; super::super::lifetime::H],
+            ..Default::default()
+        });
+        let mut tick = Tick::default();
+        // Without a check, output at 18 is beyond the seven-window expiry.
+        learner.expire(17, &mut tick);
+        assert!(!learner.forecast.serving.enabled);
+        assert!(learner.renew(17, 11));
+        learner.expire(17, &mut tick);
+        assert!(tick.renewal_used && learner.forecast.serving.enabled);
+        learner.expire(18, &mut tick);
+        assert!(!learner.forecast.serving.enabled);
+        learner.adverse_at = Some(11);
+        assert!(!learner.renew(17, 11));
+        learner.expire(17, &mut tick);
+        assert!(!learner.forecast.serving.enabled);
     }
 }

@@ -1,6 +1,6 @@
 # SWP-H 実験記録
 
-[E16 部分検証の時点](holdout.md) · [E15 失効条件の分解と部分検証](expiry.md) · [E14 失効・持続確認・候補検証](validation.md) · [E13 監視回路のローテーション](coverage.md) · [E12 低コスト監視と候補学習の再開](recovery.md) · [E11 持続時間・有効期間と自律復帰](lifetime.md) · [E10 環境変化に応じた自律切替](switching.md) · [E9 継続学習と修正効果の事前予測](continual.md) · [E8 統合モデルの自律改善実験](adaptive.md)
+[E17 独立検証による候補期限の更新](renewal.md) · [E16 部分検証の時点](holdout.md) · [E15 失効条件の分解と部分検証](expiry.md) · [E14 失効・持続確認・候補検証](validation.md) · [E13 監視回路のローテーション](coverage.md) · [E12 低コスト監視と候補学習の再開](recovery.md) · [E11 持続時間・有効期間と自律復帰](lifetime.md) · [E10 環境変化に応じた自律切替](switching.md) · [E9 継続学習と修正効果の事前予測](continual.md) · [E8 統合モデルの自律改善実験](adaptive.md)
 
 [続きのE4〜E5](controller-study.md) · [E6](transport.md) · [E7](rust-metal.md)
 

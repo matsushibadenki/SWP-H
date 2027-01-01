@@ -1,0 +1,3522 @@
+{
+  "cells": {
+    "14-1-Independent": {
+      "methods": {
+        "Baseline": {
+          "worst16": 0.08919124453242187,
+          "recovered": 11,
+          "spells": 128,
+          "ready_recovered": 11,
+          "ready_spells": 128,
+          "ready_censored_wait": 3.671875,
+          "checks": 0,
+          "accepted": 0,
+          "bad_source": 0,
+          "audited_next": 0,
+          "bad_next": 0,
+          "grants": 0,
+          "bad_grant": 0,
+          "renewed_outputs": 0,
+          "bad_renewed_outputs": 0,
+          "harmful_outputs": 1060,
+          "spent": 1460.0,
+          "written_kib": 1398.44921875,
+          "cpu_us": 5.87362811279297,
+          "metal_us": 139.81747357177738
+        },
+        "Verify": {
+          "worst16": 0.08684957513027344,
+          "recovered": 9,
+          "spells": 128,
+          "ready_recovered": 9,
+          "ready_spells": 128,
+          "ready_censored_wait": 3.75,
+          "checks": 63,
+          "accepted": 48,
+          "bad_source": 0,
+          "audited_next": 48,
+          "bad_next": 22,
+          "grants": 0,
+          "bad_grant": 0,
+          "renewed_outputs": 0,
+          "bad_renewed_outputs": 0,
+          "harmful_outputs": 838,
+          "spent": 1458.75,
+          "written_kib": 1401.12109375,
+          "cpu_us": 5.85846112060547,
+          "metal_us": 138.46554168701175
+        },
+        "Renew": {
+          "worst16": 0.08684957513027344,
+          "recovered": 9,
+          "spells": 128,
+          "ready_recovered": 9,
+          "ready_spells": 128,
+          "ready_censored_wait": 3.75,
+          "checks": 63,
+          "accepted": 48,
+          "bad_source": 0,
+          "audited_next": 48,
+          "bad_next": 22,
+          "grants": 48,
+          "bad_grant": 22,
+          "renewed_outputs": 0,
+          "bad_renewed_outputs": 0,
+          "harmful_outputs": 838,
+          "spent": 1458.75,
+          "written_kib": 1401.12109375,
+          "cpu_us": 5.782095642089844,
+          "metal_us": 138.01140740966795
+        }
+      },
+      "contrasts": {
+        "Renew-Baseline": {
+          "worst16": [
+            -0.002341669402148438,
+            -0.004719631929990236,
+            -0.00038957746890625
+          ],
+          "recovery_rate": [
+            -0.015625,
+            -0.0546875,
+            0.023632812499997158
+          ],
+          "ready_recovery_rate": [
+            -0.015625,
+            -0.0546875,
+            0.023632812499997158
+          ],
+          "ready_censored_wait": [
+            0.078125,
+            -0.0859375,
+            0.25
+          ]
+        },
+        "Renew-Verify": {
+          "worst16": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_censored_wait": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "Verify-Baseline": {
+          "worst16": [
+            -0.002341669402148438,
+            -0.004719631929990236,
+            -0.00038957746890625
+          ],
+          "recovery_rate": [
+            -0.015625,
+            -0.0546875,
+            0.023632812499997158
+          ],
+          "ready_recovery_rate": [
+            -0.015625,
+            -0.0546875,
+            0.023632812499997158
+          ],
+          "ready_censored_wait": [
+            0.078125,
+            -0.0859375,
+            0.25
+          ]
+        }
+      },
+      "remaining_after_three": 4
+    },
+    "14-1-Shared": {
+      "methods": {
+        "Baseline": {
+          "worst16": 0.08919124453242187,
+          "recovered": 11,
+          "spells": 128,
+          "ready_recovered": 11,
+          "ready_spells": 128,
+          "ready_censored_wait": 3.671875,
+          "checks": 0,
+          "accepted": 0,
+          "bad_source": 0,
+          "audited_next": 0,
+          "bad_next": 0,
+          "grants": 0,
+          "bad_grant": 0,
+          "renewed_outputs": 0,
+          "bad_renewed_outputs": 0,
+          "harmful_outputs": 1060,
+          "spent": 1460.0,
+          "written_kib": 1398.44921875,
+          "cpu_us": 6.085277465820311,
+          "metal_us": 137.39158709716796
+        },
+        "Verify": {
+          "worst16": 0.08684957513027344,
+          "recovered": 9,
+          "spells": 128,
+          "ready_recovered": 9,
+          "ready_spells": 128,
+          "ready_censored_wait": 3.75,
+          "checks": 63,
+          "accepted": 48,
+          "bad_source": 0,
+          "audited_next": 48,
+          "bad_next": 22,
+          "grants": 0,
+          "bad_grant": 0,
+          "renewed_outputs": 0,
+          "bad_renewed_outputs": 0,
+          "harmful_outputs": 838,
+          "spent": 1458.75,
+          "written_kib": 1401.12109375,
+          "cpu_us": 5.909179504394532,
+          "metal_us": 137.0926755371094
+        },
+        "Renew": {
+          "worst16": 0.08684957513027344,
+          "recovered": 9,
+          "spells": 128,
+          "ready_recovered": 9,
+          "ready_spells": 128,
+          "ready_censored_wait": 3.75,
+          "checks": 63,
+          "accepted": 48,
+          "bad_source": 0,
+          "audited_next": 48,
+          "bad_next": 22,
+          "grants": 48,
+          "bad_grant": 22,
+          "renewed_outputs": 0,
+          "bad_renewed_outputs": 0,
+          "harmful_outputs": 838,
+          "spent": 1458.75,
+          "written_kib": 1401.12109375,
+          "cpu_us": 6.046230590820315,
+          "metal_us": 137.22268041992186
+        }
+      },
+      "contrasts": {
+        "Renew-Baseline": {
+          "worst16": [
+            -0.002341669402148438,
+            -0.004719631929990236,
+            -0.00038957746890625
+          ],
+          "recovery_rate": [
+            -0.015625,
+            -0.0546875,
+            0.023632812499997158
+          ],
+          "ready_recovery_rate": [
+            -0.015625,
+            -0.0546875,
+            0.023632812499997158
+          ],
+          "ready_censored_wait": [
+            0.078125,
+            -0.0859375,
+            0.25
+          ]
+        },
+        "Renew-Verify": {
+          "worst16": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_censored_wait": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "Verify-Baseline": {
+          "worst16": [
+            -0.002341669402148438,
+            -0.004719631929990236,
+            -0.00038957746890625
+          ],
+          "recovery_rate": [
+            -0.015625,
+            -0.0546875,
+            0.023632812499997158
+          ],
+          "ready_recovery_rate": [
+            -0.015625,
+            -0.0546875,
+            0.023632812499997158
+          ],
+          "ready_censored_wait": [
+            0.078125,
+            -0.0859375,
+            0.25
+          ]
+        }
+      },
+      "remaining_after_three": 4
+    },
+    "14-3-Independent": {
+      "methods": {
+        "Baseline": {
+          "worst16": 0.08966129084667969,
+          "recovered": 3,
+          "spells": 128,
+          "ready_recovered": 0,
+          "ready_spells": 0,
+          "ready_censored_wait": null,
+          "checks": 0,
+          "accepted": 0,
+          "bad_source": 0,
+          "audited_next": 0,
+          "bad_next": 0,
+          "grants": 0,
+          "bad_grant": 0,
+          "renewed_outputs": 0,
+          "bad_renewed_outputs": 0,
+          "harmful_outputs": 485,
+          "spent": 276.125,
+          "written_kib": 283.265625,
+          "cpu_us": 1.8482254638671876,
+          "metal_us": 31.419209716796875
+        },
+        "Verify": {
+          "worst16": 0.08958625448066407,
+          "recovered": 2,
+          "spells": 128,
+          "ready_recovered": 0,
+          "ready_spells": 0,
+          "ready_censored_wait": null,
+          "checks": 58,
+          "accepted": 45,
+          "bad_source": 0,
+          "audited_next": 45,
+          "bad_next": 35,
+          "grants": 0,
+          "bad_grant": 0,
+          "renewed_outputs": 0,
+          "bad_renewed_outputs": 0,
+          "harmful_outputs": 474,
+          "spent": 273.5625,
+          "written_kib": 281.98046875,
+          "cpu_us": 1.8375519409179688,
+          "metal_us": 30.757935852050785
+        },
+        "Renew": {
+          "worst16": 0.08958625448066407,
+          "recovered": 2,
+          "spells": 128,
+          "ready_recovered": 0,
+          "ready_spells": 0,
+          "ready_censored_wait": null,
+          "checks": 58,
+          "accepted": 45,
+          "bad_source": 0,
+          "audited_next": 45,
+          "bad_next": 35,
+          "grants": 45,
+          "bad_grant": 35,
+          "renewed_outputs": 0,
+          "bad_renewed_outputs": 0,
+          "harmful_outputs": 474,
+          "spent": 273.5625,
+          "written_kib": 281.98046875,
+          "cpu_us": 1.8246480712890631,
+          "metal_us": 30.29924658203125
+        }
+      },
+      "contrasts": {
+        "Renew-Baseline": {
+          "worst16": [
+            -7.503636601562504e-05,
+            -0.0016787797942626969,
+            0.001568184383691405
+          ],
+          "recovery_rate": [
+            -0.0078125,
+            -0.0234375,
+            0.0
+          ]
+        },
+        "Renew-Verify": {
+          "worst16": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "Verify-Baseline": {
+          "worst16": [
+            -7.503636601562504e-05,
+            -0.0016787797942626969,
+            0.001568184383691405
+          ],
+          "recovery_rate": [
+            -0.0078125,
+            -0.0234375,
+            0.0
+          ]
+        }
+      },
+      "remaining_after_three": 2
+    },
+    "14-3-Shared": {
+      "methods": {
+        "Baseline": {
+          "worst16": 0.08966129084667969,
+          "recovered": 3,
+          "spells": 128,
+          "ready_recovered": 0,
+          "ready_spells": 0,
+          "ready_censored_wait": null,
+          "checks": 0,
+          "accepted": 0,
+          "bad_source": 0,
+          "audited_next": 0,
+          "bad_next": 0,
+          "grants": 0,
+          "bad_grant": 0,
+          "renewed_outputs": 0,
+          "bad_renewed_outputs": 0,
+          "harmful_outputs": 485,
+          "spent": 276.125,
+          "written_kib": 283.265625,
+          "cpu_us": 2.019308044433594,
+          "metal_us": 31.491806579589838
+        },
+        "Verify": {
+          "worst16": 0.08958625448066407,
+          "recovered": 2,
+          "spells": 128,
+          "ready_recovered": 0,
+          "ready_spells": 0,
+          "ready_censored_wait": null,
+          "checks": 57,
+          "accepted": 48,
+          "bad_source": 2,
+          "audited_next": 48,
+          "bad_next": 37,
+          "grants": 0,
+          "bad_grant": 0,
+          "renewed_outputs": 0,
+          "bad_renewed_outputs": 0,
+          "harmful_outputs": 474,
+          "spent": 273.65625,
+          "written_kib": 281.60546875,
+          "cpu_us": 1.9908080444335936,
+          "metal_us": 30.940402221679687
+        },
+        "Renew": {
+          "worst16": 0.08958625448066407,
+          "recovered": 2,
+          "spells": 128,
+          "ready_recovered": 0,
+          "ready_spells": 0,
+          "ready_censored_wait": null,
+          "checks": 57,
+          "accepted": 48,
+          "bad_source": 2,
+          "audited_next": 48,
+          "bad_next": 37,
+          "grants": 47,
+          "bad_grant": 36,
+          "renewed_outputs": 0,
+          "bad_renewed_outputs": 0,
+          "harmful_outputs": 474,
+          "spent": 273.65625,
+          "written_kib": 281.60546875,
+          "cpu_us": 1.921458557128906,
+          "metal_us": 29.809505493164064
+        }
+      },
+      "contrasts": {
+        "Renew-Baseline": {
+          "worst16": [
+            -7.503636601562504e-05,
+            -0.0016787797942626969,
+            0.001568184383691405
+          ],
+          "recovery_rate": [
+            -0.0078125,
+            -0.0234375,
+            0.0
+          ]
+        },
+        "Renew-Verify": {
+          "worst16": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "Verify-Baseline": {
+          "worst16": [
+            -7.503636601562504e-05,
+            -0.0016787797942626969,
+            0.001568184383691405
+          ],
+          "recovery_rate": [
+            -0.0078125,
+            -0.0234375,
+            0.0
+          ]
+        }
+      },
+      "remaining_after_three": 2
+    },
+    "14-6-Independent": {
+      "methods": {
+        "Baseline": {
+          "worst16": 0.0874152108,
+          "recovered": 0,
+          "spells": 128,
+          "ready_recovered": 0,
+          "ready_spells": 0,
+          "ready_censored_wait": null,
+          "checks": 0,
+          "accepted": 0,
+          "bad_source": 0,
+          "audited_next": 0,
+          "bad_next": 0,
+          "grants": 0,
+          "bad_grant": 0,
+          "renewed_outputs": 0,
+          "bad_renewed_outputs": 0,
+          "harmful_outputs": 438,
+          "spent": 267.875,
+          "written_kib": 273.796875,
+          "cpu_us": 1.9017553100585933,
+          "metal_us": 29.53027923583985
+        },
+        "Verify": {
+          "worst16": 0.08686842650312501,
+          "recovered": 0,
+          "spells": 128,
+          "ready_recovered": 0,
+          "ready_spells": 0,
+          "ready_censored_wait": null,
+          "checks": 71,
+          "accepted": 57,
+          "bad_source": 0,
+          "audited_next": 57,
+          "bad_next": 56,
+          "grants": 0,
+          "bad_grant": 0,
+          "renewed_outputs": 0,
+          "bad_renewed_outputs": 0,
+          "harmful_outputs": 402,
+          "spent": 262.59375,
+          "written_kib": 272.56640625,
+          "cpu_us": 1.883132934570312,
+          "metal_us": 29.293083984374995
+        },
+        "Renew": {
+          "worst16": 0.08681489009062501,
+          "recovered": 0,
+          "spells": 128,
+          "ready_recovered": 0,
+          "ready_spells": 0,
+          "ready_censored_wait": null,
+          "checks": 58,
+          "accepted": 44,
+          "bad_source": 0,
+          "audited_next": 44,
+          "bad_next": 43,
+          "grants": 44,
+          "bad_grant": 43,
+          "renewed_outputs": 44,
+          "bad_renewed_outputs": 43,
+          "harmful_outputs": 424,
+          "spent": 264.4375,
+          "written_kib": 275.875,
+          "cpu_us": 1.8800898437500004,
+          "metal_us": 29.30364086914062
+        }
+      },
+      "contrasts": {
+        "Renew-Baseline": {
+          "worst16": [
+            -0.0006003207093749964,
+            -0.0017902213394775323,
+            0.0003528675342480489
+          ],
+          "recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "Renew-Verify": {
+          "worst16": [
+            -5.353641249999973e-05,
+            -0.001004784612109374,
+            0.0008445711531249993
+          ],
+          "recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "Verify-Baseline": {
+          "worst16": [
+            -0.0005467842968749966,
+            -0.0020180198261816364,
+            0.0008301398640234378
+          ],
+          "recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "remaining_after_three": 0
+    },
+    "14-6-Shared": {
+      "methods": {
+        "Baseline": {
+          "worst16": 0.0874152108,
+          "recovered": 0,
+          "spells": 128,
+          "ready_recovered": 0,
+          "ready_spells": 0,
+          "ready_censored_wait": null,
+          "checks": 0,
+          "accepted": 0,
+          "bad_source": 0,
+          "audited_next": 0,
+          "bad_next": 0,
+          "grants": 0,
+          "bad_grant": 0,
+          "renewed_outputs": 0,
+          "bad_renewed_outputs": 0,
+          "harmful_outputs": 438,
+          "spent": 267.875,
+          "written_kib": 273.796875,
+          "cpu_us": 1.7835880126953125,
+          "metal_us": 30.56820281982422
+        },
+        "Verify": {
+          "worst16": 0.08686842650312501,
+          "recovered": 0,
+          "spells": 128,
+          "ready_recovered": 0,
+          "ready_spells": 0,
+          "ready_censored_wait": null,
+          "checks": 71,
+          "accepted": 60,
+          "bad_source": 2,
+          "audited_next": 60,
+          "bad_next": 59,
+          "grants": 0,
+          "bad_grant": 0,
+          "renewed_outputs": 0,
+          "bad_renewed_outputs": 0,
+          "harmful_outputs": 402,
+          "spent": 262.59375,
+          "written_kib": 272.56640625,
+          "cpu_us": 1.8814334716796872,
+          "metal_us": 30.267098937988287
+        },
+        "Renew": {
+          "worst16": 0.08681489009062501,
+          "recovered": 0,
+          "spells": 128,
+          "ready_recovered": 0,
+          "ready_spells": 0,
+          "ready_censored_wait": null,
+          "checks": 57,
+          "accepted": 48,
+          "bad_source": 3,
+          "audited_next": 48,
+          "bad_next": 47,
+          "grants": 46,
+          "bad_grant": 45,
+          "renewed_outputs": 46,
+          "bad_renewed_outputs": 45,
+          "harmful_outputs": 425,
+          "spent": 264.53125,
+          "written_kib": 275.5,
+          "cpu_us": 1.7595157470703122,
+          "metal_us": 29.93323352050781
+        }
+      },
+      "contrasts": {
+        "Renew-Baseline": {
+          "worst16": [
+            -0.0006003207093749964,
+            -0.0017902213394775323,
+            0.0003528675342480489
+          ],
+          "recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "Renew-Verify": {
+          "worst16": [
+            -5.353641249999973e-05,
+            -0.001004784612109374,
+            0.0008445711531249993
+          ],
+          "recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "Verify-Baseline": {
+          "worst16": [
+            -0.0005467842968749966,
+            -0.0020180198261816364,
+            0.0008301398640234378
+          ],
+          "recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "remaining_after_three": 0
+    },
+    "20-1-Independent": {
+      "methods": {
+        "Baseline": {
+          "worst16": 0.08825487293984374,
+          "recovered": 98,
+          "spells": 128,
+          "ready_recovered": 98,
+          "ready_spells": 128,
+          "ready_censored_wait": 5.765625,
+          "checks": 0,
+          "accepted": 0,
+          "bad_source": 0,
+          "audited_next": 0,
+          "bad_next": 0,
+          "grants": 0,
+          "bad_grant": 0,
+          "renewed_outputs": 0,
+          "bad_renewed_outputs": 0,
+          "harmful_outputs": 1358,
+          "spent": 1460.0,
+          "written_kib": 1351.0078125,
+          "cpu_us": 6.426664855957032,
+          "metal_us": 138.72588885498047
+        },
+        "Verify": {
+          "worst16": 0.08700237644609375,
+          "recovered": 81,
+          "spells": 128,
+          "ready_recovered": 81,
+          "ready_spells": 128,
+          "ready_censored_wait": 6.46875,
+          "checks": 76,
+          "accepted": 70,
+          "bad_source": 0,
+          "audited_next": 70,
+          "bad_next": 5,
+          "grants": 0,
+          "bad_grant": 0,
+          "renewed_outputs": 0,
+          "bad_renewed_outputs": 0,
+          "harmful_outputs": 1347,
+          "spent": 1459.25,
+          "written_kib": 1356.92578125,
+          "cpu_us": 6.294497253417969,
+          "metal_us": 139.19574377441407
+        },
+        "Renew": {
+          "worst16": 0.08700237644609375,
+          "recovered": 81,
+          "spells": 128,
+          "ready_recovered": 81,
+          "ready_spells": 128,
+          "ready_censored_wait": 6.46875,
+          "checks": 76,
+          "accepted": 70,
+          "bad_source": 0,
+          "audited_next": 70,
+          "bad_next": 5,
+          "grants": 70,
+          "bad_grant": 5,
+          "renewed_outputs": 0,
+          "bad_renewed_outputs": 0,
+          "harmful_outputs": 1347,
+          "spent": 1459.25,
+          "written_kib": 1356.92578125,
+          "cpu_us": 6.347837463378904,
+          "metal_us": 139.28849804687505
+        }
+      },
+      "contrasts": {
+        "Renew-Baseline": {
+          "worst16": [
+            -0.0012524964937499984,
+            -0.0033018927109374984,
+            0.0006587286408203118
+          ],
+          "recovery_rate": [
+            -0.1328125,
+            -0.1953125,
+            -0.0703125
+          ],
+          "ready_recovery_rate": [
+            -0.1328125,
+            -0.1953125,
+            -0.0703125
+          ],
+          "ready_censored_wait": [
+            0.703125,
+            0.28125,
+            1.125
+          ]
+        },
+        "Renew-Verify": {
+          "worst16": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_censored_wait": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "Verify-Baseline": {
+          "worst16": [
+            -0.0012524964937499984,
+            -0.0033018927109374984,
+            0.0006587286408203118
+          ],
+          "recovery_rate": [
+            -0.1328125,
+            -0.1953125,
+            -0.0703125
+          ],
+          "ready_recovery_rate": [
+            -0.1328125,
+            -0.1953125,
+            -0.0703125
+          ],
+          "ready_censored_wait": [
+            0.703125,
+            0.28125,
+            1.125
+          ]
+        }
+      },
+      "remaining_after_three": 10
+    },
+    "20-1-Shared": {
+      "methods": {
+        "Baseline": {
+          "worst16": 0.08825487293984374,
+          "recovered": 98,
+          "spells": 128,
+          "ready_recovered": 98,
+          "ready_spells": 128,
+          "ready_censored_wait": 5.765625,
+          "checks": 0,
+          "accepted": 0,
+          "bad_source": 0,
+          "audited_next": 0,
+          "bad_next": 0,
+          "grants": 0,
+          "bad_grant": 0,
+          "renewed_outputs": 0,
+          "bad_renewed_outputs": 0,
+          "harmful_outputs": 1358,
+          "spent": 1460.0,
+          "written_kib": 1351.0078125,
+          "cpu_us": 6.018096313476563,
+          "metal_us": 141.65203674316405
+        },
+        "Verify": {
+          "worst16": 0.08700237644609375,
+          "recovered": 81,
+          "spells": 128,
+          "ready_recovered": 81,
+          "ready_spells": 128,
+          "ready_censored_wait": 6.46875,
+          "checks": 76,
+          "accepted": 71,
+          "bad_source": 0,
+          "audited_next": 71,
+          "bad_next": 5,
+          "grants": 0,
+          "bad_grant": 0,
+          "renewed_outputs": 0,
+          "bad_renewed_outputs": 0,
+          "harmful_outputs": 1347,
+          "spent": 1459.25,
+          "written_kib": 1356.92578125,
+          "cpu_us": 5.997725708007812,
+          "metal_us": 141.07317138671877
+        },
+        "Renew": {
+          "worst16": 0.08700237644609375,
+          "recovered": 81,
+          "spells": 128,
+          "ready_recovered": 81,
+          "ready_spells": 128,
+          "ready_censored_wait": 6.46875,
+          "checks": 76,
+          "accepted": 71,
+          "bad_source": 0,
+          "audited_next": 71,
+          "bad_next": 5,
+          "grants": 71,
+          "bad_grant": 5,
+          "renewed_outputs": 0,
+          "bad_renewed_outputs": 0,
+          "harmful_outputs": 1347,
+          "spent": 1459.25,
+          "written_kib": 1356.92578125,
+          "cpu_us": 5.924031433105469,
+          "metal_us": 140.76538525390626
+        }
+      },
+      "contrasts": {
+        "Renew-Baseline": {
+          "worst16": [
+            -0.0012524964937499984,
+            -0.0033018927109374984,
+            0.0006587286408203118
+          ],
+          "recovery_rate": [
+            -0.1328125,
+            -0.1953125,
+            -0.0703125
+          ],
+          "ready_recovery_rate": [
+            -0.1328125,
+            -0.1953125,
+            -0.0703125
+          ],
+          "ready_censored_wait": [
+            0.703125,
+            0.28125,
+            1.125
+          ]
+        },
+        "Renew-Verify": {
+          "worst16": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_censored_wait": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "Verify-Baseline": {
+          "worst16": [
+            -0.0012524964937499984,
+            -0.0033018927109374984,
+            0.0006587286408203118
+          ],
+          "recovery_rate": [
+            -0.1328125,
+            -0.1953125,
+            -0.0703125
+          ],
+          "ready_recovery_rate": [
+            -0.1328125,
+            -0.1953125,
+            -0.0703125
+          ],
+          "ready_censored_wait": [
+            0.703125,
+            0.28125,
+            1.125
+          ]
+        }
+      },
+      "remaining_after_three": 10
+    },
+    "20-3-Independent": {
+      "methods": {
+        "Baseline": {
+          "worst16": 0.09159785332382814,
+          "recovered": 74,
+          "spells": 128,
+          "ready_recovered": 74,
+          "ready_spells": 128,
+          "ready_censored_wait": 5.46875,
+          "checks": 0,
+          "accepted": 0,
+          "bad_source": 0,
+          "audited_next": 0,
+          "bad_next": 0,
+          "grants": 0,
+          "bad_grant": 0,
+          "renewed_outputs": 0,
+          "bad_renewed_outputs": 0,
+          "harmful_outputs": 1304,
+          "spent": 386.625,
+          "written_kib": 305.41015625,
+          "cpu_us": 2.166546264648438,
+          "metal_us": 39.1091552734375
+        },
+        "Verify": {
+          "worst16": 0.09233563217734375,
+          "recovered": 69,
+          "spells": 128,
+          "ready_recovered": 69,
+          "ready_spells": 128,
+          "ready_censored_wait": 5.8671875,
+          "checks": 100,
+          "accepted": 96,
+          "bad_source": 0,
+          "audited_next": 96,
+          "bad_next": 6,
+          "grants": 0,
+          "bad_grant": 0,
+          "renewed_outputs": 0,
+          "bad_renewed_outputs": 0,
+          "harmful_outputs": 1136,
+          "spent": 380.375,
+          "written_kib": 313.125,
+          "cpu_us": 2.1515128784179685,
+          "metal_us": 37.75469354248048
+        },
+        "Renew": {
+          "worst16": 0.09233563217734375,
+          "recovered": 69,
+          "spells": 128,
+          "ready_recovered": 69,
+          "ready_spells": 128,
+          "ready_censored_wait": 5.8671875,
+          "checks": 100,
+          "accepted": 96,
+          "bad_source": 0,
+          "audited_next": 96,
+          "bad_next": 6,
+          "grants": 96,
+          "bad_grant": 6,
+          "renewed_outputs": 0,
+          "bad_renewed_outputs": 0,
+          "harmful_outputs": 1136,
+          "spent": 380.375,
+          "written_kib": 313.125,
+          "cpu_us": 2.1213427734375,
+          "metal_us": 37.543914794921875
+        }
+      },
+      "contrasts": {
+        "Renew-Baseline": {
+          "worst16": [
+            0.0007377788535156233,
+            -0.0012619355152294902,
+            0.003237780888173826
+          ],
+          "recovery_rate": [
+            -0.0390625,
+            -0.1015625,
+            0.015625
+          ],
+          "ready_recovery_rate": [
+            -0.0390625,
+            -0.1015625,
+            0.015625
+          ],
+          "ready_censored_wait": [
+            0.3984375,
+            0.0625,
+            0.6955078124999972
+          ]
+        },
+        "Renew-Verify": {
+          "worst16": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_censored_wait": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "Verify-Baseline": {
+          "worst16": [
+            0.0007377788535156233,
+            -0.0012619355152294902,
+            0.003237780888173826
+          ],
+          "recovery_rate": [
+            -0.0390625,
+            -0.1015625,
+            0.015625
+          ],
+          "ready_recovery_rate": [
+            -0.0390625,
+            -0.1015625,
+            0.015625
+          ],
+          "ready_censored_wait": [
+            0.3984375,
+            0.0625,
+            0.6955078124999972
+          ]
+        }
+      },
+      "remaining_after_three": 8
+    },
+    "20-3-Shared": {
+      "methods": {
+        "Baseline": {
+          "worst16": 0.09159785332382814,
+          "recovered": 74,
+          "spells": 128,
+          "ready_recovered": 74,
+          "ready_spells": 128,
+          "ready_censored_wait": 5.46875,
+          "checks": 0,
+          "accepted": 0,
+          "bad_source": 0,
+          "audited_next": 0,
+          "bad_next": 0,
+          "grants": 0,
+          "bad_grant": 0,
+          "renewed_outputs": 0,
+          "bad_renewed_outputs": 0,
+          "harmful_outputs": 1304,
+          "spent": 386.625,
+          "written_kib": 305.41015625,
+          "cpu_us": 2.3579182739257813,
+          "metal_us": 40.73544696044924
+        },
+        "Verify": {
+          "worst16": 0.09233563217734375,
+          "recovered": 69,
+          "spells": 128,
+          "ready_recovered": 69,
+          "ready_spells": 128,
+          "ready_censored_wait": 5.8671875,
+          "checks": 100,
+          "accepted": 98,
+          "bad_source": 1,
+          "audited_next": 98,
+          "bad_next": 7,
+          "grants": 0,
+          "bad_grant": 0,
+          "renewed_outputs": 0,
+          "bad_renewed_outputs": 0,
+          "harmful_outputs": 1137,
+          "spent": 380.5,
+          "written_kib": 313.12890625,
+          "cpu_us": 2.417819274902344,
+          "metal_us": 39.273521362304685
+        },
+        "Renew": {
+          "worst16": 0.09233563217734375,
+          "recovered": 69,
+          "spells": 128,
+          "ready_recovered": 69,
+          "ready_spells": 128,
+          "ready_censored_wait": 5.8671875,
+          "checks": 100,
+          "accepted": 98,
+          "bad_source": 1,
+          "audited_next": 98,
+          "bad_next": 7,
+          "grants": 98,
+          "bad_grant": 7,
+          "renewed_outputs": 0,
+          "bad_renewed_outputs": 0,
+          "harmful_outputs": 1137,
+          "spent": 380.5,
+          "written_kib": 313.12890625,
+          "cpu_us": 2.3153899536132814,
+          "metal_us": 39.16648449707031
+        }
+      },
+      "contrasts": {
+        "Renew-Baseline": {
+          "worst16": [
+            0.0007377788535156233,
+            -0.0012619355152294902,
+            0.003237780888173826
+          ],
+          "recovery_rate": [
+            -0.0390625,
+            -0.1015625,
+            0.015625
+          ],
+          "ready_recovery_rate": [
+            -0.0390625,
+            -0.1015625,
+            0.015625
+          ],
+          "ready_censored_wait": [
+            0.3984375,
+            0.0625,
+            0.6955078124999972
+          ]
+        },
+        "Renew-Verify": {
+          "worst16": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_censored_wait": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "Verify-Baseline": {
+          "worst16": [
+            0.0007377788535156233,
+            -0.0012619355152294902,
+            0.003237780888173826
+          ],
+          "recovery_rate": [
+            -0.0390625,
+            -0.1015625,
+            0.015625
+          ],
+          "ready_recovery_rate": [
+            -0.0390625,
+            -0.1015625,
+            0.015625
+          ],
+          "ready_censored_wait": [
+            0.3984375,
+            0.0625,
+            0.6955078124999972
+          ]
+        }
+      },
+      "remaining_after_three": 8
+    },
+    "20-6-Independent": {
+      "methods": {
+        "Baseline": {
+          "worst16": 0.09051600024257812,
+          "recovered": 4,
+          "spells": 128,
+          "ready_recovered": 4,
+          "ready_spells": 128,
+          "ready_censored_wait": 4.8515625,
+          "checks": 0,
+          "accepted": 0,
+          "bad_source": 0,
+          "audited_next": 0,
+          "bad_next": 0,
+          "grants": 0,
+          "bad_grant": 0,
+          "renewed_outputs": 0,
+          "bad_renewed_outputs": 0,
+          "harmful_outputs": 1436,
+          "spent": 378.25,
+          "written_kib": 296.2734375,
+          "cpu_us": 2.1095044555664058,
+          "metal_us": 44.08743438720703
+        },
+        "Verify": {
+          "worst16": 0.090443753521875,
+          "recovered": 1,
+          "spells": 128,
+          "ready_recovered": 1,
+          "ready_spells": 128,
+          "ready_censored_wait": 4.9609375,
+          "checks": 95,
+          "accepted": 87,
+          "bad_source": 0,
+          "audited_next": 87,
+          "bad_next": 54,
+          "grants": 0,
+          "bad_grant": 0,
+          "renewed_outputs": 0,
+          "bad_renewed_outputs": 0,
+          "harmful_outputs": 1130,
+          "spent": 360.59375,
+          "written_kib": 291.53515625,
+          "cpu_us": 2.058106262207031,
+          "metal_us": 41.83375109863282
+        },
+        "Renew": {
+          "worst16": 0.08982953643867188,
+          "recovered": 5,
+          "spells": 128,
+          "ready_recovered": 5,
+          "ready_spells": 128,
+          "ready_censored_wait": 4.8203125,
+          "checks": 96,
+          "accepted": 88,
+          "bad_source": 0,
+          "audited_next": 88,
+          "bad_next": 54,
+          "grants": 88,
+          "bad_grant": 54,
+          "renewed_outputs": 88,
+          "bad_renewed_outputs": 54,
+          "harmful_outputs": 1185,
+          "spent": 364.25,
+          "written_kib": 295.41015625,
+          "cpu_us": 2.06458935546875,
+          "metal_us": 39.596009155273435
+        }
+      },
+      "contrasts": {
+        "Renew-Baseline": {
+          "worst16": [
+            -0.0006864638039062493,
+            -0.003078940555996096,
+            0.0015755444073974629
+          ],
+          "recovery_rate": [
+            0.0078125,
+            -0.03125,
+            0.046875
+          ],
+          "ready_recovery_rate": [
+            0.0078125,
+            -0.03125,
+            0.046875
+          ],
+          "ready_censored_wait": [
+            -0.03125,
+            -0.21875,
+            0.1328125
+          ]
+        },
+        "Renew-Verify": {
+          "worst16": [
+            -0.0006142170832031256,
+            -0.0022582889690917975,
+            0.0005531590171874989
+          ],
+          "recovery_rate": [
+            0.03125,
+            0.0,
+            0.0703125
+          ],
+          "ready_recovery_rate": [
+            0.03125,
+            0.0,
+            0.0703125
+          ],
+          "ready_censored_wait": [
+            -0.140625,
+            -0.31269531249999993,
+            0.0
+          ]
+        },
+        "Verify-Baseline": {
+          "worst16": [
+            -7.224672070312368e-05,
+            -0.002386646672631835,
+            0.0020726070633252003
+          ],
+          "recovery_rate": [
+            -0.0234375,
+            -0.0546875,
+            0.0078125
+          ],
+          "ready_recovery_rate": [
+            -0.0234375,
+            -0.0546875,
+            0.0078125
+          ],
+          "ready_censored_wait": [
+            0.109375,
+            -0.0390625,
+            0.265625
+          ]
+        }
+      },
+      "remaining_after_three": 5
+    },
+    "20-6-Shared": {
+      "methods": {
+        "Baseline": {
+          "worst16": 0.09051600024257812,
+          "recovered": 4,
+          "spells": 128,
+          "ready_recovered": 4,
+          "ready_spells": 128,
+          "ready_censored_wait": 4.8515625,
+          "checks": 0,
+          "accepted": 0,
+          "bad_source": 0,
+          "audited_next": 0,
+          "bad_next": 0,
+          "grants": 0,
+          "bad_grant": 0,
+          "renewed_outputs": 0,
+          "bad_renewed_outputs": 0,
+          "harmful_outputs": 1436,
+          "spent": 378.25,
+          "written_kib": 296.2734375,
+          "cpu_us": 2.028104187011719,
+          "metal_us": 38.345877868652344
+        },
+        "Verify": {
+          "worst16": 0.090443753521875,
+          "recovered": 1,
+          "spells": 128,
+          "ready_recovered": 1,
+          "ready_spells": 128,
+          "ready_censored_wait": 4.9609375,
+          "checks": 95,
+          "accepted": 90,
+          "bad_source": 2,
+          "audited_next": 90,
+          "bad_next": 56,
+          "grants": 0,
+          "bad_grant": 0,
+          "renewed_outputs": 0,
+          "bad_renewed_outputs": 0,
+          "harmful_outputs": 1130,
+          "spent": 360.59375,
+          "written_kib": 291.53515625,
+          "cpu_us": 1.9809450073242187,
+          "metal_us": 35.91558935546874
+        },
+        "Renew": {
+          "worst16": 0.08982953643867188,
+          "recovered": 5,
+          "spells": 128,
+          "ready_recovered": 5,
+          "ready_spells": 128,
+          "ready_censored_wait": 4.8203125,
+          "checks": 96,
+          "accepted": 91,
+          "bad_source": 2,
+          "audited_next": 91,
+          "bad_next": 56,
+          "grants": 90,
+          "bad_grant": 55,
+          "renewed_outputs": 90,
+          "bad_renewed_outputs": 55,
+          "harmful_outputs": 1186,
+          "spent": 364.375,
+          "written_kib": 295.4140625,
+          "cpu_us": 1.9762229003906244,
+          "metal_us": 36.38824438476563
+        }
+      },
+      "contrasts": {
+        "Renew-Baseline": {
+          "worst16": [
+            -0.0006864638039062493,
+            -0.003078940555996096,
+            0.0015755444073974629
+          ],
+          "recovery_rate": [
+            0.0078125,
+            -0.03125,
+            0.046875
+          ],
+          "ready_recovery_rate": [
+            0.0078125,
+            -0.03125,
+            0.046875
+          ],
+          "ready_censored_wait": [
+            -0.03125,
+            -0.21875,
+            0.1328125
+          ]
+        },
+        "Renew-Verify": {
+          "worst16": [
+            -0.0006142170832031256,
+            -0.0022582889690917975,
+            0.0005531590171874989
+          ],
+          "recovery_rate": [
+            0.03125,
+            0.0,
+            0.0703125
+          ],
+          "ready_recovery_rate": [
+            0.03125,
+            0.0,
+            0.0703125
+          ],
+          "ready_censored_wait": [
+            -0.140625,
+            -0.31269531249999993,
+            0.0
+          ]
+        },
+        "Verify-Baseline": {
+          "worst16": [
+            -7.224672070312368e-05,
+            -0.002386646672631835,
+            0.0020726070633252003
+          ],
+          "recovery_rate": [
+            -0.0234375,
+            -0.0546875,
+            0.0078125
+          ],
+          "ready_recovery_rate": [
+            -0.0234375,
+            -0.0546875,
+            0.0078125
+          ],
+          "ready_censored_wait": [
+            0.109375,
+            -0.0390625,
+            0.265625
+          ]
+        }
+      },
+      "remaining_after_three": 5
+    },
+    "32-1-Independent": {
+      "methods": {
+        "Baseline": {
+          "worst16": 0.08690889217324219,
+          "recovered": 128,
+          "spells": 128,
+          "ready_recovered": 127,
+          "ready_spells": 128,
+          "ready_censored_wait": 6.125,
+          "checks": 0,
+          "accepted": 0,
+          "bad_source": 0,
+          "audited_next": 0,
+          "bad_next": 0,
+          "grants": 0,
+          "bad_grant": 0,
+          "renewed_outputs": 0,
+          "bad_renewed_outputs": 0,
+          "harmful_outputs": 1403,
+          "spent": 1460.0,
+          "written_kib": 1260.109375,
+          "cpu_us": 6.016228393554687,
+          "metal_us": 136.82719342041014
+        },
+        "Verify": {
+          "worst16": 0.08684946664707031,
+          "recovered": 125,
+          "spells": 128,
+          "ready_recovered": 125,
+          "ready_spells": 128,
+          "ready_censored_wait": 6.3359375,
+          "checks": 59,
+          "accepted": 56,
+          "bad_source": 0,
+          "audited_next": 56,
+          "bad_next": 0,
+          "grants": 0,
+          "bad_grant": 0,
+          "renewed_outputs": 0,
+          "bad_renewed_outputs": 0,
+          "harmful_outputs": 1434,
+          "spent": 1459.09375,
+          "written_kib": 1262.40625,
+          "cpu_us": 5.99370184326172,
+          "metal_us": 139.5012456054687
+        },
+        "Renew": {
+          "worst16": 0.08684946664707031,
+          "recovered": 125,
+          "spells": 128,
+          "ready_recovered": 125,
+          "ready_spells": 128,
+          "ready_censored_wait": 6.3359375,
+          "checks": 59,
+          "accepted": 56,
+          "bad_source": 0,
+          "audited_next": 56,
+          "bad_next": 0,
+          "grants": 56,
+          "bad_grant": 0,
+          "renewed_outputs": 0,
+          "bad_renewed_outputs": 0,
+          "harmful_outputs": 1434,
+          "spent": 1459.09375,
+          "written_kib": 1262.40625,
+          "cpu_us": 5.938310974121093,
+          "metal_us": 136.4086812133789
+        }
+      },
+      "contrasts": {
+        "Renew-Baseline": {
+          "worst16": [
+            -5.942552617187527e-05,
+            -0.002461126501904296,
+            0.002125823561137695
+          ],
+          "recovery_rate": [
+            -0.0234375,
+            -0.0546875,
+            0.0
+          ],
+          "ready_recovery_rate": [
+            -0.015625,
+            -0.0390625,
+            0.0
+          ],
+          "ready_censored_wait": [
+            0.2109375,
+            -0.44550781249999993,
+            0.8828125
+          ]
+        },
+        "Renew-Verify": {
+          "worst16": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_censored_wait": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "Verify-Baseline": {
+          "worst16": [
+            -5.942552617187527e-05,
+            -0.002461126501904296,
+            0.002125823561137695
+          ],
+          "recovery_rate": [
+            -0.0234375,
+            -0.0546875,
+            0.0
+          ],
+          "ready_recovery_rate": [
+            -0.015625,
+            -0.0390625,
+            0.0
+          ],
+          "ready_censored_wait": [
+            0.2109375,
+            -0.44550781249999993,
+            0.8828125
+          ]
+        }
+      },
+      "remaining_after_three": 22
+    },
+    "32-1-Shared": {
+      "methods": {
+        "Baseline": {
+          "worst16": 0.08690889217324219,
+          "recovered": 128,
+          "spells": 128,
+          "ready_recovered": 127,
+          "ready_spells": 128,
+          "ready_censored_wait": 6.125,
+          "checks": 0,
+          "accepted": 0,
+          "bad_source": 0,
+          "audited_next": 0,
+          "bad_next": 0,
+          "grants": 0,
+          "bad_grant": 0,
+          "renewed_outputs": 0,
+          "bad_renewed_outputs": 0,
+          "harmful_outputs": 1403,
+          "spent": 1460.0,
+          "written_kib": 1260.109375,
+          "cpu_us": 9.027738037109375,
+          "metal_us": 134.102469543457
+        },
+        "Verify": {
+          "worst16": 0.08684946664707031,
+          "recovered": 125,
+          "spells": 128,
+          "ready_recovered": 125,
+          "ready_spells": 128,
+          "ready_censored_wait": 6.3359375,
+          "checks": 59,
+          "accepted": 56,
+          "bad_source": 0,
+          "audited_next": 56,
+          "bad_next": 0,
+          "grants": 0,
+          "bad_grant": 0,
+          "renewed_outputs": 0,
+          "bad_renewed_outputs": 0,
+          "harmful_outputs": 1434,
+          "spent": 1459.09375,
+          "written_kib": 1262.40625,
+          "cpu_us": 6.897151245117188,
+          "metal_us": 134.98235186767582
+        },
+        "Renew": {
+          "worst16": 0.08684946664707031,
+          "recovered": 125,
+          "spells": 128,
+          "ready_recovered": 125,
+          "ready_spells": 128,
+          "ready_censored_wait": 6.3359375,
+          "checks": 59,
+          "accepted": 56,
+          "bad_source": 0,
+          "audited_next": 56,
+          "bad_next": 0,
+          "grants": 56,
+          "bad_grant": 0,
+          "renewed_outputs": 0,
+          "bad_renewed_outputs": 0,
+          "harmful_outputs": 1434,
+          "spent": 1459.09375,
+          "written_kib": 1262.40625,
+          "cpu_us": 7.252405273437499,
+          "metal_us": 133.63524273681642
+        }
+      },
+      "contrasts": {
+        "Renew-Baseline": {
+          "worst16": [
+            -5.942552617187527e-05,
+            -0.002461126501904296,
+            0.002125823561137695
+          ],
+          "recovery_rate": [
+            -0.0234375,
+            -0.0546875,
+            0.0
+          ],
+          "ready_recovery_rate": [
+            -0.015625,
+            -0.0390625,
+            0.0
+          ],
+          "ready_censored_wait": [
+            0.2109375,
+            -0.44550781249999993,
+            0.8828125
+          ]
+        },
+        "Renew-Verify": {
+          "worst16": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_censored_wait": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "Verify-Baseline": {
+          "worst16": [
+            -5.942552617187527e-05,
+            -0.002461126501904296,
+            0.002125823561137695
+          ],
+          "recovery_rate": [
+            -0.0234375,
+            -0.0546875,
+            0.0
+          ],
+          "ready_recovery_rate": [
+            -0.015625,
+            -0.0390625,
+            0.0
+          ],
+          "ready_censored_wait": [
+            0.2109375,
+            -0.44550781249999993,
+            0.8828125
+          ]
+        }
+      },
+      "remaining_after_three": 22
+    },
+    "32-3-Independent": {
+      "methods": {
+        "Baseline": {
+          "worst16": 0.09237212596640625,
+          "recovered": 119,
+          "spells": 128,
+          "ready_recovered": 119,
+          "ready_spells": 128,
+          "ready_censored_wait": 6.7890625,
+          "checks": 0,
+          "accepted": 0,
+          "bad_source": 0,
+          "audited_next": 0,
+          "bad_next": 0,
+          "grants": 0,
+          "bad_grant": 0,
+          "renewed_outputs": 0,
+          "bad_renewed_outputs": 0,
+          "harmful_outputs": 1110,
+          "spent": 497.625,
+          "written_kib": 294.12109375,
+          "cpu_us": 2.5592230834960934,
+          "metal_us": 47.61768579101563
+        },
+        "Verify": {
+          "worst16": 0.09176291503574219,
+          "recovered": 122,
+          "spells": 128,
+          "ready_recovered": 122,
+          "ready_spells": 128,
+          "ready_censored_wait": 7.09375,
+          "checks": 95,
+          "accepted": 92,
+          "bad_source": 0,
+          "audited_next": 92,
+          "bad_next": 0,
+          "grants": 0,
+          "bad_grant": 0,
+          "renewed_outputs": 0,
+          "bad_renewed_outputs": 0,
+          "harmful_outputs": 1091,
+          "spent": 496.59375,
+          "written_kib": 298.171875,
+          "cpu_us": 2.4832880859375,
+          "metal_us": 47.35446649169921
+        },
+        "Renew": {
+          "worst16": 0.09176291503574219,
+          "recovered": 122,
+          "spells": 128,
+          "ready_recovered": 122,
+          "ready_spells": 128,
+          "ready_censored_wait": 7.0859375,
+          "checks": 95,
+          "accepted": 92,
+          "bad_source": 0,
+          "audited_next": 92,
+          "bad_next": 0,
+          "grants": 91,
+          "bad_grant": 0,
+          "renewed_outputs": 1,
+          "bad_renewed_outputs": 0,
+          "harmful_outputs": 1091,
+          "spent": 496.59375,
+          "written_kib": 298.171875,
+          "cpu_us": 2.4617912597656253,
+          "metal_us": 46.84798492431642
+        }
+      },
+      "contrasts": {
+        "Renew-Baseline": {
+          "worst16": [
+            -0.0006092109306640625,
+            -0.002761238522319338,
+            0.0018407045654736348
+          ],
+          "recovery_rate": [
+            0.0234375,
+            0.0,
+            0.046875
+          ],
+          "ready_recovery_rate": [
+            0.0234375,
+            0.0,
+            0.046875
+          ],
+          "ready_censored_wait": [
+            0.296875,
+            -0.2265625,
+            0.8125
+          ]
+        },
+        "Renew-Verify": {
+          "worst16": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_censored_wait": [
+            -0.0078125,
+            -0.0234375,
+            0.0
+          ]
+        },
+        "Verify-Baseline": {
+          "worst16": [
+            -0.0006092109306640625,
+            -0.002761238522319338,
+            0.0018407045654736348
+          ],
+          "recovery_rate": [
+            0.0234375,
+            0.0,
+            0.046875
+          ],
+          "ready_recovery_rate": [
+            0.0234375,
+            0.0,
+            0.046875
+          ],
+          "ready_censored_wait": [
+            0.3046875,
+            -0.21875,
+            0.8203125
+          ]
+        }
+      },
+      "remaining_after_three": 20
+    },
+    "32-3-Shared": {
+      "methods": {
+        "Baseline": {
+          "worst16": 0.09237212596640625,
+          "recovered": 119,
+          "spells": 128,
+          "ready_recovered": 119,
+          "ready_spells": 128,
+          "ready_censored_wait": 6.7890625,
+          "checks": 0,
+          "accepted": 0,
+          "bad_source": 0,
+          "audited_next": 0,
+          "bad_next": 0,
+          "grants": 0,
+          "bad_grant": 0,
+          "renewed_outputs": 0,
+          "bad_renewed_outputs": 0,
+          "harmful_outputs": 1110,
+          "spent": 497.625,
+          "written_kib": 294.12109375,
+          "cpu_us": 2.491835083007812,
+          "metal_us": 54.600016357421865
+        },
+        "Verify": {
+          "worst16": 0.09176291503574219,
+          "recovered": 122,
+          "spells": 128,
+          "ready_recovered": 122,
+          "ready_spells": 128,
+          "ready_censored_wait": 7.09375,
+          "checks": 95,
+          "accepted": 93,
+          "bad_source": 0,
+          "audited_next": 93,
+          "bad_next": 0,
+          "grants": 0,
+          "bad_grant": 0,
+          "renewed_outputs": 0,
+          "bad_renewed_outputs": 0,
+          "harmful_outputs": 1091,
+          "spent": 496.71875,
+          "written_kib": 298.18359375,
+          "cpu_us": 2.4750025024414057,
+          "metal_us": 53.01716369628907
+        },
+        "Renew": {
+          "worst16": 0.09176291503574219,
+          "recovered": 122,
+          "spells": 128,
+          "ready_recovered": 122,
+          "ready_spells": 128,
+          "ready_censored_wait": 7.0859375,
+          "checks": 95,
+          "accepted": 93,
+          "bad_source": 0,
+          "audited_next": 93,
+          "bad_next": 0,
+          "grants": 92,
+          "bad_grant": 0,
+          "renewed_outputs": 1,
+          "bad_renewed_outputs": 0,
+          "harmful_outputs": 1091,
+          "spent": 496.71875,
+          "written_kib": 298.18359375,
+          "cpu_us": 2.454902282714844,
+          "metal_us": 52.95767480468751
+        }
+      },
+      "contrasts": {
+        "Renew-Baseline": {
+          "worst16": [
+            -0.0006092109306640625,
+            -0.002761238522319338,
+            0.0018407045654736348
+          ],
+          "recovery_rate": [
+            0.0234375,
+            0.0,
+            0.046875
+          ],
+          "ready_recovery_rate": [
+            0.0234375,
+            0.0,
+            0.046875
+          ],
+          "ready_censored_wait": [
+            0.296875,
+            -0.2265625,
+            0.8125
+          ]
+        },
+        "Renew-Verify": {
+          "worst16": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_censored_wait": [
+            -0.0078125,
+            -0.0234375,
+            0.0
+          ]
+        },
+        "Verify-Baseline": {
+          "worst16": [
+            -0.0006092109306640625,
+            -0.002761238522319338,
+            0.0018407045654736348
+          ],
+          "recovery_rate": [
+            0.0234375,
+            0.0,
+            0.046875
+          ],
+          "ready_recovery_rate": [
+            0.0234375,
+            0.0,
+            0.046875
+          ],
+          "ready_censored_wait": [
+            0.3046875,
+            -0.21875,
+            0.8203125
+          ]
+        }
+      },
+      "remaining_after_three": 20
+    },
+    "32-6-Independent": {
+      "methods": {
+        "Baseline": {
+          "worst16": 0.08845647752187501,
+          "recovered": 98,
+          "spells": 128,
+          "ready_recovered": 98,
+          "ready_spells": 128,
+          "ready_censored_wait": 7.546875,
+          "checks": 0,
+          "accepted": 0,
+          "bad_source": 0,
+          "audited_next": 0,
+          "bad_next": 0,
+          "grants": 0,
+          "bad_grant": 0,
+          "renewed_outputs": 0,
+          "bad_renewed_outputs": 0,
+          "harmful_outputs": 1152,
+          "spent": 474.625,
+          "written_kib": 280.71875,
+          "cpu_us": 2.298360168457031,
+          "metal_us": 47.42063635253908
+        },
+        "Verify": {
+          "worst16": 0.08885659698945313,
+          "recovered": 93,
+          "spells": 128,
+          "ready_recovered": 93,
+          "ready_spells": 128,
+          "ready_censored_wait": 8.7421875,
+          "checks": 92,
+          "accepted": 87,
+          "bad_source": 0,
+          "audited_next": 87,
+          "bad_next": 0,
+          "grants": 0,
+          "bad_grant": 0,
+          "renewed_outputs": 0,
+          "bad_renewed_outputs": 0,
+          "harmful_outputs": 1113,
+          "spent": 467.75,
+          "written_kib": 274.55078125,
+          "cpu_us": 2.2821228637695317,
+          "metal_us": 46.23661737060546
+        },
+        "Renew": {
+          "worst16": 0.08872463945703124,
+          "recovered": 99,
+          "spells": 128,
+          "ready_recovered": 99,
+          "ready_spells": 128,
+          "ready_censored_wait": 7.7265625,
+          "checks": 92,
+          "accepted": 87,
+          "bad_source": 0,
+          "audited_next": 87,
+          "bad_next": 0,
+          "grants": 87,
+          "bad_grant": 0,
+          "renewed_outputs": 87,
+          "bad_renewed_outputs": 0,
+          "harmful_outputs": 1105,
+          "spent": 470.875,
+          "written_kib": 276.81640625,
+          "cpu_us": 2.2685414428710935,
+          "metal_us": 47.33151245117189
+        }
+      },
+      "contrasts": {
+        "Renew-Baseline": {
+          "worst16": [
+            0.0002681619351562474,
+            -0.0010448762991894552,
+            0.002003505322456048
+          ],
+          "recovery_rate": [
+            0.0078125,
+            -0.0390625,
+            0.0546875
+          ],
+          "ready_recovery_rate": [
+            0.0078125,
+            -0.0390625,
+            0.0546875
+          ],
+          "ready_censored_wait": [
+            0.1796875,
+            -0.2421875,
+            0.546875
+          ]
+        },
+        "Renew-Verify": {
+          "worst16": [
+            -0.00013195753242187594,
+            -0.00037772073203125225,
+            0.0
+          ],
+          "recovery_rate": [
+            0.046875,
+            0.0078125,
+            0.0859375
+          ],
+          "ready_recovery_rate": [
+            0.046875,
+            0.0078125,
+            0.0859375
+          ],
+          "ready_censored_wait": [
+            -1.015625,
+            -1.5625,
+            -0.578125
+          ]
+        },
+        "Verify-Baseline": {
+          "worst16": [
+            0.00040011946757812335,
+            -0.0008974818190234366,
+            0.0021064729569531195
+          ],
+          "recovery_rate": [
+            -0.0390625,
+            -0.09375,
+            0.0078125
+          ],
+          "ready_recovery_rate": [
+            -0.0390625,
+            -0.09375,
+            0.0078125
+          ],
+          "ready_censored_wait": [
+            1.1953125,
+            0.609375,
+            1.8359375
+          ]
+        }
+      },
+      "remaining_after_three": 17
+    },
+    "32-6-Shared": {
+      "methods": {
+        "Baseline": {
+          "worst16": 0.08845647752187501,
+          "recovered": 98,
+          "spells": 128,
+          "ready_recovered": 98,
+          "ready_spells": 128,
+          "ready_censored_wait": 7.546875,
+          "checks": 0,
+          "accepted": 0,
+          "bad_source": 0,
+          "audited_next": 0,
+          "bad_next": 0,
+          "grants": 0,
+          "bad_grant": 0,
+          "renewed_outputs": 0,
+          "bad_renewed_outputs": 0,
+          "harmful_outputs": 1152,
+          "spent": 474.625,
+          "written_kib": 280.71875,
+          "cpu_us": 2.4779382934570306,
+          "metal_us": 49.60865142822266
+        },
+        "Verify": {
+          "worst16": 0.08885659698945313,
+          "recovered": 93,
+          "spells": 128,
+          "ready_recovered": 93,
+          "ready_spells": 128,
+          "ready_censored_wait": 8.7421875,
+          "checks": 92,
+          "accepted": 89,
+          "bad_source": 0,
+          "audited_next": 89,
+          "bad_next": 0,
+          "grants": 0,
+          "bad_grant": 0,
+          "renewed_outputs": 0,
+          "bad_renewed_outputs": 0,
+          "harmful_outputs": 1113,
+          "spent": 467.75,
+          "written_kib": 274.55078125,
+          "cpu_us": 2.447106872558594,
+          "metal_us": 49.542392150878904
+        },
+        "Renew": {
+          "worst16": 0.08872463945703124,
+          "recovered": 99,
+          "spells": 128,
+          "ready_recovered": 99,
+          "ready_spells": 128,
+          "ready_censored_wait": 7.7265625,
+          "checks": 92,
+          "accepted": 89,
+          "bad_source": 0,
+          "audited_next": 89,
+          "bad_next": 0,
+          "grants": 89,
+          "bad_grant": 0,
+          "renewed_outputs": 89,
+          "bad_renewed_outputs": 0,
+          "harmful_outputs": 1105,
+          "spent": 471.0,
+          "written_kib": 276.8203125,
+          "cpu_us": 2.4363192138671868,
+          "metal_us": 47.547669555664044
+        }
+      },
+      "contrasts": {
+        "Renew-Baseline": {
+          "worst16": [
+            0.0002681619351562474,
+            -0.0010448762991894552,
+            0.002003505322456048
+          ],
+          "recovery_rate": [
+            0.0078125,
+            -0.0390625,
+            0.0546875
+          ],
+          "ready_recovery_rate": [
+            0.0078125,
+            -0.0390625,
+            0.0546875
+          ],
+          "ready_censored_wait": [
+            0.1796875,
+            -0.2421875,
+            0.546875
+          ]
+        },
+        "Renew-Verify": {
+          "worst16": [
+            -0.00013195753242187594,
+            -0.00037772073203125225,
+            0.0
+          ],
+          "recovery_rate": [
+            0.046875,
+            0.0078125,
+            0.0859375
+          ],
+          "ready_recovery_rate": [
+            0.046875,
+            0.0078125,
+            0.0859375
+          ],
+          "ready_censored_wait": [
+            -1.015625,
+            -1.5625,
+            -0.578125
+          ]
+        },
+        "Verify-Baseline": {
+          "worst16": [
+            0.00040011946757812335,
+            -0.0008974818190234366,
+            0.0021064729569531195
+          ],
+          "recovery_rate": [
+            -0.0390625,
+            -0.09375,
+            0.0078125
+          ],
+          "ready_recovery_rate": [
+            -0.0390625,
+            -0.09375,
+            0.0078125
+          ],
+          "ready_censored_wait": [
+            1.1953125,
+            0.609375,
+            1.8359375
+          ]
+        }
+      },
+      "remaining_after_three": 17
+    }
+  },
+  "pooled": {
+    "all": {
+      "methods": {
+        "Baseline": {
+          "worst16": 0.089374885371875,
+          "recovered": 1070,
+          "spells": 2304,
+          "ready_recovered": 1062,
+          "ready_spells": 1792,
+          "ready_censored_wait": 5.745535714285714,
+          "checks": 0,
+          "accepted": 0,
+          "bad_source": 0,
+          "audited_next": 0,
+          "bad_next": 0,
+          "grants": 0,
+          "bad_grant": 0,
+          "renewed_outputs": 0,
+          "bad_renewed_outputs": 0,
+          "harmful_outputs": 19492
+        },
+        "Verify": {
+          "worst16": 0.08895055521462675,
+          "recovered": 1004,
+          "spells": 2304,
+          "ready_recovered": 1000,
+          "ready_spells": 1792,
+          "ready_censored_wait": 6.174107142857143,
+          "checks": 1417,
+          "accepted": 1291,
+          "bad_source": 7,
+          "audited_next": 1291,
+          "bad_next": 364,
+          "grants": 0,
+          "bad_grant": 0,
+          "renewed_outputs": 0,
+          "bad_renewed_outputs": 0,
+          "harmful_outputs": 17931
+        },
+        "Renew": {
+          "worst16": 0.08886169843372396,
+          "recovered": 1024,
+          "spells": 2304,
+          "ready_recovered": 1020,
+          "ready_spells": 1792,
+          "ready_censored_wait": 6.0078125,
+          "checks": 1392,
+          "accepted": 1268,
+          "bad_source": 8,
+          "audited_next": 1268,
+          "bad_next": 339,
+          "grants": 1262,
+          "bad_grant": 335,
+          "renewed_outputs": 446,
+          "bad_renewed_outputs": 197,
+          "harmful_outputs": 18071
+        }
+      },
+      "contrasts": {
+        "Renew-Baseline": {
+          "worst16": [
+            -0.0005131869381510413,
+            -0.0014935658663107656,
+            0.0004144213664181836
+          ],
+          "recovery_rate": [
+            -0.019965277777777776,
+            -0.03385416666666667,
+            -0.006076388888888889
+          ],
+          "ready_recovery_rate": [
+            -0.0234375,
+            -0.041294642857142856,
+            -0.005580357142857142
+          ],
+          "ready_censored_wait": [
+            0.2622767857142857,
+            0.07363281249999999,
+            0.4464285714285714
+          ]
+        },
+        "Renew-Verify": {
+          "worst16": [
+            -8.885678090277908e-05,
+            -0.000277112356905383,
+            4.78813679399957e-05
+          ],
+          "recovery_rate": [
+            0.008680555555555556,
+            0.0026041666666666665,
+            0.015625
+          ],
+          "ready_recovery_rate": [
+            0.011160714285714284,
+            0.0033482142857142855,
+            0.020089285714285712
+          ],
+          "ready_censored_wait": [
+            -0.16629464285714285,
+            -0.2511160714285714,
+            -0.09375
+          ]
+        },
+        "Verify-Baseline": {
+          "worst16": [
+            -0.00042433015724826226,
+            -0.0014197098391438756,
+            0.0005075545804752647
+          ],
+          "recovery_rate": [
+            -0.028645833333333332,
+            -0.04166666666666667,
+            -0.015624999999999998
+          ],
+          "ready_recovery_rate": [
+            -0.03459821428571429,
+            -0.05245535714285714,
+            -0.017857142857142856
+          ],
+          "ready_censored_wait": [
+            0.4285714285714286,
+            0.2232142857142857,
+            0.640625
+          ]
+        }
+      }
+    },
+    "Independent": {
+      "methods": {
+        "Baseline": {
+          "worst16": 0.08937488537187499,
+          "recovered": 535,
+          "spells": 1152,
+          "ready_recovered": 531,
+          "ready_spells": 896,
+          "ready_censored_wait": 5.745535714285714,
+          "checks": 0,
+          "accepted": 0,
+          "bad_source": 0,
+          "audited_next": 0,
+          "bad_next": 0,
+          "grants": 0,
+          "bad_grant": 0,
+          "renewed_outputs": 0,
+          "bad_renewed_outputs": 0,
+          "harmful_outputs": 9746
+        },
+        "Verify": {
+          "worst16": 0.08895055521462673,
+          "recovered": 502,
+          "spells": 1152,
+          "ready_recovered": 500,
+          "ready_spells": 896,
+          "ready_censored_wait": 6.174107142857143,
+          "checks": 709,
+          "accepted": 638,
+          "bad_source": 0,
+          "audited_next": 638,
+          "bad_next": 178,
+          "grants": 0,
+          "bad_grant": 0,
+          "renewed_outputs": 0,
+          "bad_renewed_outputs": 0,
+          "harmful_outputs": 8965
+        },
+        "Renew": {
+          "worst16": 0.08886169843372396,
+          "recovered": 512,
+          "spells": 1152,
+          "ready_recovered": 510,
+          "ready_spells": 896,
+          "ready_censored_wait": 6.0078125,
+          "checks": 697,
+          "accepted": 626,
+          "bad_source": 0,
+          "audited_next": 626,
+          "bad_next": 165,
+          "grants": 625,
+          "bad_grant": 165,
+          "renewed_outputs": 220,
+          "bad_renewed_outputs": 97,
+          "harmful_outputs": 9034
+        }
+      },
+      "contrasts": {
+        "Renew-Baseline": {
+          "worst16": [
+            -0.0005131869381510392,
+            -0.0014935658663107647,
+            0.0004144213664181879
+          ],
+          "recovery_rate": [
+            -0.019965277777777776,
+            -0.03385416666666667,
+            -0.006076388888888889
+          ],
+          "ready_recovery_rate": [
+            -0.0234375,
+            -0.041294642857142856,
+            -0.005580357142857142
+          ],
+          "ready_censored_wait": [
+            0.2622767857142857,
+            0.07363281249999999,
+            0.4464285714285714
+          ]
+        },
+        "Renew-Verify": {
+          "worst16": [
+            -8.885678090277691e-05,
+            -0.0002771123569053812,
+            4.788136793999615e-05
+          ],
+          "recovery_rate": [
+            0.008680555555555556,
+            0.0026041666666666665,
+            0.015625
+          ],
+          "ready_recovery_rate": [
+            0.011160714285714284,
+            0.0033482142857142855,
+            0.020089285714285712
+          ],
+          "ready_censored_wait": [
+            -0.16629464285714285,
+            -0.2511160714285714,
+            -0.09375
+          ]
+        },
+        "Verify-Baseline": {
+          "worst16": [
+            -0.00042433015724826226,
+            -0.0014197098391438775,
+            0.0005075545804752604
+          ],
+          "recovery_rate": [
+            -0.028645833333333332,
+            -0.04166666666666667,
+            -0.015624999999999998
+          ],
+          "ready_recovery_rate": [
+            -0.03459821428571429,
+            -0.05245535714285714,
+            -0.017857142857142856
+          ],
+          "ready_censored_wait": [
+            0.4285714285714286,
+            0.2232142857142857,
+            0.640625
+          ]
+        }
+      }
+    },
+    "Shared": {
+      "methods": {
+        "Baseline": {
+          "worst16": 0.08937488537187499,
+          "recovered": 535,
+          "spells": 1152,
+          "ready_recovered": 531,
+          "ready_spells": 896,
+          "ready_censored_wait": 5.745535714285714,
+          "checks": 0,
+          "accepted": 0,
+          "bad_source": 0,
+          "audited_next": 0,
+          "bad_next": 0,
+          "grants": 0,
+          "bad_grant": 0,
+          "renewed_outputs": 0,
+          "bad_renewed_outputs": 0,
+          "harmful_outputs": 9746
+        },
+        "Verify": {
+          "worst16": 0.08895055521462673,
+          "recovered": 502,
+          "spells": 1152,
+          "ready_recovered": 500,
+          "ready_spells": 896,
+          "ready_censored_wait": 6.174107142857143,
+          "checks": 708,
+          "accepted": 653,
+          "bad_source": 7,
+          "audited_next": 653,
+          "bad_next": 186,
+          "grants": 0,
+          "bad_grant": 0,
+          "renewed_outputs": 0,
+          "bad_renewed_outputs": 0,
+          "harmful_outputs": 8966
+        },
+        "Renew": {
+          "worst16": 0.08886169843372396,
+          "recovered": 512,
+          "spells": 1152,
+          "ready_recovered": 510,
+          "ready_spells": 896,
+          "ready_censored_wait": 6.0078125,
+          "checks": 695,
+          "accepted": 642,
+          "bad_source": 8,
+          "audited_next": 642,
+          "bad_next": 174,
+          "grants": 637,
+          "bad_grant": 170,
+          "renewed_outputs": 226,
+          "bad_renewed_outputs": 100,
+          "harmful_outputs": 9037
+        }
+      },
+      "contrasts": {
+        "Renew-Baseline": {
+          "worst16": [
+            -0.0005131869381510392,
+            -0.0014935658663107647,
+            0.0004144213664181879
+          ],
+          "recovery_rate": [
+            -0.019965277777777776,
+            -0.03385416666666667,
+            -0.006076388888888889
+          ],
+          "ready_recovery_rate": [
+            -0.0234375,
+            -0.041294642857142856,
+            -0.005580357142857142
+          ],
+          "ready_censored_wait": [
+            0.2622767857142857,
+            0.07363281249999999,
+            0.4464285714285714
+          ]
+        },
+        "Renew-Verify": {
+          "worst16": [
+            -8.885678090277691e-05,
+            -0.0002771123569053812,
+            4.788136793999615e-05
+          ],
+          "recovery_rate": [
+            0.008680555555555556,
+            0.0026041666666666665,
+            0.015625
+          ],
+          "ready_recovery_rate": [
+            0.011160714285714284,
+            0.0033482142857142855,
+            0.020089285714285712
+          ],
+          "ready_censored_wait": [
+            -0.16629464285714285,
+            -0.2511160714285714,
+            -0.09375
+          ]
+        },
+        "Verify-Baseline": {
+          "worst16": [
+            -0.00042433015724826226,
+            -0.0014197098391438775,
+            0.0005075545804752604
+          ],
+          "recovery_rate": [
+            -0.028645833333333332,
+            -0.04166666666666667,
+            -0.015624999999999998
+          ],
+          "ready_recovery_rate": [
+            -0.03459821428571429,
+            -0.05245535714285714,
+            -0.017857142857142856
+          ],
+          "ready_censored_wait": [
+            0.4285714285714286,
+            0.2232142857142857,
+            0.640625
+          ]
+        }
+      }
+    },
+    "delay_1": {
+      "methods": {
+        "Baseline": {
+          "worst16": 0.0881183365485026,
+          "recovered": 474,
+          "spells": 768,
+          "ready_recovered": 472,
+          "ready_spells": 768,
+          "ready_censored_wait": 5.1875,
+          "checks": 0,
+          "accepted": 0,
+          "bad_source": 0,
+          "audited_next": 0,
+          "bad_next": 0,
+          "grants": 0,
+          "bad_grant": 0,
+          "renewed_outputs": 0,
+          "bad_renewed_outputs": 0,
+          "harmful_outputs": 7642
+        },
+        "Verify": {
+          "worst16": 0.08690047274114585,
+          "recovered": 430,
+          "spells": 768,
+          "ready_recovered": 430,
+          "ready_spells": 768,
+          "ready_censored_wait": 5.518229166666667,
+          "checks": 396,
+          "accepted": 349,
+          "bad_source": 0,
+          "audited_next": 349,
+          "bad_next": 54,
+          "grants": 0,
+          "bad_grant": 0,
+          "renewed_outputs": 0,
+          "bad_renewed_outputs": 0,
+          "harmful_outputs": 7238
+        },
+        "Renew": {
+          "worst16": 0.08690047274114585,
+          "recovered": 430,
+          "spells": 768,
+          "ready_recovered": 430,
+          "ready_spells": 768,
+          "ready_censored_wait": 5.518229166666667,
+          "checks": 396,
+          "accepted": 349,
+          "bad_source": 0,
+          "audited_next": 349,
+          "bad_next": 54,
+          "grants": 349,
+          "bad_grant": 54,
+          "renewed_outputs": 0,
+          "bad_renewed_outputs": 0,
+          "harmful_outputs": 7238
+        }
+      },
+      "contrasts": {
+        "Renew-Baseline": {
+          "worst16": [
+            -0.0012178638073567691,
+            -0.0030776351433821573,
+            0.00043119813436686175
+          ],
+          "recovery_rate": [
+            -0.057291666666666664,
+            -0.08333333333333333,
+            -0.033854166666666664
+          ],
+          "ready_recovery_rate": [
+            -0.0546875,
+            -0.08072916666666666,
+            -0.031249999999999997
+          ],
+          "ready_censored_wait": [
+            0.33072916666666663,
+            0.005208333333333343,
+            0.6458333333333333
+          ]
+        },
+        "Renew-Verify": {
+          "worst16": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_censored_wait": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "Verify-Baseline": {
+          "worst16": [
+            -0.0012178638073567691,
+            -0.0030776351433821573,
+            0.00043119813436686175
+          ],
+          "recovery_rate": [
+            -0.057291666666666664,
+            -0.08333333333333333,
+            -0.033854166666666664
+          ],
+          "ready_recovery_rate": [
+            -0.0546875,
+            -0.08072916666666666,
+            -0.031249999999999997
+          ],
+          "ready_censored_wait": [
+            0.33072916666666663,
+            0.005208333333333343,
+            0.6458333333333333
+          ]
+        }
+      }
+    },
+    "delay_3": {
+      "methods": {
+        "Baseline": {
+          "worst16": 0.09121042337897135,
+          "recovered": 392,
+          "spells": 768,
+          "ready_recovered": 386,
+          "ready_spells": 512,
+          "ready_censored_wait": 6.12890625,
+          "checks": 0,
+          "accepted": 0,
+          "bad_source": 0,
+          "audited_next": 0,
+          "bad_next": 0,
+          "grants": 0,
+          "bad_grant": 0,
+          "renewed_outputs": 0,
+          "bad_renewed_outputs": 0,
+          "harmful_outputs": 5798
+        },
+        "Verify": {
+          "worst16": 0.09122826723125,
+          "recovered": 386,
+          "spells": 768,
+          "ready_recovered": 382,
+          "ready_spells": 512,
+          "ready_censored_wait": 6.48046875,
+          "checks": 505,
+          "accepted": 472,
+          "bad_source": 3,
+          "audited_next": 472,
+          "bad_next": 85,
+          "grants": 0,
+          "bad_grant": 0,
+          "renewed_outputs": 0,
+          "bad_renewed_outputs": 0,
+          "harmful_outputs": 5403
+        },
+        "Renew": {
+          "worst16": 0.09122826723125,
+          "recovered": 386,
+          "spells": 768,
+          "ready_recovered": 382,
+          "ready_spells": 512,
+          "ready_censored_wait": 6.4765625,
+          "checks": 505,
+          "accepted": 472,
+          "bad_source": 3,
+          "audited_next": 472,
+          "bad_next": 85,
+          "grants": 469,
+          "bad_grant": 84,
+          "renewed_outputs": 2,
+          "bad_renewed_outputs": 0,
+          "harmful_outputs": 5403
+        }
+      },
+      "contrasts": {
+        "Renew-Baseline": {
+          "worst16": [
+            1.784385227864612e-05,
+            -0.0011986984550016286,
+            0.0015267086414534538
+          ],
+          "recovery_rate": [
+            -0.007812499999999998,
+            -0.03125,
+            0.015624999999999998
+          ],
+          "ready_recovery_rate": [
+            -0.0078125,
+            -0.04296875,
+            0.0234375
+          ],
+          "ready_censored_wait": [
+            0.34765625,
+            -0.04296875,
+            0.7109375
+          ]
+        },
+        "Renew-Verify": {
+          "worst16": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_censored_wait": [
+            -0.00390625,
+            -0.01171875,
+            0.0
+          ]
+        },
+        "Verify-Baseline": {
+          "worst16": [
+            1.784385227864612e-05,
+            -0.0011986984550016286,
+            0.0015267086414534538
+          ],
+          "recovery_rate": [
+            -0.007812499999999998,
+            -0.03125,
+            0.015624999999999998
+          ],
+          "ready_recovery_rate": [
+            -0.0078125,
+            -0.04296875,
+            0.0234375
+          ],
+          "ready_censored_wait": [
+            0.3515625,
+            -0.0390625,
+            0.71484375
+          ]
+        }
+      }
+    },
+    "delay_6": {
+      "methods": {
+        "Baseline": {
+          "worst16": 0.08879589618815104,
+          "recovered": 204,
+          "spells": 768,
+          "ready_recovered": 204,
+          "ready_spells": 512,
+          "ready_censored_wait": 6.19921875,
+          "checks": 0,
+          "accepted": 0,
+          "bad_source": 0,
+          "audited_next": 0,
+          "bad_next": 0,
+          "grants": 0,
+          "bad_grant": 0,
+          "renewed_outputs": 0,
+          "bad_renewed_outputs": 0,
+          "harmful_outputs": 6052
+        },
+        "Verify": {
+          "worst16": 0.08872292567148438,
+          "recovered": 188,
+          "spells": 768,
+          "ready_recovered": 188,
+          "ready_spells": 512,
+          "ready_censored_wait": 6.8515625,
+          "checks": 516,
+          "accepted": 470,
+          "bad_source": 4,
+          "audited_next": 470,
+          "bad_next": 225,
+          "grants": 0,
+          "bad_grant": 0,
+          "renewed_outputs": 0,
+          "bad_renewed_outputs": 0,
+          "harmful_outputs": 5290
+        },
+        "Renew": {
+          "worst16": 0.08845635532877605,
+          "recovered": 208,
+          "spells": 768,
+          "ready_recovered": 208,
+          "ready_spells": 512,
+          "ready_censored_wait": 6.2734375,
+          "checks": 491,
+          "accepted": 447,
+          "bad_source": 5,
+          "audited_next": 447,
+          "bad_next": 200,
+          "grants": 444,
+          "bad_grant": 197,
+          "renewed_outputs": 444,
+          "bad_renewed_outputs": 197,
+          "harmful_outputs": 5430
+        }
+      },
+      "contrasts": {
+        "Renew-Baseline": {
+          "worst16": [
+            -0.0003395408593749984,
+            -0.001152442761245113,
+            0.00047362222928873767
+          ],
+          "recovery_rate": [
+            0.005208333333333334,
+            -0.015625,
+            0.02864583333333333
+          ],
+          "ready_recovery_rate": [
+            0.0078125,
+            -0.0234375,
+            0.04296875
+          ],
+          "ready_censored_wait": [
+            0.07421875,
+            -0.1640625,
+            0.28515625
+          ]
+        },
+        "Renew-Verify": {
+          "worst16": [
+            -0.00026657034270833333,
+            -0.0008313370707161476,
+            0.00014364410381998623
+          ],
+          "recovery_rate": [
+            0.026041666666666664,
+            0.0078125,
+            0.046875
+          ],
+          "ready_recovery_rate": [
+            0.0390625,
+            0.01171875,
+            0.0703125
+          ],
+          "ready_censored_wait": [
+            -0.578125,
+            -0.875,
+            -0.32421875
+          ]
+        },
+        "Verify-Baseline": {
+          "worst16": [
+            -7.297051666666507e-05,
+            -0.0009039794078287722,
+            0.0007652574913606827
+          ],
+          "recovery_rate": [
+            -0.020833333333333332,
+            -0.041666666666666664,
+            -8.565197162637063e-19
+          ],
+          "ready_recovery_rate": [
+            -0.03125,
+            -0.0625,
+            0.0
+          ],
+          "ready_censored_wait": [
+            0.65234375,
+            0.33203125,
+            0.98828125
+          ]
+        }
+      }
+    },
+    "length_14": {
+      "methods": {
+        "Baseline": {
+          "worst16": 0.08875591539303385,
+          "recovered": 28,
+          "spells": 768,
+          "ready_recovered": 22,
+          "ready_spells": 256,
+          "ready_censored_wait": 3.671875,
+          "checks": 0,
+          "accepted": 0,
+          "bad_source": 0,
+          "audited_next": 0,
+          "bad_next": 0,
+          "grants": 0,
+          "bad_grant": 0,
+          "renewed_outputs": 0,
+          "bad_renewed_outputs": 0,
+          "harmful_outputs": 3966
+        },
+        "Verify": {
+          "worst16": 0.08776808537135417,
+          "recovered": 22,
+          "spells": 768,
+          "ready_recovered": 18,
+          "ready_spells": 256,
+          "ready_censored_wait": 3.75,
+          "checks": 383,
+          "accepted": 306,
+          "bad_source": 4,
+          "audited_next": 306,
+          "bad_next": 231,
+          "grants": 0,
+          "bad_grant": 0,
+          "renewed_outputs": 0,
+          "bad_renewed_outputs": 0,
+          "harmful_outputs": 3428
+        },
+        "Renew": {
+          "worst16": 0.08775023990052083,
+          "recovered": 22,
+          "spells": 768,
+          "ready_recovered": 18,
+          "ready_spells": 256,
+          "ready_censored_wait": 3.75,
+          "checks": 356,
+          "accepted": 281,
+          "bad_source": 5,
+          "audited_next": 281,
+          "bad_next": 206,
+          "grants": 278,
+          "bad_grant": 203,
+          "renewed_outputs": 90,
+          "bad_renewed_outputs": 88,
+          "harmful_outputs": 3473
+        }
+      },
+      "contrasts": {
+        "Renew-Baseline": {
+          "worst16": [
+            -0.001005675492513021,
+            -0.002235017200722657,
+            9.098508902343871e-05
+          ],
+          "recovery_rate": [
+            -0.0078125,
+            -0.0234375,
+            0.0078125
+          ],
+          "ready_recovery_rate": [
+            -0.015625,
+            -0.0546875,
+            0.023632812499997158
+          ],
+          "ready_censored_wait": [
+            0.078125,
+            -0.0859375,
+            0.25
+          ]
+        },
+        "Renew-Verify": {
+          "worst16": [
+            -1.7845470833333966e-05,
+            -0.0003349282040364587,
+            0.00028152371770833167
+          ],
+          "recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_censored_wait": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "Verify-Baseline": {
+          "worst16": [
+            -0.000987830021679687,
+            -0.0022875176646240257,
+            0.0001859756235628249
+          ],
+          "recovery_rate": [
+            -0.0078125,
+            -0.0234375,
+            0.0078125
+          ],
+          "ready_recovery_rate": [
+            -0.015625,
+            -0.0546875,
+            0.023632812499997158
+          ],
+          "ready_censored_wait": [
+            0.078125,
+            -0.0859375,
+            0.25
+          ]
+        }
+      }
+    },
+    "length_20": {
+      "methods": {
+        "Baseline": {
+          "worst16": 0.09012290883541665,
+          "recovered": 352,
+          "spells": 768,
+          "ready_recovered": 352,
+          "ready_spells": 768,
+          "ready_censored_wait": 5.361979166666667,
+          "checks": 0,
+          "accepted": 0,
+          "bad_source": 0,
+          "audited_next": 0,
+          "bad_next": 0,
+          "grants": 0,
+          "bad_grant": 0,
+          "renewed_outputs": 0,
+          "bad_renewed_outputs": 0,
+          "harmful_outputs": 8196
+        },
+        "Verify": {
+          "worst16": 0.0899272540484375,
+          "recovered": 302,
+          "spells": 768,
+          "ready_recovered": 302,
+          "ready_spells": 768,
+          "ready_censored_wait": 5.765625,
+          "checks": 542,
+          "accepted": 512,
+          "bad_source": 3,
+          "audited_next": 512,
+          "bad_next": 133,
+          "grants": 0,
+          "bad_grant": 0,
+          "renewed_outputs": 0,
+          "bad_renewed_outputs": 0,
+          "harmful_outputs": 7227
+        },
+        "Renew": {
+          "worst16": 0.08972251502070314,
+          "recovered": 310,
+          "spells": 768,
+          "ready_recovered": 310,
+          "ready_spells": 768,
+          "ready_censored_wait": 5.71875,
+          "checks": 544,
+          "accepted": 514,
+          "bad_source": 3,
+          "audited_next": 514,
+          "bad_next": 133,
+          "grants": 513,
+          "bad_grant": 132,
+          "renewed_outputs": 178,
+          "bad_renewed_outputs": 109,
+          "harmful_outputs": 7338
+        }
+      },
+      "contrasts": {
+        "Renew-Baseline": {
+          "worst16": [
+            -0.0004003938147135403,
+            -0.0017810831227473933,
+            0.001050677810963546
+          ],
+          "recovery_rate": [
+            -0.0546875,
+            -0.08593749999999999,
+            -0.023437500000000003
+          ],
+          "ready_recovery_rate": [
+            -0.0546875,
+            -0.08593749999999999,
+            -0.023437500000000003
+          ],
+          "ready_censored_wait": [
+            0.35677083333333337,
+            0.15885416666666666,
+            0.5416666666666667
+          ]
+        },
+        "Renew-Verify": {
+          "worst16": [
+            -0.00020473902773437448,
+            -0.0007527629896972668,
+            0.00018438633906250152
+          ],
+          "recovery_rate": [
+            0.010416666666666666,
+            0.0,
+            0.0234375
+          ],
+          "ready_recovery_rate": [
+            0.010416666666666666,
+            0.0,
+            0.0234375
+          ],
+          "ready_censored_wait": [
+            -0.046875,
+            -0.10423177083333332,
+            0.0
+          ]
+        },
+        "Verify-Baseline": {
+          "worst16": [
+            -0.00019565478697916583,
+            -0.001595231371404618,
+            0.0012154382144514992
+          ],
+          "recovery_rate": [
+            -0.06510416666666667,
+            -0.09114583333333333,
+            -0.0390625
+          ],
+          "ready_recovery_rate": [
+            -0.06510416666666667,
+            -0.09114583333333333,
+            -0.0390625
+          ],
+          "ready_censored_wait": [
+            0.4036458333333333,
+            0.21354166666666669,
+            0.5859375
+          ]
+        }
+      }
+    },
+    "length_32": {
+      "methods": {
+        "Baseline": {
+          "worst16": 0.08924583188717447,
+          "recovered": 690,
+          "spells": 768,
+          "ready_recovered": 688,
+          "ready_spells": 768,
+          "ready_censored_wait": 6.8203125,
+          "checks": 0,
+          "accepted": 0,
+          "bad_source": 0,
+          "audited_next": 0,
+          "bad_next": 0,
+          "grants": 0,
+          "bad_grant": 0,
+          "renewed_outputs": 0,
+          "bad_renewed_outputs": 0,
+          "harmful_outputs": 7330
+        },
+        "Verify": {
+          "worst16": 0.08915632622408853,
+          "recovered": 680,
+          "spells": 768,
+          "ready_recovered": 680,
+          "ready_spells": 768,
+          "ready_censored_wait": 7.390625,
+          "checks": 492,
+          "accepted": 473,
+          "bad_source": 0,
+          "audited_next": 473,
+          "bad_next": 0,
+          "grants": 0,
+          "bad_grant": 0,
+          "renewed_outputs": 0,
+          "bad_renewed_outputs": 0,
+          "harmful_outputs": 7276
+        },
+        "Renew": {
+          "worst16": 0.08911234037994792,
+          "recovered": 692,
+          "spells": 768,
+          "ready_recovered": 692,
+          "ready_spells": 768,
+          "ready_censored_wait": 7.049479166666667,
+          "checks": 492,
+          "accepted": 473,
+          "bad_source": 0,
+          "audited_next": 473,
+          "bad_next": 0,
+          "grants": 471,
+          "bad_grant": 0,
+          "renewed_outputs": 178,
+          "bad_renewed_outputs": 0,
+          "harmful_outputs": 7260
+        }
+      },
+      "contrasts": {
+        "Renew-Baseline": {
+          "worst16": [
+            -0.00013349150722656404,
+            -0.0015490717876611372,
+            0.0013891821375651024
+          ],
+          "recovery_rate": [
+            0.0026041666666666665,
+            -0.018229166666666664,
+            0.020833333333333332
+          ],
+          "ready_recovery_rate": [
+            0.005208333333333334,
+            -0.013020833333333334,
+            0.0234375
+          ],
+          "ready_censored_wait": [
+            0.22916666666666669,
+            -0.08600260416666665,
+            0.5286458333333334
+          ]
+        },
+        "Renew-Verify": {
+          "worst16": [
+            -4.398584414062618e-05,
+            -0.0001259069106770861,
+            0.0
+          ],
+          "recovery_rate": [
+            0.015625,
+            0.0026041666666666665,
+            0.028645833333333332
+          ],
+          "ready_recovery_rate": [
+            0.015625,
+            0.0026041666666666665,
+            0.028645833333333332
+          ],
+          "ready_censored_wait": [
+            -0.3411458333333333,
+            -0.5234375,
+            -0.1953125
+          ]
+        },
+        "Verify-Baseline": {
+          "worst16": [
+            -8.950566308593786e-05,
+            -0.0015132126405550147,
+            0.0014359332800602193
+          ],
+          "recovery_rate": [
+            -0.013020833333333332,
+            -0.033854166666666664,
+            0.005208333333333334
+          ],
+          "ready_recovery_rate": [
+            -0.010416666666666666,
+            -0.03125,
+            0.0078125
+          ],
+          "ready_censored_wait": [
+            0.5703125,
+            0.22389322916666668,
+            0.9479166666666666
+          ]
+        }
+      }
+    }
+  }
+}

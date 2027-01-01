@@ -6,6 +6,20 @@
 
 The CPU experiment holds a delayed input in memory, predicts a healthy readout, and uses prediction errors to select one of 64 weight matrices. A low-rank edit must improve validation error while preserving a specified input subspace. The original weights remain available for rollback. A separate delayed XOR task tests a circuit written directly from a specification.
 
+## Renewing a candidate's expiry
+
+E17 tests a two-window expiry extension for the same candidate when a later, independent verification sample supports it. Across 18 conditions, renewal raised recovery from 1,004 to 1,024 of 2,304 stable periods versus verification alone. The baseline without verification recovered in 1,070 periods. Of 446 output windows enabled by renewal, 197 had higher MSE than the initial model. [Study and results](docs/renewal.md)
+
+```sh
+cargo run --release --offline --bin renewal -- cpu
+python -m swph.renewal_report runs/renewal-cpu
+# Optional on macOS with Metal
+cargo run --release --offline --features metal --bin renewal -- metal
+python -m swph.renewal_report runs/renewal-cpu --metal runs/renewal-metal
+```
+
+A separate toy study checks deterministic spike output under dependency-based scheduling inspired by Eva. [Asynchronous scheduling study](docs/async-study.md)
+
 ## Comparing verification timing
 
 E16 uses eight independent observations reserved for verification. It compares verifying a suspicious candidate in the same delivery with waiting for the next delivery, under the same budget. Across nine conditions with missing observations, same-delivery verification recovered in 594 of 1,152 stable periods versus 547 with next-delivery verification. After three stable observations arrived, the mean censored wait was 4.89 versus 5.38 windows. The baseline without extra verification recovered in 612 periods and waited 4.55 windows. [Study and results](docs/holdout.md)

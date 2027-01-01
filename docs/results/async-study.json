@@ -1,0 +1,66 @@
+{
+  "ring-1-aligned": {
+    "trials": 32,
+    "barrier_units": 26028,
+    "local_units": 23158,
+    "relative": 0.8897341324727217,
+    "delivered_spike_records": 6048,
+    "possible_step_records": 65536
+  },
+  "ring-1-staggered": {
+    "trials": 32,
+    "barrier_units": 51564,
+    "local_units": 33135,
+    "relative": 0.6425994880148941,
+    "delivered_spike_records": 6048,
+    "possible_step_records": 65536
+  },
+  "ring-4-aligned": {
+    "trials": 32,
+    "barrier_units": 25864,
+    "local_units": 18995,
+    "relative": 0.7344184967522425,
+    "delivered_spike_records": 6020,
+    "possible_step_records": 65536
+  },
+  "ring-4-staggered": {
+    "trials": 32,
+    "barrier_units": 51488,
+    "local_units": 19858,
+    "relative": 0.38568210068365444,
+    "delivered_spike_records": 6020,
+    "possible_step_records": 65536
+  },
+  "dense-1-aligned": {
+    "trials": 32,
+    "barrier_units": 33194,
+    "local_units": 33194,
+    "relative": 1.0,
+    "delivered_spike_records": 449001,
+    "possible_step_records": 458752
+  },
+  "dense-1-staggered": {
+    "trials": 32,
+    "barrier_units": 65264,
+    "local_units": 65264,
+    "relative": 1.0,
+    "delivered_spike_records": 449001,
+    "possible_step_records": 458752
+  },
+  "dense-4-aligned": {
+    "trials": 32,
+    "barrier_units": 29208,
+    "local_units": 28960,
+    "relative": 0.9915091755683374,
+    "delivered_spike_records": 327614,
+    "possible_step_records": 458752
+  },
+  "dense-4-staggered": {
+    "trials": 32,
+    "barrier_units": 61122,
+    "local_units": 36932,
+    "relative": 0.6042341546415366,
+    "delivered_spike_records": 327614,
+    "possible_step_records": 458752
+  }
+}
