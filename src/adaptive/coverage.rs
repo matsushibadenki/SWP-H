@@ -124,6 +124,8 @@ pub(super) enum BatchPriority {
     Conditional,
     CommonRates,
     Common,
+    Retain,
+    Guard,
 }
 
 pub(super) const MAX_BATCH: usize = 3;
@@ -132,20 +134,36 @@ const SHORT_DEADLINE: u8 = 1;
 const AGE_GAP: u8 = 2;
 const DISAGREEMENT: u8 = 4;
 
+#[derive(Clone, Copy, Default)]
+struct Retention {
+    candidate_next: bool,
+    older_after_next: bool,
+}
+
 impl BatchPriority {
-    fn prefers_newest(self, signals: u8) -> bool {
+    fn prefers_newest(self, signals: u8, retention: Retention) -> bool {
+        let supported = signals.count_ones() >= 2;
+        let change = signals & DISAGREEMENT != 0;
         match self {
             Self::Oldest => false,
             Self::Newest => true,
             Self::Deadline => signals & SHORT_DEADLINE != 0,
             Self::AgeGap => signals & AGE_GAP != 0,
             Self::Disagreement => signals & DISAGREEMENT != 0,
-            Self::Conditional | Self::CommonRates | Self::Common => signals.count_ones() >= 2,
+            Self::Conditional | Self::CommonRates | Self::Common => supported,
+            Self::Retain => supported && (change || !retention.candidate_next),
+            Self::Guard => {
+                supported && (change || !(retention.candidate_next || retention.older_after_next))
+            }
         }
     }
 
     fn uses_common_banks(self) -> bool {
-        matches!(self, Self::CommonRates | Self::Common)
+        self.uses_matched_change() || matches!(self, Self::CommonRates)
+    }
+
+    fn uses_matched_change(self) -> bool {
+        matches!(self, Self::Common | Self::Retain | Self::Guard)
     }
 }
 
@@ -194,6 +212,8 @@ pub(super) struct BatchTick {
     pub signals: u8,
     pub oldest_eligible: Option<usize>,
     pub shared_scans: usize,
+    pub candidate_next: bool,
+    pub older_after_next: bool,
 }
 
 #[derive(Clone, Copy, Default, PartialEq)]
@@ -673,6 +693,8 @@ impl Learner {
                 signals: 0,
                 oldest_eligible: None,
                 shared_scans: 0,
+                candidate_next: false,
+                older_after_next: false,
             };
         }
         assert!(packets.len() <= MAX_BATCH);
@@ -736,13 +758,23 @@ impl Learner {
         let alternatives = oldest.zip(newest);
         let signals = alternatives.map_or(0, |((older, old), (newer, new))| {
             let signals = ranking_signals(now, (older.0, old.summary), (newer.0, new.summary));
-            if matches!(order, BatchPriority::Common) {
+            if order.uses_matched_change() {
                 (signals & !DISAGREEMENT) | (u8::from(matched_change(&old, &new)) * DISAGREEMENT)
             } else {
                 signals
             }
         });
-        let selected = if order.prefers_newest(signals) {
+        // Check the staged candidate with all observed adverse evidence and
+        // without assuming that this window's training will succeed.
+        let retention = alternatives.map_or_else(Retention::default, |((older, _), _)| Retention {
+            candidate_next: self
+                .forecast
+                .last
+                .as_ref()
+                .is_some_and(|last| self.candidate_usable_next(now, last)),
+            older_after_next: now + 2 - older.0 <= MAX_LEAD,
+        });
+        let selected = if order.prefers_newest(signals, retention) {
             newest.or(oldest)
         } else {
             oldest
@@ -767,6 +799,8 @@ impl Learner {
             signals,
             oldest_eligible,
             shared_scans: common.count_ones() as usize * packets.len(),
+            candidate_next: retention.candidate_next && oldest_eligible.is_some(),
+            older_after_next: retention.older_after_next && oldest_eligible.is_some(),
         }
     }
 
@@ -821,12 +855,16 @@ impl Learner {
     }
 
     fn can_verify(&self, now: usize, source: usize) -> bool {
-        self.forecast.last.as_ref().is_some_and(|last| {
-            source > last.source
-                && now + 1 - last.source <= MAX_LEAD
-                && self.adverse_at.is_none_or(|stamp| stamp < last.source)
-                && self.forecast.serving.supports(Gate::Predict, now, last)
-        })
+        self.forecast
+            .last
+            .as_ref()
+            .is_some_and(|last| source > last.source && self.candidate_usable_next(now, last))
+    }
+
+    fn candidate_usable_next(&self, now: usize, last: &Forecast) -> bool {
+        now + 1 - last.source <= MAX_LEAD
+            && self.adverse_at.is_none_or(|stamp| stamp < last.source)
+            && self.forecast.serving.supports(Gate::Predict, now, last)
     }
 
     fn schedule_probe(
@@ -1349,9 +1387,55 @@ mod tests {
         assert_eq!(gap_and_disagreement, AGE_GAP | DISAGREEMENT);
         let unconfirmed_gap = ranking_signals(15, (11, quiet), (13, sparse));
         assert_eq!(unconfirmed_gap, AGE_GAP);
-        assert!(BatchPriority::Conditional.prefers_newest(deadline_and_gap));
-        assert!(BatchPriority::Conditional.prefers_newest(gap_and_disagreement));
-        assert!(!BatchPriority::Conditional.prefers_newest(unconfirmed_gap));
+        let retention = Retention::default();
+        assert!(BatchPriority::Conditional.prefers_newest(deadline_and_gap, retention));
+        assert!(BatchPriority::Conditional.prefers_newest(gap_and_disagreement, retention));
+        assert!(!BatchPriority::Conditional.prefers_newest(unconfirmed_gap, retention));
+    }
+
+    #[test]
+    fn retention_limits_only_switches_without_a_matched_change() {
+        let timing = SHORT_DEADLINE | AGE_GAP;
+        let live = Retention {
+            candidate_next: true,
+            older_after_next: false,
+        };
+        let fallback = Retention {
+            candidate_next: false,
+            older_after_next: true,
+        };
+        assert!(!BatchPriority::Retain.prefers_newest(timing, live));
+        assert!(BatchPriority::Retain.prefers_newest(timing, fallback));
+        assert!(!BatchPriority::Guard.prefers_newest(timing, live));
+        assert!(!BatchPriority::Guard.prefers_newest(timing, fallback));
+        assert!(BatchPriority::Guard.prefers_newest(timing, Retention::default()));
+        assert!(BatchPriority::Guard.prefers_newest(timing | DISAGREEMENT, live));
+        assert!(BatchPriority::Guard.prefers_newest(AGE_GAP | DISAGREEMENT, fallback));
+    }
+
+    #[test]
+    fn candidate_lookahead_rechecks_deadline_adverse_evidence_and_forecast() {
+        let anchor = Model {
+            gate: [1, 0, 2],
+            banks: [Bank::ZERO; BANKS],
+            revision: 0,
+        };
+        let mut learner = Learner::new(&anchor, Schedule::Rotate);
+        let mut forecast = Forecast {
+            source: 10,
+            current: true,
+            validity: [0.55; super::super::lifetime::H],
+            ..Forecast::default()
+        };
+        assert!(!learner.candidate_usable_next(16, &forecast));
+        learner.forecast.serving.enabled = true;
+        assert!(learner.candidate_usable_next(16, &forecast));
+        assert!(!learner.candidate_usable_next(17, &forecast));
+        learner.adverse_at = Some(10);
+        assert!(!learner.candidate_usable_next(16, &forecast));
+        learner.adverse_at = None;
+        forecast.current = false;
+        assert!(!learner.candidate_usable_next(16, &forecast));
     }
 
     #[test]

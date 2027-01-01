@@ -15,6 +15,13 @@ const METHODS: [(&str, BatchPriority); 4] = [
     ("CommonRates", BatchPriority::CommonRates),
     ("Common", BatchPriority::Common),
 ];
+const RETENTION_METHODS: [(&str, BatchPriority); 5] = [
+    ("Oldest", BatchPriority::Oldest),
+    ("Conditional", BatchPriority::Conditional),
+    ("Common", BatchPriority::Common),
+    ("Retain", BatchPriority::Retain),
+    ("Guard", BatchPriority::Guard),
+];
 const CONTROLS: Controls = Controls {
     resume: Resume::Source,
     ..BASELINE
@@ -63,9 +70,11 @@ impl Condition {
     }
 }
 
-fn series(
+fn series<const N: usize>(
     seed: usize,
     condition: Condition,
+    methods: [(&str, BatchPriority); N],
+    record_retention: bool,
     backend: &mut Backend,
     steps: &mut impl Write,
     timing: &mut impl Write,
@@ -81,10 +90,10 @@ fn series(
     let mut readings = Rng(seed as u64 + 70_000_000);
     let mut noise = Rng(seed as u64 + 80_000_000);
     let mut event = None;
-    let mut learners = METHODS.map(|_| Learner::with_controls(&anchor, Schedule::Rotate, CONTROLS));
+    let mut learners = methods.map(|_| Learner::with_controls(&anchor, Schedule::Rotate, CONTROLS));
     let mut pending = VecDeque::new();
     let mut delivery = Vec::with_capacity(MAX_BATCH);
-    let mut elapsed = [0u64; METHODS.len()];
+    let mut elapsed = [0u64; N];
     for (t, background) in acute.iter().enumerate() {
         let cycle = t / CYCLE;
         let start = varied_start(seed, cycle);
@@ -123,9 +132,9 @@ fn series(
             *packet = (*source, &data.edit, &data.guard);
         }
         let frozen = test.mse(world, &anchor);
-        let mut results = [const { None }; METHODS.len()];
-        for offset in 0..METHODS.len() {
-            let j = (offset + t + seed) % METHODS.len();
+        let mut results = [const { None }; N];
+        for offset in 0..N {
+            let j = (offset + t + seed) % N;
             let learner = &mut learners[j];
             let on = learner.forecast.serving.enabled;
             let mse = if on {
@@ -134,7 +143,7 @@ fn series(
                 frozen
             };
             let clock = Instant::now();
-            let tick = learner.advance_batch(&anchor, t, packets, METHODS[j].1, backend);
+            let tick = learner.advance_batch(&anchor, t, packets, methods[j].1, backend);
             elapsed[j] += clock.elapsed().as_nanos() as u64;
             results[j] = Some((mse, on, tick));
         }
@@ -159,6 +168,13 @@ fn series(
                 tick.signals,
                 tick.shared_scans,
             )?;
+            if record_retention {
+                write!(
+                    steps,
+                    ",{},{}",
+                    tick.candidate_next as u8, tick.older_after_next as u8
+                )?;
+            }
         }
         writeln!(steps)?;
     }
@@ -170,6 +186,22 @@ fn series(
 }
 
 pub fn run(out: &Path, backend: &mut Backend, pilot: bool) -> io::Result<()> {
+    let seeds = if pilot { 41000..41008 } else { 42000..42032 };
+    run_study(out, backend, METHODS, seeds, false)
+}
+
+pub fn run_retention(out: &Path, backend: &mut Backend, pilot: bool) -> io::Result<()> {
+    let seeds = if pilot { 43000..43008 } else { 44000..44032 };
+    run_study(out, backend, RETENTION_METHODS, seeds, true)
+}
+
+fn run_study<const N: usize>(
+    out: &Path,
+    backend: &mut Backend,
+    methods: [(&str, BatchPriority); N],
+    seeds: std::ops::Range<usize>,
+    record_retention: bool,
+) -> io::Result<()> {
     fs::create_dir_all(out)?;
     let mut steps = io::BufWriter::new(fs::File::create(out.join("steps.csv"))?);
     let mut timing = io::BufWriter::new(fs::File::create(out.join("timing.csv"))?);
@@ -178,7 +210,7 @@ pub fn run(out: &Path, backend: &mut Backend, pilot: bool) -> io::Result<()> {
         "seed,outage,delay,sharing,transition,t,frozen,source0,source1,source2"
     )?;
     write!(timing, "seed,outage,delay,sharing,transition")?;
-    for (name, _) in METHODS {
+    for (name, _) in methods {
         for field in [
             "mse",
             "on",
@@ -193,13 +225,16 @@ pub fn run(out: &Path, backend: &mut Backend, pilot: bool) -> io::Result<()> {
         ] {
             write!(steps, ",{name}_{field}")?;
         }
+        if record_retention {
+            write!(steps, ",{name}_candidate_next,{name}_older_after_next")?;
+        }
         write!(timing, ",{name}_ns")?;
     }
     writeln!(steps)?;
     writeln!(timing)?;
     let (anchor, world, _) = setup(40999, Case::Stable);
     let block = Block::new(&world, &mut Rng(42));
-    for (_, order) in METHODS {
+    for (_, order) in methods {
         let mut learner = Learner::with_controls(&anchor, Schedule::Rotate, CONTROLS);
         for i in 0..24 {
             let packets = std::array::from_fn::<_, MAX_BATCH, _>(|j| {
@@ -218,8 +253,16 @@ pub fn run(out: &Path, backend: &mut Backend, pilot: bool) -> io::Result<()> {
                         sharing,
                         transition,
                     };
-                    for seed in if pilot { 41000..41008 } else { 42000..42032 } {
-                        series(seed, condition, backend, &mut steps, &mut timing)?;
+                    for seed in seeds.clone() {
+                        series(
+                            seed,
+                            condition,
+                            methods,
+                            record_retention,
+                            backend,
+                            &mut steps,
+                            &mut timing,
+                        )?;
                     }
                 }
             }

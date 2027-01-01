@@ -6,6 +6,18 @@
 
 The CPU experiment holds a delayed input in memory, predicts a healthy readout, and uses prediction errors to select one of 64 weight matrices. A low-rank edit must improve validation error while preserving a specified input subspace. The original weights remain available for rollback. A separate delayed XOR task tests a circuit written directly from a specification.
 
+## Checking candidate validity before switching
+
+E24 checks whether the current candidate can still serve the next window before switching on timing alone. Across the same candidate pairs, keeping the older observation when that candidate remains usable reduced switches with no real change from 535 to 484 out of 2,224, with 90 of 96 real changes still followed by a switch. An additional deadline check reduced these switches to 267 and followed 88 real changes. All policies use the same monitoring and training budget. [Study and results](docs/candidate-retention.md)
+
+```sh
+cargo run --release --offline --bin retention -- cpu
+python -m swph.matched_report runs/retention-cpu --retention
+# Optional on macOS with Metal
+cargo run --release --offline --features metal --bin retention -- metal
+python -m swph.matched_report runs/retention-cpu --retention --metal runs/retention-metal
+```
+
 ## Comparing observations on the same monitored banks
 
 E23 reserves eight of each observation's 16 monitored banks for direct comparison under the same one-training-step budget. The benchmark varies shared interference and real environment changes independently. On the same candidate pairs, same-bank evidence reduced switches with no real change from 718 to 539 out of 2,253. Switches across a real change fell from 96 to 94 out of 96. With variable delay and outages, the average recovery wait rose from 1.691 to 1.752 windows compared with E22's conditional rule. [Study and results](docs/matched-delivery.md)

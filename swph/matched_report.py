@@ -1,4 +1,4 @@
-"""E23 paired evaluation of shared-bank comparisons and unnecessary switches."""
+"""Paired evaluation of shared-bank comparisons and unnecessary switches."""
 
 import argparse
 import csv
@@ -24,6 +24,20 @@ STUDY = Study(
     4,
     23,
 )
+RETENTION = Study(
+    range(44000, 44032),
+    ("Oldest", "Conditional", "Common", "Retain", "Guard"),
+    ((1, 0), (2, 1), (3, 0), (3, 1), (3, 2), (4, 0), (4, 1), (4, 2), (4, 3)),
+    5,
+    24,
+)
+RETENTION_COUNTS = (
+    "temporal_choices",
+    "temporal_live_candidate",
+    "temporal_older_covers_later",
+    "blocked_by_candidate",
+    "blocked_by_older_horizon",
+)
 SWITCH_COUNTS = (
     "no_step_choices",
     "false_switches",
@@ -37,6 +51,11 @@ SWITCH_COUNTS = (
     "common_false_switches",
     "common_step_choices",
     "common_true_switches",
+)
+BLOCKED_SWITCH_COUNTS = (
+    "blocked_no_step",
+    "blocked_step",
+    "blocked_common_step",
 )
 
 
@@ -62,9 +81,10 @@ def transport(seed, outage, delay):
     return sources
 
 
-def read_cell(reader, cell, study):
+def read_cell(reader, cell, study, retention=False):
     shape = (len(study.seeds), WINDOWS)
-    data = np.empty((*shape, len(study.methods), 10))
+    width = 12 if retention else 10
+    data = np.empty((*shape, len(study.methods), width))
     frozen = np.empty(shape)
     sources = np.empty((*shape, 3), dtype=int)
     for i, seed in enumerate(study.seeds):
@@ -79,7 +99,7 @@ def read_cell(reader, cell, study):
             assert tuple(map(int, values[:3])) == tuple(sources[i, t])
             frozen[i, t] = float(anchor)
             data[i, t] = np.asarray(values[3:], dtype=float).reshape(
-                len(study.methods), 10
+                len(study.methods), width
             )
     return data, frozen, sources
 
@@ -100,7 +120,7 @@ def read_timing(path, seeds):
     return result
 
 
-def switch_counts(oldest, trained, latest, signals, study, transition):
+def switch_counts(oldest, trained, latest, signals, study, transition, blocked=None):
     choice = oldest >= 0
     switched = choice & (trained == latest)
     local = np.zeros_like(choice)
@@ -120,32 +140,34 @@ def switch_counts(oldest, trained, latest, signals, study, transition):
     common_no_step = no_step & shared_pair
     common_step = step & shared_pair
     decisive = np.isin(signals, (5, 6))
-    return np.stack(
-        [
-            ok.sum(axis=2)
-            for ok in (
-                no_step,
-                no_step & switched,
-                no_step & switched & decisive,
-                step,
-                step & switched,
-                step & switched & decisive,
-                no_step & (signals & 4 != 0),
-                step & (signals & 4 != 0),
-                common_no_step,
-                common_no_step & switched,
-                common_step,
-                common_step & switched,
-            )
-        ],
-        axis=2,
+    scored = (
+        no_step,
+        no_step & switched,
+        no_step & switched & decisive,
+        step,
+        step & switched,
+        step & switched & decisive,
+        no_step & (signals & 4 != 0),
+        step & (signals & 4 != 0),
+        common_no_step,
+        common_no_step & switched,
+        common_step,
+        common_step & switched,
     )
+    if blocked is not None:
+        scored += (no_step & blocked, step & blocked, common_step & blocked)
+    return np.stack([ok.sum(axis=2) for ok in scored], axis=2)
 
 
 def add_switch_metrics(out, counts, study, draws):
     for j, name in enumerate(study.methods):
         out["methods"][name].update(
-            dict(zip(SWITCH_COUNTS, counts[j].sum(axis=0).tolist()))
+            dict(
+                zip(
+                    SWITCH_COUNTS + BLOCKED_SWITCH_COUNTS,
+                    counts[j].sum(axis=0).tolist(),
+                )
+            )
         )
     for a, b in study.contrasts:
         contrast = out["contrasts"][f"{study.methods[a]}-{study.methods[b]}"]
@@ -166,7 +188,45 @@ def add_switch_metrics(out, counts, study, draws):
                 )
 
 
-def summarize(folder, metal_path=None, study=STUDY):
+def selection(data, oldest, signals, retention):
+    # Audit each rule using only the evidence recorded before the training
+    # decision, independent of the simulator's recovery and truth labels.
+    choose_newest = np.isin(signals[1:], (3, 5, 6, 7))
+    if not retention:
+        return choose_newest, None, None
+    candidate, older = data[10:]
+    choice = oldest >= 0
+    assert np.isin(candidate, (0, 1)).all() and np.isin(older, (0, 1)).all()
+    assert not (candidate * (~choice)).any()
+    assert np.array_equal(older, choice & (np.arange(WINDOWS) + 2 - oldest <= 7))
+    candidate = candidate.astype(bool)
+    older = older.astype(bool)
+    assert not (candidate & ~older).any()
+    temporal = (signals == 3) & choice
+    block_candidate = np.zeros_like(candidate)
+    block_candidate[3:] = temporal[3:] & candidate[3:]
+    block_horizon = np.zeros_like(candidate)
+    block_horizon[4] = temporal[4] & ~candidate[4] & older[4]
+    blocked = block_candidate | block_horizon
+    choose_newest &= ~blocked[1:]
+    counts = (
+        temporal,
+        temporal & candidate,
+        temporal & older,
+        block_candidate,
+        block_horizon,
+    )
+    return (
+        choose_newest,
+        blocked,
+        [
+            dict(zip(RETENTION_COUNTS, row))
+            for row in np.array(counts).sum(axis=(2, 3)).T.tolist()
+        ],
+    )
+
+
+def summarize(folder, metal_path=None, study=STUDY, retention=False):
     steps = rows(folder, "steps")
     n = len(study.seeds)
     draws = np.random.default_rng(study.bootstrap_seed).integers(n, size=(5000, n))
@@ -175,10 +235,11 @@ def summarize(folder, metal_path=None, study=STUDY):
     cells, paired, switches, anchors = {}, {}, {}, {}
     for cell in product(OUTAGES, DELAYS, SHARINGS, TRANSITIONS):
         outage, delay, _, transition = cell
-        data, frozen, sources = read_cell(steps, cell, study)
+        data, frozen, sources = read_cell(steps, cell, study, retention)
         assert np.array_equal(frozen, anchors.setdefault(transition, frozen))
+        fields = data.transpose(3, 2, 0, 1)
         mse, on, trained, writes, restored, saved, scanned, oldest, signals, shared = (
-            data.transpose(3, 2, 0, 1)
+            fields[:10]
         )
         count = (sources >= 0).sum(axis=2)
         batch = count > 1
@@ -195,7 +256,8 @@ def summarize(folder, metal_path=None, study=STUDY):
         assert ((oldest[..., None] == sources[None, ...]).any(axis=3) | ~choice).all()
         assert not ((writes + restored + saved) * (~train)).any()
         assert np.array_equal(trained[0][choice[0]], oldest[0][choice[0]])
-        expected = np.where(np.isin(signals[1:], (3, 5, 6, 7)), latest, oldest[1:])
+        newest, blocked, reasons = selection(fields, oldest, signals, retention)
+        expected = np.where(newest, latest, oldest[1:])
         assert np.array_equal(trained[1:][choice[1:]], expected[choice[1:]])
         audit_budget(count, train)
         if delay == "Fixed3":
@@ -214,7 +276,7 @@ def summarize(folder, metal_path=None, study=STUDY):
             written,
         )
         switches[cell] = switch_counts(
-            oldest, trained, latest, signals, study, transition
+            oldest, trained, latest, signals, study, transition, blocked
         )
         out = report_metrics(paired[cell], study, draws)
         out["delivery"] = dict(
@@ -226,6 +288,8 @@ def summarize(folder, metal_path=None, study=STUDY):
         for j, name in enumerate(study.methods):
             v = out["methods"][name]
             v.update(spent=4 * train[j].sum(axis=1).mean(), cpu_us=cpu[cell][j])
+            if reasons is not None:
+                v.update(reasons[j])
             if metal is not None:
                 v["metal_us"] = metal[cell][j]
         cells["-".join(cell)] = out
@@ -266,6 +330,13 @@ def summarize(folder, metal_path=None, study=STUDY):
             for key in ("spent", "cpu_us", "metal_us"):
                 if key in selected[0]["methods"][name]:
                     v[key] = np.mean([s["methods"][name][key] for s in selected])
+            if retention:
+                v.update(
+                    {
+                        key: sum(s["methods"][name][key] for s in selected)
+                        for key in RETENTION_COUNTS
+                    }
+                )
         pooled[label] = out
     return dict(cells=cells, pooled=pooled)
 
@@ -275,6 +346,7 @@ def main():
     parser.add_argument("cpu", type=Path)
     parser.add_argument("--metal", type=Path)
     parser.add_argument("--pilot", action="store_true")
+    parser.add_argument("--retention", action="store_true")
     args = parser.parse_args()
     metal = args.cpu / "metal_timing.csv"
     if args.metal:
@@ -282,8 +354,14 @@ def main():
             raise ValueError("CPU and Metal histories differ")
         metal = args.metal / "timing.csv"
         print("CPU and Metal histories match")
-    study = STUDY._replace(seeds=range(41000, 41008)) if args.pilot else STUDY
-    report = summarize(args.cpu, metal if metal.exists() else None, study)
+    study = RETENTION if args.retention else STUDY
+    if args.pilot:
+        study = study._replace(
+            seeds=range(43000, 43008) if args.retention else range(41000, 41008)
+        )
+    report = summarize(
+        args.cpu, metal if metal.exists() else None, study, args.retention
+    )
     (args.cpu / "summary.json").write_text(
         json.dumps(report, indent=2, allow_nan=False) + "\n"
     )
