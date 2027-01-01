@@ -6,6 +6,18 @@
 
 The CPU experiment holds a delayed input in memory, predicts a healthy readout, and uses prediction errors to select one of 64 weight matrices. A low-rank edit must improve validation error while preserving a specified input subspace. The original weights remain available for rollback. A separate delayed XOR task tests a circuit written directly from a specification.
 
+## Distinguishing outages from delivery delay
+
+E20 compares post-gap regression triggered by delivery time with regression triggered by gaps in observation timestamps. With variable delay and missing observations, the timestamp rule avoided 170 early updates triggered solely by longer delivery intervals. It shortened the mean wait after observations arrived from 3.886 to 3.683 windows compared with E19's delivery-time rule. At a fixed three-window delay, both rules produced identical histories. The overall recovery-rate difference against the baseline remains uncertain. [Study and results](docs/delivery-gaps.md)
+
+```sh
+cargo run --release --offline --bin gap -- cpu
+python -m swph.gap_report runs/gap-cpu
+# Optional on macOS with Metal
+cargo run --release --offline --features metal --bin gap -- metal
+python -m swph.gap_report runs/gap-cpu --metal runs/gap-metal
+```
+
 ## Allocating deliveries after a gap
 
 E19 compares early selective regression with partial verification under the same budget. Across nine conditions with missing observations, early regression recovered in 612 of 1,152 stable periods, compared with 608 for partial verification priority and 591 for the baseline. With a fixed three-window delay, early regression shortened the mean censored wait after observations arrived from 5.074 to 4.652 windows. Its worst-16-window MSE was 0.088131, compared with 0.088321 for the baseline, with an uncertainty interval that includes zero. [Study and results](docs/resume.md)

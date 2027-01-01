@@ -109,6 +109,8 @@ pub(super) enum Resume {
     Normal,
     Regress,
     Verify,
+    Source,
+    Reserve,
 }
 
 #[derive(Clone, Copy, Default, PartialEq)]
@@ -347,6 +349,8 @@ pub(super) struct Tick {
     pub renewal_used: bool,
     pub resume_train: bool,
     pub resume_compare: bool,
+    pub resume_promoted: bool,
+    pub resume_deferred: bool,
 }
 
 pub(super) struct Learner {
@@ -359,6 +363,7 @@ pub(super) struct Learner {
     controls: Controls,
     validation: Validation,
     last_delivery: Option<usize>,
+    last_source: Option<usize>,
     adverse_at: Option<usize>,
     gap_unchecked: bool,
     probe: Option<PendingProbe>,
@@ -382,6 +387,7 @@ impl Learner {
             controls,
             validation: Validation::Clear,
             last_delivery: None,
+            last_source: None,
             adverse_at: None,
             gap_unchecked: false,
             probe: None,
@@ -427,6 +433,7 @@ impl Learner {
             return tick;
         };
         self.last_delivery = Some(now);
+        let previous_source = self.last_source.replace(source);
         let options = Some((&self.forecast.staging.active, self.controls));
         let observation = self
             .monitor
@@ -449,16 +456,27 @@ impl Learner {
             && can_probe
             && self.controls.probe_timing != ProbeTiming::LegacyNext;
         let available = self.credit >= 4 + usize::from(reserve);
-        let first = since_delivery.is_some_and(|n| n >= DELIVERY_GAP);
+        let first = match self.controls.resume {
+            Resume::Source | Resume::Reserve => {
+                previous_source.is_some_and(|s| source - s >= DELIVERY_GAP)
+            }
+            _ => since_delivery.is_some_and(|n| n >= DELIVERY_GAP),
+        };
         let followup = std::mem::take(&mut self.resume_followup) && since_delivery == Some(1);
         let resume = self.controls.resume != Resume::Normal
             && (first || followup)
             && available
             && now + 1 - source <= MAX_LEAD;
         let compare = resume && self.can_verify(now, source);
-        let early_train = resume && (first || compare);
+        let priority = resume && (first || compare);
+        // Leave enough credit for a full training step after a discretionary
+        // update. The regular admission rule uses the same budget as before.
+        let defer =
+            priority && !ready && self.controls.resume == Resume::Reserve && self.credit < 8;
+        let early_train = priority && !defer;
         let mut tick = Tick {
             observation,
+            resume_deferred: defer,
             ..Tick::default()
         };
         if let Some(probe) = self.probe.take() {
@@ -509,6 +527,7 @@ impl Learner {
             tick.train = true;
             tick.resume_train = early_train;
             tick.resume_compare = compare;
+            tick.resume_promoted = early_train && !ready;
             self.resume_followup = early_train && first && !compare;
             if self.validation == Validation::Prepare && self.forecast.serving.enabled {
                 self.validation = Validation::Verify;
@@ -957,6 +976,47 @@ mod tests {
             assert_eq!(learner.credit, if verify { 4 } else { 1 });
             assert_eq!(learner.resume_followup, candidate_source == 8);
             assert!(!tick.renewal_granted);
+        }
+    }
+
+    #[test]
+    fn resuming_can_distinguish_late_delivery_from_missing_observations() {
+        let anchor = Model {
+            gate: [1, 0, 2],
+            banks: [Bank::ZERO; BANKS],
+            revision: 0,
+        };
+        for (resume, delivered, source, balance, promoted, deferred) in [
+            (Resume::Regress, 11, 11, 4, true, false),
+            (Resume::Source, 11, 11, 4, false, false),
+            (Resume::Regress, 16, 15, 4, false, false),
+            (Resume::Source, 16, 15, 4, true, false),
+            (Resume::Reserve, 16, 15, 4, false, true),
+            (Resume::Reserve, 16, 15, 5, true, false),
+        ] {
+            let mut learner = Learner::with_controls(
+                &anchor,
+                Schedule::Rotate,
+                Controls {
+                    expiry: Expiry::Both,
+                    resume,
+                    ..Controls::default()
+                },
+            );
+            learner.last_delivery = Some(delivered);
+            learner.last_source = Some(10);
+            learner.last_training = Some(10);
+            learner.credit = balance;
+            let tick = learner.advance(
+                &anchor,
+                17,
+                Some((source, &[], &[])),
+                &mut Backend::default(),
+            );
+            assert_eq!(tick.resume_promoted, promoted);
+            assert_eq!(tick.resume_deferred, deferred);
+            assert_eq!(tick.train, promoted);
+            assert_eq!(learner.credit, balance + 3 - 4 * usize::from(promoted));
         }
     }
 

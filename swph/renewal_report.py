@@ -55,6 +55,18 @@ def interval(delta, draws):
     return [delta.mean(), low, high]
 
 
+def ready_interval(total_delta, count, draws):
+    if (count == count[0]).all():
+        return interval(total_delta / count[0], draws)
+    # Variable delivery can leave a different number of evaluable spells in
+    # each seed. Resample whole seeds and pool their spells within each draw.
+    n = count[draws].sum(axis=1)
+    valid = n > 0
+    paired = total_delta[draws[valid]].sum(axis=1) / n[valid]
+    lo, hi = np.quantile(paired, [0.025, 0.975])
+    return [total_delta.sum() / count.sum(), lo, hi]
+
+
 def timing(path, seeds):
     with path.open() as f:
         reader = csv.reader(f)
@@ -135,13 +147,12 @@ def metrics(worst, hit, ready_hit, wait, study, draws):
             recovery_rate=interval((hit[a] - hit[b]).mean(axis=1), draws),
         )
         count = ready.sum(axis=1)
-        assert (count == count[0]).all()
-        if count[0]:
-            d["ready_recovery_rate"] = interval(
-                (ready_hit[a] - ready_hit[b]).sum(axis=1) / count, draws
+        if count.any():
+            d["ready_recovery_rate"] = ready_interval(
+                (ready_hit[a] - ready_hit[b]).sum(axis=1), count, draws
             )
-            d["ready_censored_wait"] = interval(
-                np.nansum(wait[a] - wait[b], axis=1) / count, draws
+            d["ready_censored_wait"] = ready_interval(
+                np.nansum(wait[a] - wait[b], axis=1), count, draws
             )
         contrasts[f"{study.methods[a]}-{study.methods[b]}"] = d
     return dict(methods=result, contrasts=contrasts)

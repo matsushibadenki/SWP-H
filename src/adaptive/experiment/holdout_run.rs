@@ -10,7 +10,7 @@ use std::{collections::VecDeque, time::Instant};
 const CYCLE: usize = 128;
 const START: usize = 96;
 const HOLDOUT: usize = 8;
-const BASELINE: Controls = Controls {
+pub(super) const BASELINE: Controls = Controls {
     expiry: Expiry::Both,
     persistence: false,
     validation: false,
@@ -81,14 +81,18 @@ impl<const N: usize> Study<N> {
     fn start(&self, seed: usize, cycle: usize) -> usize {
         if self.record_resume {
             // Vary the credit phase at which each outage begins.
-            START - 3 + (seed + cycle) % 7
+            varied_start(seed, cycle)
         } else {
             START
         }
     }
 }
 
-fn stable_length(seed: usize, cycle: usize) -> usize {
+pub(super) fn varied_start(seed: usize, cycle: usize) -> usize {
+    START - 3 + (seed + cycle) % 7
+}
+
+pub(super) fn stable_length(seed: usize, cycle: usize) -> usize {
     // Swap the order across paired seeds. Each trace contains two short and
     // two longer spells, and all methods see the same order.
     if (seed + cycle).is_multiple_of(2) {

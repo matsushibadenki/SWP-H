@@ -1,0 +1,4856 @@
+{
+  "cells": {
+    "None-Fixed3": {
+      "methods": {
+        "Baseline": {
+          "worst16": 0.0860453500765625,
+          "recovered": 117,
+          "spells": 128,
+          "ready_recovered": 117,
+          "ready_spells": 128,
+          "ready_censored_wait": 5.2109375,
+          "short_recovered": 53,
+          "short_spells": 64,
+          "first_train": 10,
+          "first_credit_below_eight": 15,
+          "next_three_train": 21,
+          "promoted": 0,
+          "promoted_clock_only": 0,
+          "deferred": 0,
+          "harmful_outputs": 1190,
+          "spent": 474.625,
+          "written_kib": 346.6953125,
+          "cpu_us": 2.33148046875,
+          "metal_us": 45.95438317871094
+        },
+        "Clock": {
+          "worst16": 0.0860453500765625,
+          "recovered": 117,
+          "spells": 128,
+          "ready_recovered": 117,
+          "ready_spells": 128,
+          "ready_censored_wait": 5.2109375,
+          "short_recovered": 53,
+          "short_spells": 64,
+          "first_train": 10,
+          "first_credit_below_eight": 15,
+          "next_three_train": 21,
+          "promoted": 0,
+          "promoted_clock_only": 0,
+          "deferred": 0,
+          "harmful_outputs": 1190,
+          "spent": 474.625,
+          "written_kib": 346.6953125,
+          "cpu_us": 2.325526245117188,
+          "metal_us": 45.609336853027344
+        },
+        "Source": {
+          "worst16": 0.0860453500765625,
+          "recovered": 117,
+          "spells": 128,
+          "ready_recovered": 117,
+          "ready_spells": 128,
+          "ready_censored_wait": 5.2109375,
+          "short_recovered": 53,
+          "short_spells": 64,
+          "first_train": 10,
+          "first_credit_below_eight": 15,
+          "next_three_train": 21,
+          "promoted": 0,
+          "promoted_clock_only": 0,
+          "deferred": 0,
+          "harmful_outputs": 1190,
+          "spent": 474.625,
+          "written_kib": 346.6953125,
+          "cpu_us": 2.3215493164062497,
+          "metal_us": 45.70163391113282
+        },
+        "Reserve": {
+          "worst16": 0.0860453500765625,
+          "recovered": 117,
+          "spells": 128,
+          "ready_recovered": 117,
+          "ready_spells": 128,
+          "ready_censored_wait": 5.2109375,
+          "short_recovered": 53,
+          "short_spells": 64,
+          "first_train": 10,
+          "first_credit_below_eight": 15,
+          "next_three_train": 21,
+          "promoted": 0,
+          "promoted_clock_only": 0,
+          "deferred": 0,
+          "harmful_outputs": 1190,
+          "spent": 474.625,
+          "written_kib": 346.6953125,
+          "cpu_us": 2.3849780883789062,
+          "metal_us": 45.88169421386719
+        }
+      },
+      "contrasts": {
+        "Clock-Baseline": {
+          "worst16": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_censored_wait": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "Source-Baseline": {
+          "worst16": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_censored_wait": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "Reserve-Baseline": {
+          "worst16": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_censored_wait": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "Source-Clock": {
+          "worst16": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_censored_wait": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "Reserve-Source": {
+          "worst16": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_censored_wait": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "delivery": {
+        "clock_only": 0,
+        "source_only": 0,
+        "both": 0,
+        "age_counts": [
+          0,
+          0,
+          0,
+          16288,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "None-Fixed6": {
+      "methods": {
+        "Baseline": {
+          "worst16": 0.08408115911347658,
+          "recovered": 94,
+          "spells": 128,
+          "ready_recovered": 94,
+          "ready_spells": 128,
+          "ready_censored_wait": 5.859375,
+          "short_recovered": 39,
+          "short_spells": 64,
+          "first_train": 10,
+          "first_credit_below_eight": 21,
+          "next_three_train": 19,
+          "promoted": 0,
+          "promoted_clock_only": 0,
+          "deferred": 0,
+          "harmful_outputs": 1245,
+          "spent": 465.75,
+          "written_kib": 333.43359375,
+          "cpu_us": 2.201302490234375,
+          "metal_us": 45.502655578613286
+        },
+        "Clock": {
+          "worst16": 0.08408115911347658,
+          "recovered": 94,
+          "spells": 128,
+          "ready_recovered": 94,
+          "ready_spells": 128,
+          "ready_censored_wait": 5.859375,
+          "short_recovered": 39,
+          "short_spells": 64,
+          "first_train": 10,
+          "first_credit_below_eight": 21,
+          "next_three_train": 19,
+          "promoted": 0,
+          "promoted_clock_only": 0,
+          "deferred": 0,
+          "harmful_outputs": 1245,
+          "spent": 465.75,
+          "written_kib": 333.43359375,
+          "cpu_us": 2.189557312011719,
+          "metal_us": 45.47424127197265
+        },
+        "Source": {
+          "worst16": 0.08408115911347658,
+          "recovered": 94,
+          "spells": 128,
+          "ready_recovered": 94,
+          "ready_spells": 128,
+          "ready_censored_wait": 5.859375,
+          "short_recovered": 39,
+          "short_spells": 64,
+          "first_train": 10,
+          "first_credit_below_eight": 21,
+          "next_three_train": 19,
+          "promoted": 0,
+          "promoted_clock_only": 0,
+          "deferred": 0,
+          "harmful_outputs": 1245,
+          "spent": 465.75,
+          "written_kib": 333.43359375,
+          "cpu_us": 2.1912532958984383,
+          "metal_us": 46.12706817626954
+        },
+        "Reserve": {
+          "worst16": 0.08408115911347658,
+          "recovered": 94,
+          "spells": 128,
+          "ready_recovered": 94,
+          "ready_spells": 128,
+          "ready_censored_wait": 5.859375,
+          "short_recovered": 39,
+          "short_spells": 64,
+          "first_train": 10,
+          "first_credit_below_eight": 21,
+          "next_three_train": 19,
+          "promoted": 0,
+          "promoted_clock_only": 0,
+          "deferred": 0,
+          "harmful_outputs": 1245,
+          "spent": 465.75,
+          "written_kib": 333.43359375,
+          "cpu_us": 2.1900204467773436,
+          "metal_us": 45.55754559326172
+        }
+      },
+      "contrasts": {
+        "Clock-Baseline": {
+          "worst16": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_censored_wait": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "Source-Baseline": {
+          "worst16": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_censored_wait": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "Reserve-Baseline": {
+          "worst16": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_censored_wait": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "Source-Clock": {
+          "worst16": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_censored_wait": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "Reserve-Source": {
+          "worst16": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_censored_wait": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "delivery": {
+        "clock_only": 0,
+        "source_only": 0,
+        "both": 0,
+        "age_counts": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          16192
+        ]
+      }
+    },
+    "None-Variable": {
+      "methods": {
+        "Baseline": {
+          "worst16": 0.08274133955839844,
+          "recovered": 95,
+          "spells": 128,
+          "ready_recovered": 95,
+          "ready_spells": 128,
+          "ready_censored_wait": 6.09375,
+          "short_recovered": 40,
+          "short_spells": 64,
+          "first_train": 11,
+          "first_credit_below_eight": 20,
+          "next_three_train": 18,
+          "promoted": 0,
+          "promoted_clock_only": 0,
+          "deferred": 0,
+          "harmful_outputs": 1176,
+          "spent": 473.25,
+          "written_kib": 339.81640625,
+          "cpu_us": 2.2430670776367183,
+          "metal_us": 46.49237304687501
+        },
+        "Clock": {
+          "worst16": 0.08289452805976563,
+          "recovered": 95,
+          "spells": 128,
+          "ready_recovered": 95,
+          "ready_spells": 128,
+          "ready_censored_wait": 6.0859375,
+          "short_recovered": 41,
+          "short_spells": 64,
+          "first_train": 11,
+          "first_credit_below_eight": 20,
+          "next_three_train": 18,
+          "promoted": 15,
+          "promoted_clock_only": 15,
+          "deferred": 0,
+          "harmful_outputs": 1189,
+          "spent": 476.5,
+          "written_kib": 343.28515625,
+          "cpu_us": 2.245539672851562,
+          "metal_us": 46.8959708251953
+        },
+        "Source": {
+          "worst16": 0.08274133955839844,
+          "recovered": 95,
+          "spells": 128,
+          "ready_recovered": 95,
+          "ready_spells": 128,
+          "ready_censored_wait": 6.09375,
+          "short_recovered": 40,
+          "short_spells": 64,
+          "first_train": 11,
+          "first_credit_below_eight": 20,
+          "next_three_train": 18,
+          "promoted": 0,
+          "promoted_clock_only": 0,
+          "deferred": 0,
+          "harmful_outputs": 1176,
+          "spent": 473.25,
+          "written_kib": 339.81640625,
+          "cpu_us": 2.234728454589843,
+          "metal_us": 47.03517724609375
+        },
+        "Reserve": {
+          "worst16": 0.08274133955839844,
+          "recovered": 95,
+          "spells": 128,
+          "ready_recovered": 95,
+          "ready_spells": 128,
+          "ready_censored_wait": 6.09375,
+          "short_recovered": 40,
+          "short_spells": 64,
+          "first_train": 11,
+          "first_credit_below_eight": 20,
+          "next_three_train": 18,
+          "promoted": 0,
+          "promoted_clock_only": 0,
+          "deferred": 0,
+          "harmful_outputs": 1176,
+          "spent": 473.25,
+          "written_kib": 339.81640625,
+          "cpu_us": 2.2326905517578126,
+          "metal_us": 46.91541516113281
+        }
+      },
+      "contrasts": {
+        "Clock-Baseline": {
+          "worst16": [
+            0.00015318850136718763,
+            -0.0005049276011718745,
+            0.0009644931052734374
+          ],
+          "recovery_rate": [
+            0.0,
+            -0.0234375,
+            0.0234375
+          ],
+          "ready_recovery_rate": [
+            0.0,
+            -0.0234375,
+            0.0234375
+          ],
+          "ready_censored_wait": [
+            -0.0078125,
+            -0.0703125,
+            0.0625
+          ]
+        },
+        "Source-Baseline": {
+          "worst16": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_censored_wait": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "Reserve-Baseline": {
+          "worst16": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_censored_wait": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "Source-Clock": {
+          "worst16": [
+            -0.00015318850136718763,
+            -0.0009644931052734374,
+            0.0005049276011718745
+          ],
+          "recovery_rate": [
+            0.0,
+            -0.0234375,
+            0.0234375
+          ],
+          "ready_recovery_rate": [
+            0.0,
+            -0.0234375,
+            0.0234375
+          ],
+          "ready_censored_wait": [
+            0.0078125,
+            -0.0625,
+            0.0703125
+          ]
+        },
+        "Reserve-Source": {
+          "worst16": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_censored_wait": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "delivery": {
+        "clock_only": 16,
+        "source_only": 0,
+        "both": 0,
+        "age_counts": [
+          0,
+          256,
+          0,
+          0,
+          0,
+          0,
+          15936
+        ]
+      }
+    },
+    "Onset4-Fixed3": {
+      "methods": {
+        "Baseline": {
+          "worst16": 0.08707896688398438,
+          "recovered": 79,
+          "spells": 128,
+          "ready_recovered": 79,
+          "ready_spells": 128,
+          "ready_censored_wait": 5.359375,
+          "short_recovered": 15,
+          "short_spells": 64,
+          "first_train": 26,
+          "first_credit_below_eight": 18,
+          "next_three_train": 39,
+          "promoted": 0,
+          "promoted_clock_only": 0,
+          "deferred": 0,
+          "harmful_outputs": 1249,
+          "spent": 435.875,
+          "written_kib": 344.14453125,
+          "cpu_us": 2.143013305664063,
+          "metal_us": 42.57437591552735
+        },
+        "Clock": {
+          "worst16": 0.08555644846796875,
+          "recovered": 81,
+          "spells": 128,
+          "ready_recovered": 80,
+          "ready_spells": 128,
+          "ready_censored_wait": 5.0,
+          "short_recovered": 18,
+          "short_spells": 64,
+          "first_train": 128,
+          "first_credit_below_eight": 16,
+          "next_three_train": 71,
+          "promoted": 101,
+          "promoted_clock_only": 0,
+          "deferred": 0,
+          "harmful_outputs": 1246,
+          "spent": 450.625,
+          "written_kib": 344.44921875,
+          "cpu_us": 2.175496398925781,
+          "metal_us": 43.52985607910157
+        },
+        "Source": {
+          "worst16": 0.08555644846796875,
+          "recovered": 81,
+          "spells": 128,
+          "ready_recovered": 80,
+          "ready_spells": 128,
+          "ready_censored_wait": 5.0,
+          "short_recovered": 18,
+          "short_spells": 64,
+          "first_train": 128,
+          "first_credit_below_eight": 16,
+          "next_three_train": 71,
+          "promoted": 101,
+          "promoted_clock_only": 0,
+          "deferred": 0,
+          "harmful_outputs": 1246,
+          "spent": 450.625,
+          "written_kib": 344.44921875,
+          "cpu_us": 2.171714782714844,
+          "metal_us": 43.82278167724609
+        },
+        "Reserve": {
+          "worst16": 0.08611046447089844,
+          "recovered": 79,
+          "spells": 128,
+          "ready_recovered": 78,
+          "ready_spells": 128,
+          "ready_censored_wait": 5.1171875,
+          "short_recovered": 16,
+          "short_spells": 64,
+          "first_train": 111,
+          "first_credit_below_eight": 17,
+          "next_three_train": 63,
+          "promoted": 85,
+          "promoted_clock_only": 0,
+          "deferred": 17,
+          "harmful_outputs": 1257,
+          "spent": 447.75,
+          "written_kib": 342.4921875,
+          "cpu_us": 2.165627380371094,
+          "metal_us": 43.162712951660154
+        }
+      },
+      "contrasts": {
+        "Clock-Baseline": {
+          "worst16": [
+            -0.0015225184160156252,
+            -0.003581893760346677,
+            -5.344888127441592e-05
+          ],
+          "recovery_rate": [
+            0.015625,
+            -0.046875,
+            0.078125
+          ],
+          "ready_recovery_rate": [
+            0.0078125,
+            -0.0546875,
+            0.0703125
+          ],
+          "ready_censored_wait": [
+            -0.359375,
+            -0.78125,
+            0.0703125
+          ]
+        },
+        "Source-Baseline": {
+          "worst16": [
+            -0.0015225184160156252,
+            -0.003581893760346677,
+            -5.344888127441592e-05
+          ],
+          "recovery_rate": [
+            0.015625,
+            -0.046875,
+            0.078125
+          ],
+          "ready_recovery_rate": [
+            0.0078125,
+            -0.0546875,
+            0.0703125
+          ],
+          "ready_censored_wait": [
+            -0.359375,
+            -0.78125,
+            0.0703125
+          ]
+        },
+        "Reserve-Baseline": {
+          "worst16": [
+            -0.0009685024130859383,
+            -0.0029403711225097656,
+            0.00021935868980468563
+          ],
+          "recovery_rate": [
+            0.0,
+            -0.046875,
+            0.046875
+          ],
+          "ready_recovery_rate": [
+            -0.0078125,
+            -0.0625,
+            0.0390625
+          ],
+          "ready_censored_wait": [
+            -0.2421875,
+            -0.5625,
+            0.09375
+          ]
+        },
+        "Source-Clock": {
+          "worst16": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_censored_wait": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "Reserve-Source": {
+          "worst16": [
+            0.0005540160029296869,
+            0.0,
+            0.0015044804263671858
+          ],
+          "recovery_rate": [
+            -0.015625,
+            -0.0546875,
+            0.015625
+          ],
+          "ready_recovery_rate": [
+            -0.015625,
+            -0.0546875,
+            0.015625
+          ],
+          "ready_censored_wait": [
+            0.1171875,
+            -0.0625,
+            0.328125
+          ]
+        }
+      },
+      "delivery": {
+        "clock_only": 0,
+        "source_only": 0,
+        "both": 128,
+        "age_counts": [
+          0,
+          0,
+          0,
+          15776,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "Onset4-Fixed6": {
+      "methods": {
+        "Baseline": {
+          "worst16": 0.08480160425156251,
+          "recovered": 55,
+          "spells": 128,
+          "ready_recovered": 55,
+          "ready_spells": 128,
+          "ready_censored_wait": 4.7265625,
+          "short_recovered": 2,
+          "short_spells": 64,
+          "first_train": 24,
+          "first_credit_below_eight": 19,
+          "next_three_train": 40,
+          "promoted": 0,
+          "promoted_clock_only": 0,
+          "deferred": 0,
+          "harmful_outputs": 1151,
+          "spent": 412.125,
+          "written_kib": 315.01953125,
+          "cpu_us": 2.1645564575195313,
+          "metal_us": 39.43446276855468
+        },
+        "Clock": {
+          "worst16": 0.08408536125878907,
+          "recovered": 59,
+          "spells": 128,
+          "ready_recovered": 59,
+          "ready_spells": 128,
+          "ready_censored_wait": 4.9140625,
+          "short_recovered": 9,
+          "short_spells": 64,
+          "first_train": 128,
+          "first_credit_below_eight": 18,
+          "next_three_train": 51,
+          "promoted": 102,
+          "promoted_clock_only": 0,
+          "deferred": 0,
+          "harmful_outputs": 1092,
+          "spent": 421.0,
+          "written_kib": 314.85546875,
+          "cpu_us": 2.1962669677734383,
+          "metal_us": 40.03032476806641
+        },
+        "Source": {
+          "worst16": 0.08408536125878907,
+          "recovered": 59,
+          "spells": 128,
+          "ready_recovered": 59,
+          "ready_spells": 128,
+          "ready_censored_wait": 4.9140625,
+          "short_recovered": 9,
+          "short_spells": 64,
+          "first_train": 128,
+          "first_credit_below_eight": 18,
+          "next_three_train": 51,
+          "promoted": 102,
+          "promoted_clock_only": 0,
+          "deferred": 0,
+          "harmful_outputs": 1092,
+          "spent": 421.0,
+          "written_kib": 314.85546875,
+          "cpu_us": 2.1712728881835943,
+          "metal_us": 40.277259643554686
+        },
+        "Reserve": {
+          "worst16": 0.08479696187695313,
+          "recovered": 61,
+          "spells": 128,
+          "ready_recovered": 61,
+          "ready_spells": 128,
+          "ready_censored_wait": 4.7265625,
+          "short_recovered": 10,
+          "short_spells": 64,
+          "first_train": 109,
+          "first_credit_below_eight": 19,
+          "next_three_train": 57,
+          "promoted": 85,
+          "promoted_clock_only": 0,
+          "deferred": 19,
+          "harmful_outputs": 1165,
+          "spent": 426.5,
+          "written_kib": 321.44921875,
+          "cpu_us": 2.1945481567382816,
+          "metal_us": 40.63654779052734
+        }
+      },
+      "contrasts": {
+        "Clock-Baseline": {
+          "worst16": [
+            -0.0007162429927734376,
+            -0.0021055684099218768,
+            0.0001905075713671886
+          ],
+          "recovery_rate": [
+            0.03125,
+            -0.0390625,
+            0.09375
+          ],
+          "ready_recovery_rate": [
+            0.03125,
+            -0.0390625,
+            0.09375
+          ],
+          "ready_censored_wait": [
+            0.1875,
+            -0.4296875,
+            0.8359375
+          ]
+        },
+        "Source-Baseline": {
+          "worst16": [
+            -0.0007162429927734376,
+            -0.0021055684099218768,
+            0.0001905075713671886
+          ],
+          "recovery_rate": [
+            0.03125,
+            -0.0390625,
+            0.09375
+          ],
+          "ready_recovery_rate": [
+            0.03125,
+            -0.0390625,
+            0.09375
+          ],
+          "ready_censored_wait": [
+            0.1875,
+            -0.4296875,
+            0.8359375
+          ]
+        },
+        "Reserve-Baseline": {
+          "worst16": [
+            -4.642374609374134e-06,
+            -0.0003689033231396477,
+            0.00033887223651855674
+          ],
+          "recovery_rate": [
+            0.046875,
+            -0.015625,
+            0.109375
+          ],
+          "ready_recovery_rate": [
+            0.046875,
+            -0.015625,
+            0.109375
+          ],
+          "ready_censored_wait": [
+            0.0,
+            -0.5703125,
+            0.546875
+          ]
+        },
+        "Source-Clock": {
+          "worst16": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_censored_wait": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "Reserve-Source": {
+          "worst16": [
+            0.0007116006181640635,
+            1.2257137958984144e-05,
+            0.0019928653913330097
+          ],
+          "recovery_rate": [
+            0.015625,
+            -0.015625,
+            0.046875
+          ],
+          "ready_recovery_rate": [
+            0.015625,
+            -0.015625,
+            0.046875
+          ],
+          "ready_censored_wait": [
+            -0.1875,
+            -0.5,
+            0.109375
+          ]
+        }
+      },
+      "delivery": {
+        "clock_only": 0,
+        "source_only": 0,
+        "both": 128,
+        "age_counts": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          15680
+        ]
+      }
+    },
+    "Onset4-Variable": {
+      "methods": {
+        "Baseline": {
+          "worst16": 0.08333831102363282,
+          "recovered": 78,
+          "spells": 128,
+          "ready_recovered": 78,
+          "ready_spells": 128,
+          "ready_censored_wait": 5.0625,
+          "short_recovered": 20,
+          "short_spells": 64,
+          "first_train": 30,
+          "first_credit_below_eight": 19,
+          "next_three_train": 50,
+          "promoted": 0,
+          "promoted_clock_only": 0,
+          "deferred": 0,
+          "harmful_outputs": 1060,
+          "spent": 425.0,
+          "written_kib": 328.96484375,
+          "cpu_us": 2.147825988769531,
+          "metal_us": 41.90720697021484
+        },
+        "Clock": {
+          "worst16": 0.08290912338847657,
+          "recovered": 82,
+          "spells": 128,
+          "ready_recovered": 82,
+          "ready_spells": 128,
+          "ready_censored_wait": 4.984375,
+          "short_recovered": 24,
+          "short_spells": 64,
+          "first_train": 69,
+          "first_credit_below_eight": 18,
+          "next_three_train": 58,
+          "promoted": 84,
+          "promoted_clock_only": 47,
+          "deferred": 0,
+          "harmful_outputs": 1080,
+          "spent": 437.625,
+          "written_kib": 334.9140625,
+          "cpu_us": 2.1766610107421878,
+          "metal_us": 43.65433367919922
+        },
+        "Source": {
+          "worst16": 0.08282429964121095,
+          "recovered": 84,
+          "spells": 128,
+          "ready_recovered": 84,
+          "ready_spells": 128,
+          "ready_censored_wait": 4.4765625,
+          "short_recovered": 26,
+          "short_spells": 64,
+          "first_train": 128,
+          "first_credit_below_eight": 17,
+          "next_three_train": 95,
+          "promoted": 97,
+          "promoted_clock_only": 0,
+          "deferred": 0,
+          "harmful_outputs": 1065,
+          "spent": 442.75,
+          "written_kib": 333.0390625,
+          "cpu_us": 2.190761169433593,
+          "metal_us": 43.68807141113281
+        },
+        "Reserve": {
+          "worst16": 0.0833340273279297,
+          "recovered": 84,
+          "spells": 128,
+          "ready_recovered": 84,
+          "ready_spells": 128,
+          "ready_censored_wait": 4.5234375,
+          "short_recovered": 26,
+          "short_spells": 64,
+          "first_train": 112,
+          "first_credit_below_eight": 19,
+          "next_three_train": 85,
+          "promoted": 82,
+          "promoted_clock_only": 0,
+          "deferred": 16,
+          "harmful_outputs": 1083,
+          "spent": 441.5,
+          "written_kib": 334.45703125,
+          "cpu_us": 2.180672058105468,
+          "metal_us": 43.36843395996094
+        }
+      },
+      "contrasts": {
+        "Clock-Baseline": {
+          "worst16": [
+            -0.0004291876351562476,
+            -0.0018332135222753879,
+            0.0008089641714501972
+          ],
+          "recovery_rate": [
+            0.03125,
+            -0.015625,
+            0.0859375
+          ],
+          "ready_recovery_rate": [
+            0.03125,
+            -0.015625,
+            0.0859375
+          ],
+          "ready_censored_wait": [
+            -0.078125,
+            -0.5234375,
+            0.36738281249999716
+          ]
+        },
+        "Source-Baseline": {
+          "worst16": [
+            -0.0005140113824218734,
+            -0.001449206124321288,
+            0.00016550335012207286
+          ],
+          "recovery_rate": [
+            0.046875,
+            -0.03125,
+            0.1328125
+          ],
+          "ready_recovery_rate": [
+            0.046875,
+            -0.03125,
+            0.1328125
+          ],
+          "ready_censored_wait": [
+            -0.5859375,
+            -1.375,
+            0.109375
+          ]
+        },
+        "Reserve-Baseline": {
+          "worst16": [
+            -4.28369570312369e-06,
+            -0.0005625408373339834,
+            0.0004815894080468754
+          ],
+          "recovery_rate": [
+            0.046875,
+            -0.015625,
+            0.1171875
+          ],
+          "ready_recovery_rate": [
+            0.046875,
+            -0.015625,
+            0.1171875
+          ],
+          "ready_censored_wait": [
+            -0.5390625,
+            -1.2109375,
+            0.0859375
+          ]
+        },
+        "Source-Clock": {
+          "worst16": [
+            -8.482374726562583e-05,
+            -0.001040120318447267,
+            0.0008021240063769515
+          ],
+          "recovery_rate": [
+            0.015625,
+            -0.0390625,
+            0.078125
+          ],
+          "ready_recovery_rate": [
+            0.015625,
+            -0.0390625,
+            0.078125
+          ],
+          "ready_censored_wait": [
+            -0.5078125,
+            -1.0546875,
+            0.0234375
+          ]
+        },
+        "Reserve-Source": {
+          "worst16": [
+            0.0005097276867187498,
+            -5.806890234375493e-06,
+            0.0015117481890624999
+          ],
+          "recovery_rate": [
+            0.0,
+            -0.0390625,
+            0.0390625
+          ],
+          "ready_recovery_rate": [
+            0.0,
+            -0.0390625,
+            0.0390625
+          ],
+          "ready_censored_wait": [
+            0.046875,
+            -0.203125,
+            0.3203125
+          ]
+        }
+      },
+      "delivery": {
+        "clock_only": 84,
+        "source_only": 74,
+        "both": 54,
+        "age_counts": [
+          0,
+          256,
+          1231,
+          0,
+          0,
+          0,
+          14214
+        ]
+      }
+    },
+    "Onset8-Fixed3": {
+      "methods": {
+        "Baseline": {
+          "worst16": 0.08440763394980469,
+          "recovered": 68,
+          "spells": 128,
+          "ready_recovered": 63,
+          "ready_spells": 64,
+          "ready_censored_wait": 5.203125,
+          "short_recovered": 5,
+          "short_spells": 64,
+          "first_train": 56,
+          "first_credit_below_eight": 17,
+          "next_three_train": 72,
+          "promoted": 0,
+          "promoted_clock_only": 0,
+          "deferred": 0,
+          "harmful_outputs": 1042,
+          "spent": 382.875,
+          "written_kib": 328.94140625,
+          "cpu_us": 1.9942049560546873,
+          "metal_us": 37.82105877685547
+        },
+        "Clock": {
+          "worst16": 0.08355229088710937,
+          "recovered": 74,
+          "spells": 128,
+          "ready_recovered": 63,
+          "ready_spells": 64,
+          "ready_censored_wait": 5.4375,
+          "short_recovered": 11,
+          "short_spells": 64,
+          "first_train": 128,
+          "first_credit_below_eight": 13,
+          "next_three_train": 60,
+          "promoted": 69,
+          "promoted_clock_only": 0,
+          "deferred": 0,
+          "harmful_outputs": 991,
+          "spent": 384.375,
+          "written_kib": 327.35546875,
+          "cpu_us": 1.9897289428710938,
+          "metal_us": 38.20461413574218
+        },
+        "Source": {
+          "worst16": 0.08355229088710937,
+          "recovered": 74,
+          "spells": 128,
+          "ready_recovered": 63,
+          "ready_spells": 64,
+          "ready_censored_wait": 5.4375,
+          "short_recovered": 11,
+          "short_spells": 64,
+          "first_train": 128,
+          "first_credit_below_eight": 13,
+          "next_three_train": 60,
+          "promoted": 69,
+          "promoted_clock_only": 0,
+          "deferred": 0,
+          "harmful_outputs": 991,
+          "spent": 384.375,
+          "written_kib": 327.35546875,
+          "cpu_us": 1.986400207519531,
+          "metal_us": 38.06614923095703
+        },
+        "Reserve": {
+          "worst16": 0.08311839600429688,
+          "recovered": 71,
+          "spells": 128,
+          "ready_recovered": 63,
+          "ready_spells": 64,
+          "ready_censored_wait": 5.421875,
+          "short_recovered": 8,
+          "short_spells": 64,
+          "first_train": 114,
+          "first_credit_below_eight": 14,
+          "next_three_train": 51,
+          "promoted": 56,
+          "promoted_clock_only": 0,
+          "deferred": 14,
+          "harmful_outputs": 985,
+          "spent": 381.375,
+          "written_kib": 325.26171875,
+          "cpu_us": 1.9803814086914064,
+          "metal_us": 37.86568090820312
+        }
+      },
+      "contrasts": {
+        "Clock-Baseline": {
+          "worst16": [
+            -0.0008553430626953113,
+            -0.003019605196923828,
+            0.0010999441730175751
+          ],
+          "recovery_rate": [
+            0.046875,
+            0.015625,
+            0.0859375
+          ],
+          "ready_recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_censored_wait": [
+            0.234375,
+            -0.171875,
+            0.65625
+          ]
+        },
+        "Source-Baseline": {
+          "worst16": [
+            -0.0008553430626953113,
+            -0.003019605196923828,
+            0.0010999441730175751
+          ],
+          "recovery_rate": [
+            0.046875,
+            0.015625,
+            0.0859375
+          ],
+          "ready_recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_censored_wait": [
+            0.234375,
+            -0.171875,
+            0.65625
+          ]
+        },
+        "Reserve-Baseline": {
+          "worst16": [
+            -0.0012892379455078122,
+            -0.0032547786490380866,
+            0.0003100879056201165
+          ],
+          "recovery_rate": [
+            0.0234375,
+            0.0,
+            0.0546875
+          ],
+          "ready_recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_censored_wait": [
+            0.21875,
+            -0.109375,
+            0.578125
+          ]
+        },
+        "Source-Clock": {
+          "worst16": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_censored_wait": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "Reserve-Source": {
+          "worst16": [
+            -0.0004338948828125008,
+            -0.0012977675431640645,
+            0.0
+          ],
+          "recovery_rate": [
+            -0.0234375,
+            -0.0546875,
+            0.0
+          ],
+          "ready_recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_censored_wait": [
+            -0.015625,
+            -0.21875,
+            0.21875
+          ]
+        }
+      },
+      "delivery": {
+        "clock_only": 0,
+        "source_only": 0,
+        "both": 128,
+        "age_counts": [
+          0,
+          0,
+          0,
+          15264,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "Onset8-Fixed6": {
+      "methods": {
+        "Baseline": {
+          "worst16": 0.08311784179062501,
+          "recovered": 38,
+          "spells": 128,
+          "ready_recovered": 38,
+          "ready_spells": 64,
+          "ready_censored_wait": 6.421875,
+          "short_recovered": 0,
+          "short_spells": 64,
+          "first_train": 55,
+          "first_credit_below_eight": 17,
+          "next_three_train": 73,
+          "promoted": 0,
+          "promoted_clock_only": 0,
+          "deferred": 0,
+          "harmful_outputs": 959,
+          "spent": 366.75,
+          "written_kib": 311.4921875,
+          "cpu_us": 1.9387869873046875,
+          "metal_us": 37.593827697753895
+        },
+        "Clock": {
+          "worst16": 0.08296832375859375,
+          "recovered": 34,
+          "spells": 128,
+          "ready_recovered": 34,
+          "ready_spells": 64,
+          "ready_censored_wait": 6.828125,
+          "short_recovered": 0,
+          "short_spells": 64,
+          "first_train": 128,
+          "first_credit_below_eight": 17,
+          "next_three_train": 54,
+          "promoted": 73,
+          "promoted_clock_only": 0,
+          "deferred": 0,
+          "harmful_outputs": 929,
+          "spent": 371.125,
+          "written_kib": 315.46875,
+          "cpu_us": 1.9362391357421878,
+          "metal_us": 37.529632873535164
+        },
+        "Source": {
+          "worst16": 0.08296832375859375,
+          "recovered": 34,
+          "spells": 128,
+          "ready_recovered": 34,
+          "ready_spells": 64,
+          "ready_censored_wait": 6.828125,
+          "short_recovered": 0,
+          "short_spells": 64,
+          "first_train": 128,
+          "first_credit_below_eight": 17,
+          "next_three_train": 54,
+          "promoted": 73,
+          "promoted_clock_only": 0,
+          "deferred": 0,
+          "harmful_outputs": 929,
+          "spent": 371.125,
+          "written_kib": 315.46875,
+          "cpu_us": 1.9355595092773439,
+          "metal_us": 38.15087463378906
+        },
+        "Reserve": {
+          "worst16": 0.08305850772324219,
+          "recovered": 34,
+          "spells": 128,
+          "ready_recovered": 34,
+          "ready_spells": 64,
+          "ready_censored_wait": 6.890625,
+          "short_recovered": 0,
+          "short_spells": 64,
+          "first_train": 111,
+          "first_credit_below_eight": 17,
+          "next_three_train": 45,
+          "promoted": 55,
+          "promoted_clock_only": 0,
+          "deferred": 17,
+          "harmful_outputs": 927,
+          "spent": 367.375,
+          "written_kib": 312.21484375,
+          "cpu_us": 1.9247862548828125,
+          "metal_us": 37.55701550292969
+        }
+      },
+      "contrasts": {
+        "Clock-Baseline": {
+          "worst16": [
+            -0.00014951803203124827,
+            -0.0007440291542871049,
+            0.0005357653824462867
+          ],
+          "recovery_rate": [
+            -0.03125,
+            -0.0859375,
+            0.0234375
+          ],
+          "ready_recovery_rate": [
+            -0.0625,
+            -0.171875,
+            0.046875
+          ],
+          "ready_censored_wait": [
+            0.40625,
+            -0.5,
+            1.25
+          ]
+        },
+        "Source-Baseline": {
+          "worst16": [
+            -0.00014951803203124827,
+            -0.0007440291542871049,
+            0.0005357653824462867
+          ],
+          "recovery_rate": [
+            -0.03125,
+            -0.0859375,
+            0.0234375
+          ],
+          "ready_recovery_rate": [
+            -0.0625,
+            -0.171875,
+            0.046875
+          ],
+          "ready_censored_wait": [
+            0.40625,
+            -0.5,
+            1.25
+          ]
+        },
+        "Reserve-Baseline": {
+          "worst16": [
+            -5.93340673828123e-05,
+            -0.0006105601884374986,
+            0.0005929282334374986
+          ],
+          "recovery_rate": [
+            -0.03125,
+            -0.078125,
+            0.015625
+          ],
+          "ready_recovery_rate": [
+            -0.0625,
+            -0.15625,
+            0.03125
+          ],
+          "ready_censored_wait": [
+            0.46875,
+            -0.171875,
+            1.125
+          ]
+        },
+        "Source-Clock": {
+          "worst16": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_censored_wait": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "Reserve-Source": {
+          "worst16": [
+            9.018396464843597e-05,
+            -0.00012744995253906365,
+            0.0003877190793554669
+          ],
+          "recovery_rate": [
+            0.0,
+            -0.0390625,
+            0.03125
+          ],
+          "ready_recovery_rate": [
+            0.0,
+            -0.078125,
+            0.0625
+          ],
+          "ready_censored_wait": [
+            0.0625,
+            -0.4375,
+            0.734375
+          ]
+        }
+      },
+      "delivery": {
+        "clock_only": 0,
+        "source_only": 0,
+        "both": 128,
+        "age_counts": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          15168
+        ]
+      }
+    },
+    "Onset8-Variable": {
+      "methods": {
+        "Baseline": {
+          "worst16": 0.08249325357656251,
+          "recovered": 66,
+          "spells": 128,
+          "ready_recovered": 64,
+          "ready_spells": 94,
+          "ready_censored_wait": 3.617021276595745,
+          "short_recovered": 25,
+          "short_spells": 64,
+          "first_train": 98,
+          "first_credit_below_eight": 17,
+          "next_three_train": 198,
+          "promoted": 0,
+          "promoted_clock_only": 0,
+          "deferred": 0,
+          "harmful_outputs": 1003,
+          "spent": 423.25,
+          "written_kib": 352.49609375,
+          "cpu_us": 2.106260131835937,
+          "metal_us": 42.23352783203125
+        },
+        "Clock": {
+          "worst16": 0.08329155321015626,
+          "recovered": 64,
+          "spells": 128,
+          "ready_recovered": 62,
+          "ready_spells": 94,
+          "ready_censored_wait": 3.648936170212766,
+          "short_recovered": 24,
+          "short_spells": 64,
+          "first_train": 128,
+          "first_credit_below_eight": 17,
+          "next_three_train": 198,
+          "promoted": 68,
+          "promoted_clock_only": 37,
+          "deferred": 0,
+          "harmful_outputs": 1039,
+          "spent": 432.625,
+          "written_kib": 355.72265625,
+          "cpu_us": 2.130765869140625,
+          "metal_us": 43.81055908203124
+        },
+        "Source": {
+          "worst16": 0.08261007753300781,
+          "recovered": 65,
+          "spells": 128,
+          "ready_recovered": 63,
+          "ready_spells": 94,
+          "ready_censored_wait": 3.595744680851064,
+          "short_recovered": 25,
+          "short_spells": 64,
+          "first_train": 128,
+          "first_credit_below_eight": 17,
+          "next_three_train": 192,
+          "promoted": 29,
+          "promoted_clock_only": 0,
+          "deferred": 0,
+          "harmful_outputs": 1006,
+          "spent": 425.25,
+          "written_kib": 351.9375,
+          "cpu_us": 2.107296997070313,
+          "metal_us": 43.075703125
+        },
+        "Reserve": {
+          "worst16": 0.08261007753300781,
+          "recovered": 65,
+          "spells": 128,
+          "ready_recovered": 63,
+          "ready_spells": 94,
+          "ready_censored_wait": 3.595744680851064,
+          "short_recovered": 25,
+          "short_spells": 64,
+          "first_train": 123,
+          "first_credit_below_eight": 17,
+          "next_three_train": 192,
+          "promoted": 24,
+          "promoted_clock_only": 0,
+          "deferred": 5,
+          "harmful_outputs": 1010,
+          "spent": 425.25,
+          "written_kib": 353.86328125,
+          "cpu_us": 2.1008248291015628,
+          "metal_us": 42.60165808105467
+        }
+      },
+      "contrasts": {
+        "Clock-Baseline": {
+          "worst16": [
+            0.0007982996335937518,
+            -0.00021169323206542817,
+            0.0021527234340820334
+          ],
+          "recovery_rate": [
+            -0.015625,
+            -0.046875,
+            0.015625
+          ],
+          "ready_recovery_rate": [
+            -0.02127659574468085,
+            -0.06593406593406594,
+            0.020413423101199164
+          ],
+          "ready_censored_wait": [
+            0.031914893617021274,
+            -0.17025037610143992,
+            0.21113636363636326
+          ]
+        },
+        "Source-Baseline": {
+          "worst16": [
+            0.00011682395644531298,
+            -7.5936562499998375e-06,
+            0.0003580655255859388
+          ],
+          "recovery_rate": [
+            -0.0078125,
+            -0.03125,
+            0.015625
+          ],
+          "ready_recovery_rate": [
+            -0.010638297872340425,
+            -0.047619047619047616,
+            0.022727272727272728
+          ],
+          "ready_censored_wait": [
+            -0.02127659574468085,
+            -0.21572890025575447,
+            0.13188468158347652
+          ]
+        },
+        "Reserve-Baseline": {
+          "worst16": [
+            0.00011682395644531298,
+            -7.5936562499998375e-06,
+            0.0003580655255859388
+          ],
+          "recovery_rate": [
+            -0.0078125,
+            -0.03125,
+            0.015625
+          ],
+          "ready_recovery_rate": [
+            -0.010638297872340425,
+            -0.047619047619047616,
+            0.022727272727272728
+          ],
+          "ready_censored_wait": [
+            -0.02127659574468085,
+            -0.21572890025575447,
+            0.13188468158347652
+          ]
+        },
+        "Source-Clock": {
+          "worst16": [
+            -0.0006814756771484388,
+            -0.0020196897765625034,
+            0.0003132536691406243
+          ],
+          "recovery_rate": [
+            0.0078125,
+            0.0,
+            0.0234375
+          ],
+          "ready_recovery_rate": [
+            0.010638297872340425,
+            0.0,
+            0.03409090909090909
+          ],
+          "ready_censored_wait": [
+            -0.05319148936170213,
+            -0.14942528735632185,
+            0.0
+          ]
+        },
+        "Reserve-Source": {
+          "worst16": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_censored_wait": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "delivery": {
+        "clock_only": 75,
+        "source_only": 65,
+        "both": 63,
+        "age_counts": [
+          0,
+          1300,
+          0,
+          0,
+          0,
+          0,
+          13893
+        ]
+      }
+    },
+    "Middle4-Fixed3": {
+      "methods": {
+        "Baseline": {
+          "worst16": 0.08324013965820312,
+          "recovered": 64,
+          "spells": 128,
+          "ready_recovered": 64,
+          "ready_spells": 64,
+          "ready_censored_wait": 1.015625,
+          "short_recovered": 0,
+          "short_spells": 64,
+          "first_train": 126,
+          "first_credit_below_eight": 128,
+          "next_three_train": 370,
+          "promoted": 0,
+          "promoted_clock_only": 0,
+          "deferred": 0,
+          "harmful_outputs": 892,
+          "spent": 393.875,
+          "written_kib": 318.203125,
+          "cpu_us": 2.004290283203125,
+          "metal_us": 39.23715478515625
+        },
+        "Clock": {
+          "worst16": 0.08326392003574218,
+          "recovered": 64,
+          "spells": 128,
+          "ready_recovered": 64,
+          "ready_spells": 64,
+          "ready_censored_wait": 1.015625,
+          "short_recovered": 0,
+          "short_spells": 64,
+          "first_train": 127,
+          "first_credit_below_eight": 128,
+          "next_three_train": 371,
+          "promoted": 1,
+          "promoted_clock_only": 0,
+          "deferred": 0,
+          "harmful_outputs": 896,
+          "spent": 394.375,
+          "written_kib": 318.703125,
+          "cpu_us": 2.0033381347656256,
+          "metal_us": 39.821515136718745
+        },
+        "Source": {
+          "worst16": 0.08326392003574218,
+          "recovered": 64,
+          "spells": 128,
+          "ready_recovered": 64,
+          "ready_spells": 64,
+          "ready_censored_wait": 1.015625,
+          "short_recovered": 0,
+          "short_spells": 64,
+          "first_train": 127,
+          "first_credit_below_eight": 128,
+          "next_three_train": 371,
+          "promoted": 1,
+          "promoted_clock_only": 0,
+          "deferred": 0,
+          "harmful_outputs": 896,
+          "spent": 394.375,
+          "written_kib": 318.703125,
+          "cpu_us": 1.9979204101562504,
+          "metal_us": 39.89512310791015
+        },
+        "Reserve": {
+          "worst16": 0.08324013965820312,
+          "recovered": 64,
+          "spells": 128,
+          "ready_recovered": 64,
+          "ready_spells": 64,
+          "ready_censored_wait": 1.015625,
+          "short_recovered": 0,
+          "short_spells": 64,
+          "first_train": 126,
+          "first_credit_below_eight": 128,
+          "next_three_train": 370,
+          "promoted": 0,
+          "promoted_clock_only": 0,
+          "deferred": 1,
+          "harmful_outputs": 892,
+          "spent": 393.875,
+          "written_kib": 318.203125,
+          "cpu_us": 1.9963505249023434,
+          "metal_us": 39.81635192871094
+        }
+      },
+      "contrasts": {
+        "Clock-Baseline": {
+          "worst16": [
+            2.3780377539062668e-05,
+            0.0,
+            7.1341132617188e-05
+          ],
+          "recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_censored_wait": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "Source-Baseline": {
+          "worst16": [
+            2.3780377539062668e-05,
+            0.0,
+            7.1341132617188e-05
+          ],
+          "recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_censored_wait": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "Reserve-Baseline": {
+          "worst16": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_censored_wait": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "Source-Clock": {
+          "worst16": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_censored_wait": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "Reserve-Source": {
+          "worst16": [
+            -2.3780377539062668e-05,
+            -7.1341132617188e-05,
+            0.0
+          ],
+          "recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_censored_wait": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "delivery": {
+        "clock_only": 0,
+        "source_only": 0,
+        "both": 128,
+        "age_counts": [
+          0,
+          0,
+          0,
+          15776,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "Middle4-Fixed6": {
+      "methods": {
+        "Baseline": {
+          "worst16": 0.08309022920703125,
+          "recovered": 39,
+          "spells": 128,
+          "ready_recovered": 38,
+          "ready_spells": 64,
+          "ready_censored_wait": 5.4375,
+          "short_recovered": 0,
+          "short_spells": 64,
+          "first_train": 127,
+          "first_credit_below_eight": 128,
+          "next_three_train": 369,
+          "promoted": 0,
+          "promoted_clock_only": 0,
+          "deferred": 0,
+          "harmful_outputs": 952,
+          "spent": 384.75,
+          "written_kib": 300.87109375,
+          "cpu_us": 2.051956481933594,
+          "metal_us": 38.93954602050782
+        },
+        "Clock": {
+          "worst16": 0.08309022920703125,
+          "recovered": 38,
+          "spells": 128,
+          "ready_recovered": 37,
+          "ready_spells": 64,
+          "ready_censored_wait": 5.53125,
+          "short_recovered": 0,
+          "short_spells": 64,
+          "first_train": 128,
+          "first_credit_below_eight": 128,
+          "next_three_train": 370,
+          "promoted": 1,
+          "promoted_clock_only": 0,
+          "deferred": 0,
+          "harmful_outputs": 956,
+          "spent": 385.25,
+          "written_kib": 300.875,
+          "cpu_us": 2.0444233398437497,
+          "metal_us": 39.51839752197265
+        },
+        "Source": {
+          "worst16": 0.08309022920703125,
+          "recovered": 38,
+          "spells": 128,
+          "ready_recovered": 37,
+          "ready_spells": 64,
+          "ready_censored_wait": 5.53125,
+          "short_recovered": 0,
+          "short_spells": 64,
+          "first_train": 128,
+          "first_credit_below_eight": 128,
+          "next_three_train": 370,
+          "promoted": 1,
+          "promoted_clock_only": 0,
+          "deferred": 0,
+          "harmful_outputs": 956,
+          "spent": 385.25,
+          "written_kib": 300.875,
+          "cpu_us": 2.0507963867187495,
+          "metal_us": 39.88258404541016
+        },
+        "Reserve": {
+          "worst16": 0.08309022920703125,
+          "recovered": 39,
+          "spells": 128,
+          "ready_recovered": 38,
+          "ready_spells": 64,
+          "ready_censored_wait": 5.4375,
+          "short_recovered": 0,
+          "short_spells": 64,
+          "first_train": 127,
+          "first_credit_below_eight": 128,
+          "next_three_train": 369,
+          "promoted": 0,
+          "promoted_clock_only": 0,
+          "deferred": 1,
+          "harmful_outputs": 952,
+          "spent": 384.75,
+          "written_kib": 300.87109375,
+          "cpu_us": 2.0540823974609377,
+          "metal_us": 39.40881433105469
+        }
+      },
+      "contrasts": {
+        "Clock-Baseline": {
+          "worst16": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "recovery_rate": [
+            -0.0078125,
+            -0.0234375,
+            0.0
+          ],
+          "ready_recovery_rate": [
+            -0.015625,
+            -0.046875,
+            0.0
+          ],
+          "ready_censored_wait": [
+            0.09375,
+            0.0,
+            0.28125
+          ]
+        },
+        "Source-Baseline": {
+          "worst16": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "recovery_rate": [
+            -0.0078125,
+            -0.0234375,
+            0.0
+          ],
+          "ready_recovery_rate": [
+            -0.015625,
+            -0.046875,
+            0.0
+          ],
+          "ready_censored_wait": [
+            0.09375,
+            0.0,
+            0.28125
+          ]
+        },
+        "Reserve-Baseline": {
+          "worst16": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_censored_wait": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "Source-Clock": {
+          "worst16": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_censored_wait": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "Reserve-Source": {
+          "worst16": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "recovery_rate": [
+            0.0078125,
+            0.0,
+            0.0234375
+          ],
+          "ready_recovery_rate": [
+            0.015625,
+            0.0,
+            0.046875
+          ],
+          "ready_censored_wait": [
+            -0.09375,
+            -0.28125,
+            0.0
+          ]
+        }
+      },
+      "delivery": {
+        "clock_only": 0,
+        "source_only": 0,
+        "both": 128,
+        "age_counts": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          15680
+        ]
+      }
+    },
+    "Middle4-Variable": {
+      "methods": {
+        "Baseline": {
+          "worst16": 0.08128046398476563,
+          "recovered": 74,
+          "spells": 128,
+          "ready_recovered": 50,
+          "ready_spells": 64,
+          "ready_censored_wait": 3.125,
+          "short_recovered": 24,
+          "short_spells": 64,
+          "first_train": 127,
+          "first_credit_below_eight": 128,
+          "next_three_train": 369,
+          "promoted": 0,
+          "promoted_clock_only": 0,
+          "deferred": 0,
+          "harmful_outputs": 853,
+          "spent": 397.625,
+          "written_kib": 313.47265625,
+          "cpu_us": 2.1055348510742182,
+          "metal_us": 38.80666430664063
+        },
+        "Clock": {
+          "worst16": 0.08130199610000001,
+          "recovered": 73,
+          "spells": 128,
+          "ready_recovered": 49,
+          "ready_spells": 64,
+          "ready_censored_wait": 3.21875,
+          "short_recovered": 24,
+          "short_spells": 64,
+          "first_train": 128,
+          "first_credit_below_eight": 128,
+          "next_three_train": 370,
+          "promoted": 43,
+          "promoted_clock_only": 42,
+          "deferred": 0,
+          "harmful_outputs": 860,
+          "spent": 401.125,
+          "written_kib": 314.66796875,
+          "cpu_us": 2.1100870971679684,
+          "metal_us": 39.41874212646485
+        },
+        "Source": {
+          "worst16": 0.08132369759941407,
+          "recovered": 73,
+          "spells": 128,
+          "ready_recovered": 49,
+          "ready_spells": 64,
+          "ready_censored_wait": 3.21875,
+          "short_recovered": 24,
+          "short_spells": 64,
+          "first_train": 128,
+          "first_credit_below_eight": 128,
+          "next_three_train": 370,
+          "promoted": 1,
+          "promoted_clock_only": 0,
+          "deferred": 0,
+          "harmful_outputs": 865,
+          "spent": 398.625,
+          "written_kib": 314.55078125,
+          "cpu_us": 2.100415405273437,
+          "metal_us": 39.71513037109375
+        },
+        "Reserve": {
+          "worst16": 0.08128046398476563,
+          "recovered": 74,
+          "spells": 128,
+          "ready_recovered": 50,
+          "ready_spells": 64,
+          "ready_censored_wait": 3.125,
+          "short_recovered": 24,
+          "short_spells": 64,
+          "first_train": 127,
+          "first_credit_below_eight": 128,
+          "next_three_train": 369,
+          "promoted": 0,
+          "promoted_clock_only": 0,
+          "deferred": 1,
+          "harmful_outputs": 853,
+          "spent": 397.625,
+          "written_kib": 313.47265625,
+          "cpu_us": 2.0917373046875,
+          "metal_us": 38.72506445312499
+        }
+      },
+      "contrasts": {
+        "Clock-Baseline": {
+          "worst16": [
+            2.153211523437575e-05,
+            -0.0005040901070312485,
+            0.0005686864527343757
+          ],
+          "recovery_rate": [
+            -0.0078125,
+            -0.0234375,
+            0.0
+          ],
+          "ready_recovery_rate": [
+            -0.015625,
+            -0.046875,
+            0.0
+          ],
+          "ready_censored_wait": [
+            0.09375,
+            0.0,
+            0.28125
+          ]
+        },
+        "Source-Baseline": {
+          "worst16": [
+            4.323361464843734e-05,
+            0.0,
+            0.00012970084394531203
+          ],
+          "recovery_rate": [
+            -0.0078125,
+            -0.0234375,
+            0.0
+          ],
+          "ready_recovery_rate": [
+            -0.015625,
+            -0.046875,
+            0.0
+          ],
+          "ready_censored_wait": [
+            0.09375,
+            0.0,
+            0.28125
+          ]
+        },
+        "Reserve-Baseline": {
+          "worst16": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_censored_wait": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "Source-Clock": {
+          "worst16": [
+            2.1701499414061593e-05,
+            -0.0005250340910156253,
+            0.0005049276011718745
+          ],
+          "recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_censored_wait": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "Reserve-Source": {
+          "worst16": [
+            -4.323361464843734e-05,
+            -0.00012970084394531203,
+            0.0
+          ],
+          "recovery_rate": [
+            0.0078125,
+            0.0,
+            0.0234375
+          ],
+          "ready_recovery_rate": [
+            0.015625,
+            0.0,
+            0.046875
+          ],
+          "ready_censored_wait": [
+            -0.09375,
+            -0.28125,
+            0.0
+          ]
+        }
+      },
+      "delivery": {
+        "clock_only": 69,
+        "source_only": 62,
+        "both": 66,
+        "age_counts": [
+          0,
+          256,
+          978,
+          0,
+          0,
+          0,
+          14479
+        ]
+      }
+    },
+    "Middle8-Fixed3": {
+      "methods": {
+        "Baseline": {
+          "worst16": 0.08325607327421874,
+          "recovered": 62,
+          "spells": 128,
+          "ready_recovered": 61,
+          "ready_spells": 64,
+          "ready_censored_wait": 1.109375,
+          "short_recovered": 0,
+          "short_spells": 64,
+          "first_train": 127,
+          "first_credit_below_eight": 128,
+          "next_three_train": 311,
+          "promoted": 0,
+          "promoted_clock_only": 0,
+          "deferred": 0,
+          "harmful_outputs": 767,
+          "spent": 346.375,
+          "written_kib": 311.7265625,
+          "cpu_us": 1.8699164428710942,
+          "metal_us": 35.33869653320312
+        },
+        "Clock": {
+          "worst16": 0.08325607327421874,
+          "recovered": 62,
+          "spells": 128,
+          "ready_recovered": 61,
+          "ready_spells": 64,
+          "ready_censored_wait": 1.109375,
+          "short_recovered": 0,
+          "short_spells": 64,
+          "first_train": 127,
+          "first_credit_below_eight": 128,
+          "next_three_train": 311,
+          "promoted": 0,
+          "promoted_clock_only": 0,
+          "deferred": 0,
+          "harmful_outputs": 767,
+          "spent": 346.375,
+          "written_kib": 311.7265625,
+          "cpu_us": 1.8633284912109376,
+          "metal_us": 35.612438537597654
+        },
+        "Source": {
+          "worst16": 0.08325607327421874,
+          "recovered": 62,
+          "spells": 128,
+          "ready_recovered": 61,
+          "ready_spells": 64,
+          "ready_censored_wait": 1.109375,
+          "short_recovered": 0,
+          "short_spells": 64,
+          "first_train": 127,
+          "first_credit_below_eight": 128,
+          "next_three_train": 311,
+          "promoted": 0,
+          "promoted_clock_only": 0,
+          "deferred": 0,
+          "harmful_outputs": 767,
+          "spent": 346.375,
+          "written_kib": 311.7265625,
+          "cpu_us": 1.8604414672851566,
+          "metal_us": 35.90974829101563
+        },
+        "Reserve": {
+          "worst16": 0.08325607327421874,
+          "recovered": 62,
+          "spells": 128,
+          "ready_recovered": 61,
+          "ready_spells": 64,
+          "ready_censored_wait": 1.109375,
+          "short_recovered": 0,
+          "short_spells": 64,
+          "first_train": 127,
+          "first_credit_below_eight": 128,
+          "next_three_train": 311,
+          "promoted": 0,
+          "promoted_clock_only": 0,
+          "deferred": 0,
+          "harmful_outputs": 767,
+          "spent": 346.375,
+          "written_kib": 311.7265625,
+          "cpu_us": 1.8641241455078126,
+          "metal_us": 36.7137431640625
+        }
+      },
+      "contrasts": {
+        "Clock-Baseline": {
+          "worst16": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_censored_wait": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "Source-Baseline": {
+          "worst16": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_censored_wait": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "Reserve-Baseline": {
+          "worst16": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_censored_wait": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "Source-Clock": {
+          "worst16": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_censored_wait": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "Reserve-Source": {
+          "worst16": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_censored_wait": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "delivery": {
+        "clock_only": 0,
+        "source_only": 0,
+        "both": 128,
+        "age_counts": [
+          0,
+          0,
+          0,
+          15264,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "Middle8-Fixed6": {
+      "methods": {
+        "Baseline": {
+          "worst16": 0.08176526180039063,
+          "recovered": 49,
+          "spells": 128,
+          "ready_recovered": 7,
+          "ready_spells": 64,
+          "ready_censored_wait": 4.640625,
+          "short_recovered": 0,
+          "short_spells": 64,
+          "first_train": 128,
+          "first_credit_below_eight": 128,
+          "next_three_train": 310,
+          "promoted": 0,
+          "promoted_clock_only": 0,
+          "deferred": 0,
+          "harmful_outputs": 750,
+          "spent": 336.0,
+          "written_kib": 298.2734375,
+          "cpu_us": 1.8436997070312504,
+          "metal_us": 34.489190612792974
+        },
+        "Clock": {
+          "worst16": 0.08176526180039063,
+          "recovered": 49,
+          "spells": 128,
+          "ready_recovered": 7,
+          "ready_spells": 64,
+          "ready_censored_wait": 4.640625,
+          "short_recovered": 0,
+          "short_spells": 64,
+          "first_train": 128,
+          "first_credit_below_eight": 128,
+          "next_three_train": 310,
+          "promoted": 0,
+          "promoted_clock_only": 0,
+          "deferred": 0,
+          "harmful_outputs": 750,
+          "spent": 336.0,
+          "written_kib": 298.2734375,
+          "cpu_us": 1.8404456787109376,
+          "metal_us": 34.827183349609385
+        },
+        "Source": {
+          "worst16": 0.08176526180039063,
+          "recovered": 49,
+          "spells": 128,
+          "ready_recovered": 7,
+          "ready_spells": 64,
+          "ready_censored_wait": 4.640625,
+          "short_recovered": 0,
+          "short_spells": 64,
+          "first_train": 128,
+          "first_credit_below_eight": 128,
+          "next_three_train": 310,
+          "promoted": 0,
+          "promoted_clock_only": 0,
+          "deferred": 0,
+          "harmful_outputs": 750,
+          "spent": 336.0,
+          "written_kib": 298.2734375,
+          "cpu_us": 1.8411942138671873,
+          "metal_us": 35.446939208984375
+        },
+        "Reserve": {
+          "worst16": 0.08176526180039063,
+          "recovered": 49,
+          "spells": 128,
+          "ready_recovered": 7,
+          "ready_spells": 64,
+          "ready_censored_wait": 4.640625,
+          "short_recovered": 0,
+          "short_spells": 64,
+          "first_train": 128,
+          "first_credit_below_eight": 128,
+          "next_three_train": 310,
+          "promoted": 0,
+          "promoted_clock_only": 0,
+          "deferred": 0,
+          "harmful_outputs": 750,
+          "spent": 336.0,
+          "written_kib": 298.2734375,
+          "cpu_us": 1.8369336547851565,
+          "metal_us": 34.499995117187495
+        }
+      },
+      "contrasts": {
+        "Clock-Baseline": {
+          "worst16": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_censored_wait": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "Source-Baseline": {
+          "worst16": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_censored_wait": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "Reserve-Baseline": {
+          "worst16": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_censored_wait": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "Source-Clock": {
+          "worst16": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_censored_wait": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "Reserve-Source": {
+          "worst16": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_censored_wait": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "delivery": {
+        "clock_only": 0,
+        "source_only": 0,
+        "both": 128,
+        "age_counts": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          15168
+        ]
+      }
+    },
+    "Middle8-Variable": {
+      "methods": {
+        "Baseline": {
+          "worst16": 0.08287241030410156,
+          "recovered": 56,
+          "spells": 128,
+          "ready_recovered": 36,
+          "ready_spells": 64,
+          "ready_censored_wait": 2.6875,
+          "short_recovered": 0,
+          "short_spells": 64,
+          "first_train": 128,
+          "first_credit_below_eight": 128,
+          "next_three_train": 340,
+          "promoted": 0,
+          "promoted_clock_only": 0,
+          "deferred": 0,
+          "harmful_outputs": 819,
+          "spent": 394.625,
+          "written_kib": 359.80859375,
+          "cpu_us": 2.0320948486328128,
+          "metal_us": 38.6773101196289
+        },
+        "Clock": {
+          "worst16": 0.08275349607148438,
+          "recovered": 56,
+          "spells": 128,
+          "ready_recovered": 36,
+          "ready_spells": 64,
+          "ready_censored_wait": 2.703125,
+          "short_recovered": 0,
+          "short_spells": 64,
+          "first_train": 128,
+          "first_credit_below_eight": 128,
+          "next_three_train": 343,
+          "promoted": 44,
+          "promoted_clock_only": 44,
+          "deferred": 0,
+          "harmful_outputs": 814,
+          "spent": 399.75,
+          "written_kib": 362.625,
+          "cpu_us": 2.0418519897460934,
+          "metal_us": 39.918309753417965
+        },
+        "Source": {
+          "worst16": 0.08287241030410156,
+          "recovered": 56,
+          "spells": 128,
+          "ready_recovered": 36,
+          "ready_spells": 64,
+          "ready_censored_wait": 2.6875,
+          "short_recovered": 0,
+          "short_spells": 64,
+          "first_train": 128,
+          "first_credit_below_eight": 128,
+          "next_three_train": 340,
+          "promoted": 0,
+          "promoted_clock_only": 0,
+          "deferred": 0,
+          "harmful_outputs": 819,
+          "spent": 394.625,
+          "written_kib": 359.80859375,
+          "cpu_us": 2.0273226318359376,
+          "metal_us": 39.71418688964844
+        },
+        "Reserve": {
+          "worst16": 0.08287241030410156,
+          "recovered": 56,
+          "spells": 128,
+          "ready_recovered": 36,
+          "ready_spells": 64,
+          "ready_censored_wait": 2.6875,
+          "short_recovered": 0,
+          "short_spells": 64,
+          "first_train": 128,
+          "first_credit_below_eight": 128,
+          "next_three_train": 340,
+          "promoted": 0,
+          "promoted_clock_only": 0,
+          "deferred": 0,
+          "harmful_outputs": 819,
+          "spent": 394.625,
+          "written_kib": 359.80859375,
+          "cpu_us": 2.0232957763671875,
+          "metal_us": 38.758993957519536
+        }
+      },
+      "contrasts": {
+        "Clock-Baseline": {
+          "worst16": [
+            -0.00011891423261718844,
+            -0.0009083404134765626,
+            0.0007529922136718746
+          ],
+          "recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_censored_wait": [
+            0.015625,
+            0.0,
+            0.046875
+          ]
+        },
+        "Source-Baseline": {
+          "worst16": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_censored_wait": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "Reserve-Baseline": {
+          "worst16": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_censored_wait": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "Source-Clock": {
+          "worst16": [
+            0.00011891423261718844,
+            -0.0007529922136718752,
+            0.0009083404134765626
+          ],
+          "recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_censored_wait": [
+            -0.015625,
+            -0.046875,
+            0.0
+          ]
+        },
+        "Reserve-Source": {
+          "worst16": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_censored_wait": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "delivery": {
+        "clock_only": 78,
+        "source_only": 73,
+        "both": 55,
+        "age_counts": [
+          0,
+          1357,
+          0,
+          0,
+          0,
+          0,
+          13861
+        ]
+      }
+    }
+  },
+  "pooled": {
+    "with_outages": {
+      "methods": {
+        "Baseline": {
+          "worst16": 0.08339518247540692,
+          "recovered": 728,
+          "spells": 1536,
+          "ready_recovered": 633,
+          "ready_spells": 990,
+          "ready_censored_wait": 4.218181818181818,
+          "short_recovered": 91,
+          "short_spells": 768,
+          "first_train": 1052,
+          "first_credit_below_eight": 875,
+          "next_three_train": 2541,
+          "promoted": 0,
+          "promoted_clock_only": 0,
+          "deferred": 0,
+          "harmful_outputs": 11497,
+          "spent": 391.59375,
+          "written_kib": 323.6178385416667,
+          "cpu_us": 2.0335117034912105,
+          "metal_us": 38.921085194905594
+        },
+        "Clock": {
+          "worst16": 0.08314950645499675,
+          "recovered": 736,
+          "spells": 1536,
+          "ready_recovered": 634,
+          "ready_spells": 990,
+          "ready_censored_wait": 4.243434343434344,
+          "short_recovered": 110,
+          "short_spells": 768,
+          "first_train": 1475,
+          "first_credit_below_eight": 867,
+          "next_three_train": 2567,
+          "promoted": 586,
+          "promoted_clock_only": 170,
+          "deferred": 0,
+          "harmful_outputs": 11420,
+          "spent": 396.6875,
+          "written_kib": 324.9697265625,
+          "cpu_us": 2.0423860880533855,
+          "metal_us": 39.65632558695476
+        },
+        "Source": {
+          "worst16": 0.08309736614729818,
+          "recovered": 739,
+          "spells": 1536,
+          "ready_recovered": 637,
+          "ready_spells": 990,
+          "ready_censored_wait": 4.171717171717172,
+          "short_recovered": 113,
+          "short_spells": 768,
+          "first_train": 1534,
+          "first_credit_below_eight": 866,
+          "next_three_train": 2595,
+          "promoted": 474,
+          "promoted_clock_only": 0,
+          "deferred": 0,
+          "harmful_outputs": 11382,
+          "spent": 395.8645833333333,
+          "written_kib": 324.2535807291667,
+          "cpu_us": 2.036758005777995,
+          "metal_us": 39.80371263631185
+        },
+        "Reserve": {
+          "worst16": 0.08321108443041993,
+          "recovered": 738,
+          "spells": 1536,
+          "ready_recovered": 639,
+          "ready_spells": 990,
+          "ready_censored_wait": 4.1595959595959595,
+          "short_recovered": 109,
+          "short_spells": 768,
+          "first_train": 1443,
+          "first_credit_below_eight": 871,
+          "next_three_train": 2562,
+          "promoted": 387,
+          "promoted_clock_only": 0,
+          "deferred": 91,
+          "harmful_outputs": 11460,
+          "spent": 395.25,
+          "written_kib": 324.3411458333333,
+          "cpu_us": 2.034446990966797,
+          "metal_us": 39.42625101216634
+        }
+      },
+      "contrasts": {
+        "Clock-Baseline": {
+          "worst16": [
+            -0.00024567602041015687,
+            -0.000695193972650963,
+            0.0001561487746854646
+          ],
+          "recovery_rate": [
+            0.005208333333333334,
+            -0.007161458333333333,
+            0.018229166666666664
+          ],
+          "ready_recovery_rate": [
+            0.00101010101010101,
+            -0.01818181818181818,
+            0.0202639382972558
+          ],
+          "ready_censored_wait": [
+            0.025252525252525252,
+            -0.15206994647813885,
+            0.20100533367037404
+          ]
+        },
+        "Source-Baseline": {
+          "worst16": [
+            -0.0002978163281087238,
+            -0.0006842810088916014,
+            9.519978986817126e-06
+          ],
+          "recovery_rate": [
+            0.007161458333333332,
+            -0.008463541666666668,
+            0.022135416666666668
+          ],
+          "ready_recovery_rate": [
+            0.00404040404040404,
+            -0.01921181068678541,
+            0.027330016029922494
+          ],
+          "ready_censored_wait": [
+            -0.046464646464646465,
+            -0.2631153940946409,
+            0.16768504969209183
+          ]
+        },
+        "Reserve-Baseline": {
+          "worst16": [
+            -0.00018409804498697936,
+            -0.00040527606648966386,
+            1.6850256585692817e-05
+          ],
+          "recovery_rate": [
+            0.006510416666666666,
+            -0.005859375,
+            0.018880208333333332
+          ],
+          "ready_recovery_rate": [
+            0.006060606060606061,
+            -0.01318525412688204,
+            0.025150905432595575
+          ],
+          "ready_censored_wait": [
+            -0.05858585858585859,
+            -0.23984045939856988,
+            0.12049102755432593
+          ]
+        },
+        "Source-Clock": {
+          "worst16": [
+            -5.214030769856693e-05,
+            -0.0002992520681612146,
+            0.00016261793998901663
+          ],
+          "recovery_rate": [
+            0.001953125,
+            -0.003255208333333333,
+            0.007161458333333334
+          ],
+          "ready_recovery_rate": [
+            0.0030303030303030303,
+            -0.005040322580645161,
+            0.011225063645089928
+          ],
+          "ready_censored_wait": [
+            -0.07171717171717172,
+            -0.14575161680424836,
+            -0.0009808853118715934
+          ]
+        },
+        "Reserve-Source": {
+          "worst16": [
+            0.00011371828312174443,
+            -4.834658500732387e-05,
+            0.00034486132538655425
+          ],
+          "recovery_rate": [
+            -0.0006510416666666663,
+            -0.007812499999999999,
+            0.005859374999999999
+          ],
+          "ready_recovery_rate": [
+            0.00202020202020202,
+            -0.00812203375840865,
+            0.012084896696228434
+          ],
+          "ready_censored_wait": [
+            -0.012121212121212121,
+            -0.10425101214574899,
+            0.07896145179462397
+          ]
+        }
+      },
+      "delivery": {
+        "clock_only": 306,
+        "source_only": 274,
+        "both": 1262
+      }
+    },
+    "Fixed3": {
+      "methods": {
+        "Baseline": {
+          "worst16": 0.08449570344155273,
+          "recovered": 273,
+          "spells": 512,
+          "ready_recovered": 267,
+          "ready_spells": 320,
+          "ready_censored_wait": 3.609375,
+          "short_recovered": 20,
+          "short_spells": 256,
+          "first_train": 335,
+          "first_credit_below_eight": 291,
+          "next_three_train": 792,
+          "promoted": 0,
+          "promoted_clock_only": 0,
+          "deferred": 0,
+          "harmful_outputs": 3950,
+          "spent": 389.75,
+          "written_kib": 325.75390625,
+          "cpu_us": 2.0028562469482423,
+          "metal_us": 38.742821502685544
+        },
+        "Clock": {
+          "worst16": 0.08390718316625977,
+          "recovered": 281,
+          "spells": 512,
+          "ready_recovered": 268,
+          "ready_spells": 320,
+          "ready_censored_wait": 3.5125,
+          "short_recovered": 29,
+          "short_spells": 256,
+          "first_train": 510,
+          "first_credit_below_eight": 285,
+          "next_three_train": 813,
+          "promoted": 171,
+          "promoted_clock_only": 0,
+          "deferred": 0,
+          "harmful_outputs": 3900,
+          "spent": 393.9375,
+          "written_kib": 325.55859375,
+          "cpu_us": 2.0079729919433595,
+          "metal_us": 39.29210597229004
+        },
+        "Source": {
+          "worst16": 0.08390718316625977,
+          "recovered": 281,
+          "spells": 512,
+          "ready_recovered": 268,
+          "ready_spells": 320,
+          "ready_censored_wait": 3.5125,
+          "short_recovered": 29,
+          "short_spells": 256,
+          "first_train": 510,
+          "first_credit_below_eight": 285,
+          "next_three_train": 813,
+          "promoted": 171,
+          "promoted_clock_only": 0,
+          "deferred": 0,
+          "harmful_outputs": 3900,
+          "spent": 393.9375,
+          "written_kib": 325.55859375,
+          "cpu_us": 2.0041192169189457,
+          "metal_us": 39.42345057678223
+        },
+        "Reserve": {
+          "worst16": 0.0839312683519043,
+          "recovered": 276,
+          "spells": 512,
+          "ready_recovered": 266,
+          "ready_spells": 320,
+          "ready_censored_wait": 3.55625,
+          "short_recovered": 24,
+          "short_spells": 256,
+          "first_train": 478,
+          "first_credit_below_eight": 287,
+          "next_three_train": 795,
+          "promoted": 141,
+          "promoted_clock_only": 0,
+          "deferred": 32,
+          "harmful_outputs": 3901,
+          "spent": 392.34375,
+          "written_kib": 324.4208984375,
+          "cpu_us": 2.001620864868164,
+          "metal_us": 39.38962223815918
+        }
+      },
+      "contrasts": {
+        "Clock-Baseline": {
+          "worst16": [
+            -0.0005885202752929685,
+            -0.0013221356419860827,
+            9.909138504516598e-05
+          ],
+          "recovery_rate": [
+            0.015625,
+            -0.001953125,
+            0.033203125
+          ],
+          "ready_recovery_rate": [
+            0.003125,
+            -0.021875000000000002,
+            0.028125000000000004
+          ],
+          "ready_censored_wait": [
+            -0.096875,
+            -0.29375,
+            0.09999999999999998
+          ]
+        },
+        "Source-Baseline": {
+          "worst16": [
+            -0.0005885202752929685,
+            -0.0013221356419860827,
+            9.909138504516598e-05
+          ],
+          "recovery_rate": [
+            0.015625,
+            -0.001953125,
+            0.033203125
+          ],
+          "ready_recovery_rate": [
+            0.003125,
+            -0.021875000000000002,
+            0.028125000000000004
+          ],
+          "ready_censored_wait": [
+            -0.096875,
+            -0.29375,
+            0.09999999999999998
+          ]
+        },
+        "Reserve-Baseline": {
+          "worst16": [
+            -0.0005644350896484374,
+            -0.0012499908871008302,
+            9.113720377196513e-06
+          ],
+          "recovery_rate": [
+            0.005859375,
+            -0.0078125,
+            0.01953125
+          ],
+          "ready_recovery_rate": [
+            -0.003125000000000001,
+            -0.025,
+            0.015625
+          ],
+          "ready_censored_wait": [
+            -0.053125,
+            -0.2,
+            0.1
+          ]
+        },
+        "Source-Clock": {
+          "worst16": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_censored_wait": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "Reserve-Source": {
+          "worst16": [
+            2.4085185644531076e-05,
+            -0.00029001580825195345,
+            0.0003254325246813963
+          ],
+          "recovery_rate": [
+            -0.009765625,
+            -0.0234375,
+            0.001953125
+          ],
+          "ready_recovery_rate": [
+            -0.006250000000000001,
+            -0.021875000000000002,
+            0.00625
+          ],
+          "ready_censored_wait": [
+            0.043750000000000004,
+            -0.049999999999999996,
+            0.153125
+          ]
+        }
+      },
+      "delivery": {
+        "clock_only": 0,
+        "source_only": 0,
+        "both": 512
+      }
+    },
+    "Fixed6": {
+      "methods": {
+        "Baseline": {
+          "worst16": 0.08319373426240236,
+          "recovered": 181,
+          "spells": 512,
+          "ready_recovered": 138,
+          "ready_spells": 320,
+          "ready_censored_wait": 5.190625,
+          "short_recovered": 2,
+          "short_spells": 256,
+          "first_train": 334,
+          "first_credit_below_eight": 292,
+          "next_three_train": 792,
+          "promoted": 0,
+          "promoted_clock_only": 0,
+          "deferred": 0,
+          "harmful_outputs": 3812,
+          "spent": 374.90625,
+          "written_kib": 306.4140625,
+          "cpu_us": 1.9997499084472659,
+          "metal_us": 37.614256774902344
+        },
+        "Clock": {
+          "worst16": 0.08297729400620119,
+          "recovered": 180,
+          "spells": 512,
+          "ready_recovered": 137,
+          "ready_spells": 320,
+          "ready_censored_wait": 5.365625,
+          "short_recovered": 9,
+          "short_spells": 256,
+          "first_train": 512,
+          "first_credit_below_eight": 291,
+          "next_three_train": 785,
+          "promoted": 176,
+          "promoted_clock_only": 0,
+          "deferred": 0,
+          "harmful_outputs": 3727,
+          "spent": 378.34375,
+          "written_kib": 307.3681640625,
+          "cpu_us": 2.004343780517578,
+          "metal_us": 37.976384628295904
+        },
+        "Source": {
+          "worst16": 0.08297729400620119,
+          "recovered": 180,
+          "spells": 512,
+          "ready_recovered": 137,
+          "ready_spells": 320,
+          "ready_censored_wait": 5.365625,
+          "short_recovered": 9,
+          "short_spells": 256,
+          "first_train": 512,
+          "first_credit_below_eight": 291,
+          "next_three_train": 785,
+          "promoted": 176,
+          "promoted_clock_only": 0,
+          "deferred": 0,
+          "harmful_outputs": 3727,
+          "spent": 378.34375,
+          "written_kib": 307.3681640625,
+          "cpu_us": 1.9997057495117185,
+          "metal_us": 38.43941438293457
+        },
+        "Reserve": {
+          "worst16": 0.0831777401519043,
+          "recovered": 183,
+          "spells": 512,
+          "ready_recovered": 140,
+          "ready_spells": 320,
+          "ready_censored_wait": 5.284375,
+          "short_recovered": 10,
+          "short_spells": 256,
+          "first_train": 475,
+          "first_credit_below_eight": 292,
+          "next_three_train": 781,
+          "promoted": 140,
+          "promoted_clock_only": 0,
+          "deferred": 37,
+          "harmful_outputs": 3794,
+          "spent": 378.65625,
+          "written_kib": 308.2021484375,
+          "cpu_us": 2.002587615966797,
+          "metal_us": 38.0255931854248
+        }
+      },
+      "contrasts": {
+        "Clock-Baseline": {
+          "worst16": [
+            -0.00021644025620117034,
+            -0.0006136801220117175,
+            9.584939271972788e-05
+          ],
+          "recovery_rate": [
+            -0.001953125,
+            -0.0234375,
+            0.017578125
+          ],
+          "ready_recovery_rate": [
+            -0.0031249999999999993,
+            -0.0375,
+            0.028125000000000004
+          ],
+          "ready_censored_wait": [
+            0.175,
+            -0.12187500000000001,
+            0.48125
+          ]
+        },
+        "Source-Baseline": {
+          "worst16": [
+            -0.00021644025620117034,
+            -0.0006136801220117175,
+            9.584939271972788e-05
+          ],
+          "recovery_rate": [
+            -0.001953125,
+            -0.0234375,
+            0.017578125
+          ],
+          "ready_recovery_rate": [
+            -0.0031249999999999993,
+            -0.0375,
+            0.028125000000000004
+          ],
+          "ready_censored_wait": [
+            0.175,
+            -0.12187500000000001,
+            0.48125
+          ]
+        },
+        "Reserve-Baseline": {
+          "worst16": [
+            -1.5994110498045036e-05,
+            -0.00019084837742675543,
+            0.00018932115003052067
+          ],
+          "recovery_rate": [
+            0.00390625,
+            -0.015625,
+            0.0234375
+          ],
+          "ready_recovery_rate": [
+            0.00625,
+            -0.025,
+            0.037500000000000006
+          ],
+          "ready_censored_wait": [
+            0.09374999999999997,
+            -0.159375,
+            0.34687500000000004
+          ]
+        },
+        "Source-Clock": {
+          "worst16": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_censored_wait": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "Reserve-Source": {
+          "worst16": [
+            0.0002004461457031253,
+            -6.4812920764164376e-06,
+            0.0005528301264868169
+          ],
+          "recovery_rate": [
+            0.005859375,
+            -0.00390625,
+            0.017578125
+          ],
+          "ready_recovery_rate": [
+            0.009375000000000001,
+            -0.006250000000000001,
+            0.028125000000000004
+          ],
+          "ready_censored_wait": [
+            -0.08125,
+            -0.2625,
+            0.09375
+          ]
+        }
+      },
+      "delivery": {
+        "clock_only": 0,
+        "source_only": 0,
+        "both": 512
+      }
+    },
+    "Variable": {
+      "methods": {
+        "Baseline": {
+          "worst16": 0.08249610972226562,
+          "recovered": 274,
+          "spells": 512,
+          "ready_recovered": 228,
+          "ready_spells": 350,
+          "ready_censored_wait": 3.8857142857142857,
+          "short_recovered": 69,
+          "short_spells": 256,
+          "first_train": 383,
+          "first_credit_below_eight": 292,
+          "next_three_train": 957,
+          "promoted": 0,
+          "promoted_clock_only": 0,
+          "deferred": 0,
+          "harmful_outputs": 3735,
+          "spent": 410.125,
+          "written_kib": 338.685546875,
+          "cpu_us": 2.0979289550781246,
+          "metal_us": 40.4061773071289
+        },
+        "Clock": {
+          "worst16": 0.0825640421925293,
+          "recovered": 275,
+          "spells": 512,
+          "ready_recovered": 229,
+          "ready_spells": 350,
+          "ready_censored_wait": 3.8857142857142857,
+          "short_recovered": 72,
+          "short_spells": 256,
+          "first_train": 453,
+          "first_credit_below_eight": 291,
+          "next_three_train": 969,
+          "promoted": 239,
+          "promoted_clock_only": 170,
+          "deferred": 0,
+          "harmful_outputs": 3793,
+          "spent": 417.78125,
+          "written_kib": 341.982421875,
+          "cpu_us": 2.1148414916992184,
+          "metal_us": 41.70048616027832
+        },
+        "Source": {
+          "worst16": 0.0824076212694336,
+          "recovered": 278,
+          "spells": 512,
+          "ready_recovered": 232,
+          "ready_spells": 350,
+          "ready_censored_wait": 3.682857142857143,
+          "short_recovered": 75,
+          "short_spells": 256,
+          "first_train": 512,
+          "first_credit_below_eight": 290,
+          "next_three_train": 997,
+          "promoted": 127,
+          "promoted_clock_only": 0,
+          "deferred": 0,
+          "harmful_outputs": 3755,
+          "spent": 415.3125,
+          "written_kib": 339.833984375,
+          "cpu_us": 2.1064490509033202,
+          "metal_us": 41.54827294921875
+        },
+        "Reserve": {
+          "worst16": 0.08252424478745117,
+          "recovered": 279,
+          "spells": 512,
+          "ready_recovered": 233,
+          "ready_spells": 350,
+          "ready_censored_wait": 3.682857142857143,
+          "short_recovered": 75,
+          "short_spells": 256,
+          "first_train": 490,
+          "first_credit_below_eight": 292,
+          "next_three_train": 986,
+          "promoted": 106,
+          "promoted_clock_only": 0,
+          "deferred": 22,
+          "harmful_outputs": 3765,
+          "spent": 414.75,
+          "written_kib": 340.400390625,
+          "cpu_us": 2.0991324920654293,
+          "metal_us": 40.86353761291504
+        }
+      },
+      "contrasts": {
+        "Clock-Baseline": {
+          "worst16": [
+            6.793247026367407e-05,
+            -0.0006143246302917471,
+            0.0008427549794250538
+          ],
+          "recovery_rate": [
+            0.001953125,
+            -0.015625,
+            0.01953125
+          ],
+          "ready_recovery_rate": [
+            0.002857142857142857,
+            -0.022922636103151862,
+            0.02865329512893983
+          ],
+          "ready_censored_wait": [
+            0.0,
+            -0.1898081192121001,
+            0.18966883633111378
+          ]
+        },
+        "Source-Baseline": {
+          "worst16": [
+            -8.848845283203062e-05,
+            -0.00033835609455688516,
+            0.00012267093662353634
+          ],
+          "recovery_rate": [
+            0.0078125,
+            -0.015625,
+            0.03125
+          ],
+          "ready_recovery_rate": [
+            0.011428571428571429,
+            -0.022664499098635077,
+            0.04664723032069971
+          ],
+          "ready_censored_wait": [
+            -0.20285714285714285,
+            -0.5057803468208093,
+            0.07063150038520787
+          ]
+        },
+        "Reserve-Baseline": {
+          "worst16": [
+            2.8135065185548027e-05,
+            -0.00012887560369994865,
+            0.00019516210144775672
+          ],
+          "recovery_rate": [
+            0.009765625,
+            -0.009765625,
+            0.029296875
+          ],
+          "ready_recovery_rate": [
+            0.014285714285714285,
+            -0.01392854919780271,
+            0.04213779870232627
+          ],
+          "ready_censored_wait": [
+            -0.20285714285714285,
+            -0.45615140793159364,
+            0.032651372097015324
+          ]
+        },
+        "Source-Clock": {
+          "worst16": [
+            -0.0001564209230957047,
+            -0.000897756204483643,
+            0.0004878538199670391
+          ],
+          "recovery_rate": [
+            0.005859375,
+            -0.009765625,
+            0.021484375
+          ],
+          "ready_recovery_rate": [
+            0.008571428571428572,
+            -0.014204545454545454,
+            0.03235772711451438
+          ],
+          "ready_censored_wait": [
+            -0.20285714285714285,
+            -0.4131101477199743,
+            -0.002754237288136621
+          ]
+        },
+        "Reserve-Source": {
+          "worst16": [
+            0.00011662351801757865,
+            -2.870790416259802e-05,
+            0.0003728524682128924
+          ],
+          "recovery_rate": [
+            0.001953125,
+            -0.0078125,
+            0.01171875
+          ],
+          "ready_recovery_rate": [
+            0.002857142857142857,
+            -0.011495080989764483,
+            0.017242621484646708
+          ],
+          "ready_censored_wait": [
+            0.0,
+            -0.09677649113132984,
+            0.10694662159955572
+          ]
+        }
+      },
+      "delivery": {
+        "clock_only": 306,
+        "source_only": 274,
+        "both": 238
+      }
+    },
+    "onset": {
+      "methods": {
+        "Baseline": {
+          "worst16": 0.08420626857936198,
+          "recovered": 384,
+          "spells": 768,
+          "ready_recovered": 377,
+          "ready_spells": 606,
+          "ready_censored_wait": 4.988448844884489,
+          "short_recovered": 67,
+          "short_spells": 384,
+          "first_train": 289,
+          "first_credit_below_eight": 107,
+          "next_three_train": 472,
+          "promoted": 0,
+          "promoted_clock_only": 0,
+          "deferred": 0,
+          "harmful_outputs": 6464,
+          "spent": 407.6458333333333,
+          "written_kib": 330.1764322916667,
+          "cpu_us": 2.0824413045247394,
+          "metal_us": 40.26074332682291
+        },
+        "Clock": {
+          "worst16": 0.0837271834951823,
+          "recovered": 394,
+          "spells": 768,
+          "ready_recovered": 380,
+          "ready_spells": 606,
+          "ready_censored_wait": 5.008250825082508,
+          "short_recovered": 86,
+          "short_spells": 384,
+          "first_train": 709,
+          "first_credit_below_eight": 99,
+          "next_three_train": 492,
+          "promoted": 497,
+          "promoted_clock_only": 84,
+          "deferred": 0,
+          "harmful_outputs": 6377,
+          "spent": 416.2291666666667,
+          "written_kib": 332.1276041666667,
+          "cpu_us": 2.1008597208658855,
+          "metal_us": 41.1265534362793
+        },
+        "Source": {
+          "worst16": 0.08359946692444663,
+          "recovered": 397,
+          "spells": 768,
+          "ready_recovered": 383,
+          "ready_spells": 606,
+          "ready_censored_wait": 4.8927392739273925,
+          "short_recovered": 89,
+          "short_spells": 384,
+          "first_train": 768,
+          "first_credit_below_eight": 98,
+          "next_three_train": 523,
+          "promoted": 471,
+          "promoted_clock_only": 0,
+          "deferred": 0,
+          "harmful_outputs": 6329,
+          "spent": 415.8541666666667,
+          "written_kib": 331.1842447916667,
+          "cpu_us": 2.0938342590332026,
+          "metal_us": 41.18013995361328
+        },
+        "Reserve": {
+          "worst16": 0.08383807248938802,
+          "recovered": 394,
+          "spells": 768,
+          "ready_recovered": 383,
+          "ready_spells": 606,
+          "ready_censored_wait": 4.8927392739273925,
+          "short_recovered": 85,
+          "short_spells": 384,
+          "first_train": 680,
+          "first_credit_below_eight": 103,
+          "next_three_train": 493,
+          "promoted": 387,
+          "promoted_clock_only": 0,
+          "deferred": 88,
+          "harmful_outputs": 6427,
+          "spent": 414.9583333333333,
+          "written_kib": 331.623046875,
+          "cpu_us": 2.091140014648438,
+          "metal_us": 40.865341532389316
+        }
+      },
+      "contrasts": {
+        "Clock-Baseline": {
+          "worst16": [
+            -0.00047908508417968815,
+            -0.0013332865949796555,
+            0.00021234963723062918
+          ],
+          "recovery_rate": [
+            0.013020833333333334,
+            -0.01171875,
+            0.037760416666666664
+          ],
+          "ready_recovery_rate": [
+            0.0049504950495049506,
+            -0.02618872934353492,
+            0.036065573770491806
+          ],
+          "ready_censored_wait": [
+            0.019801980198019802,
+            -0.26955074875207985,
+            0.3135362065618326
+          ]
+        },
+        "Source-Baseline": {
+          "worst16": [
+            -0.0006068016549153647,
+            -0.0013766208181974291,
+            5.605938266599932e-06
+          ],
+          "recovery_rate": [
+            0.016927083333333332,
+            -0.014322916666666664,
+            0.046875
+          ],
+          "ready_recovery_rate": [
+            0.009900990099009901,
+            -0.027823240589198037,
+            0.047540983606557376
+          ],
+          "ready_censored_wait": [
+            -0.09570957095709572,
+            -0.4497611067820329,
+            0.2619568489439374
+          ]
+        },
+        "Reserve-Baseline": {
+          "worst16": [
+            -0.0003681960899739587,
+            -0.0008105521329793302,
+            3.3700513171387775e-05
+          ],
+          "recovery_rate": [
+            0.013020833333333332,
+            -0.01171875,
+            0.037760416666666664
+          ],
+          "ready_recovery_rate": [
+            0.009900990099009901,
+            -0.021596483942414174,
+            0.040983606557377046
+          ],
+          "ready_censored_wait": [
+            -0.09570957095709572,
+            -0.39174445518537176,
+            0.19610257896261918
+          ]
+        },
+        "Source-Clock": {
+          "worst16": [
+            -0.00012771657073567654,
+            -0.000436774160671386,
+            0.00014181405190511097
+          ],
+          "recovery_rate": [
+            0.00390625,
+            -0.006510416666666666,
+            0.014322916666666668
+          ],
+          "ready_recovery_rate": [
+            0.0049504950495049506,
+            -0.008223684210526315,
+            0.018457929405915962
+          ],
+          "ready_censored_wait": [
+            -0.11551155115511551,
+            -0.23684210526315788,
+            0.0
+          ]
+        },
+        "Reserve-Source": {
+          "worst16": [
+            0.00023860556494140596,
+            -8.482819563964968e-05,
+            0.0007006635751725255
+          ],
+          "recovery_rate": [
+            -0.003906249999999999,
+            -0.018229166666666668,
+            0.009114583333333332
+          ],
+          "ready_recovery_rate": [
+            0.0,
+            -0.01830359123682751,
+            0.017916773115326457
+          ],
+          "ready_censored_wait": [
+            0.0,
+            -0.15686679630529898,
+            0.16161616161616163
+          ]
+        }
+      },
+      "delivery": {
+        "clock_only": 159,
+        "source_only": 139,
+        "both": 629
+      }
+    },
+    "middle": {
+      "methods": {
+        "Baseline": {
+          "worst16": 0.08258409637145184,
+          "recovered": 344,
+          "spells": 768,
+          "ready_recovered": 256,
+          "ready_spells": 384,
+          "ready_censored_wait": 3.0026041666666665,
+          "short_recovered": 24,
+          "short_spells": 384,
+          "first_train": 763,
+          "first_credit_below_eight": 768,
+          "next_three_train": 2069,
+          "promoted": 0,
+          "promoted_clock_only": 0,
+          "deferred": 0,
+          "harmful_outputs": 5033,
+          "spent": 375.5416666666667,
+          "written_kib": 317.0592447916667,
+          "cpu_us": 1.9845821024576826,
+          "metal_us": 37.581427062988276
+        },
+        "Clock": {
+          "worst16": 0.0825718294148112,
+          "recovered": 342,
+          "spells": 768,
+          "ready_recovered": 254,
+          "ready_spells": 384,
+          "ready_censored_wait": 3.0364583333333335,
+          "short_recovered": 24,
+          "short_spells": 384,
+          "first_train": 766,
+          "first_credit_below_eight": 768,
+          "next_three_train": 2075,
+          "promoted": 89,
+          "promoted_clock_only": 86,
+          "deferred": 0,
+          "harmful_outputs": 5043,
+          "spent": 377.1458333333333,
+          "written_kib": 317.8118489583333,
+          "cpu_us": 1.983912455240885,
+          "metal_us": 38.186097737630206
+        },
+        "Source": {
+          "worst16": 0.08259526537014975,
+          "recovered": 342,
+          "spells": 768,
+          "ready_recovered": 254,
+          "ready_spells": 384,
+          "ready_censored_wait": 3.0338541666666665,
+          "short_recovered": 24,
+          "short_spells": 384,
+          "first_train": 766,
+          "first_credit_below_eight": 768,
+          "next_three_train": 2072,
+          "promoted": 3,
+          "promoted_clock_only": 0,
+          "deferred": 0,
+          "harmful_outputs": 5053,
+          "spent": 375.875,
+          "written_kib": 317.3229166666667,
+          "cpu_us": 1.9796817525227866,
+          "metal_us": 38.427285319010416
+        },
+        "Reserve": {
+          "worst16": 0.08258409637145184,
+          "recovered": 344,
+          "spells": 768,
+          "ready_recovered": 256,
+          "ready_spells": 384,
+          "ready_censored_wait": 3.0026041666666665,
+          "short_recovered": 24,
+          "short_spells": 384,
+          "first_train": 763,
+          "first_credit_below_eight": 768,
+          "next_three_train": 2069,
+          "promoted": 0,
+          "promoted_clock_only": 0,
+          "deferred": 3,
+          "harmful_outputs": 5033,
+          "spent": 375.5416666666667,
+          "written_kib": 317.0592447916667,
+          "cpu_us": 1.977753967285156,
+          "metal_us": 37.987160491943364
+        }
+      },
+      "contrasts": {
+        "Clock-Baseline": {
+          "worst16": [
+            -1.2266956640624715e-05,
+            -0.00020673354319661547,
+            0.0002144929106217459
+          ],
+          "recovery_rate": [
+            -0.0026041666666666665,
+            -0.0078125,
+            0.0
+          ],
+          "ready_recovery_rate": [
+            -0.005208333333333333,
+            -0.015625,
+            0.0
+          ],
+          "ready_censored_wait": [
+            0.033854166666666664,
+            0.0,
+            0.09895833333333333
+          ]
+        },
+        "Source-Baseline": {
+          "worst16": [
+            1.1168998697916668e-05,
+            0.0,
+            3.3506996093750005e-05
+          ],
+          "recovery_rate": [
+            -0.0026041666666666665,
+            -0.0078125,
+            0.0
+          ],
+          "ready_recovery_rate": [
+            -0.005208333333333333,
+            -0.015625,
+            0.0
+          ],
+          "ready_censored_wait": [
+            0.03125,
+            0.0,
+            0.09375
+          ]
+        },
+        "Reserve-Baseline": {
+          "worst16": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_censored_wait": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "Source-Clock": {
+          "worst16": [
+            2.3435955338541384e-05,
+            -0.00020266910378825018,
+            0.00021807883593180446
+          ],
+          "recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_censored_wait": [
+            -0.0026041666666666665,
+            -0.0078125,
+            0.0
+          ]
+        },
+        "Reserve-Source": {
+          "worst16": [
+            -1.1168998697916668e-05,
+            -3.3506996093750005e-05,
+            0.0
+          ],
+          "recovery_rate": [
+            0.0026041666666666665,
+            0.0,
+            0.0078125
+          ],
+          "ready_recovery_rate": [
+            0.005208333333333333,
+            0.0,
+            0.015625
+          ],
+          "ready_censored_wait": [
+            -0.03125,
+            -0.09375,
+            0.0
+          ]
+        }
+      },
+      "delivery": {
+        "clock_only": 147,
+        "source_only": 135,
+        "both": 633
+      }
+    },
+    "variable_onset": {
+      "methods": {
+        "Baseline": {
+          "worst16": 0.08291578230009766,
+          "recovered": 144,
+          "spells": 256,
+          "ready_recovered": 142,
+          "ready_spells": 222,
+          "ready_censored_wait": 4.45045045045045,
+          "short_recovered": 45,
+          "short_spells": 128,
+          "first_train": 128,
+          "first_credit_below_eight": 36,
+          "next_three_train": 248,
+          "promoted": 0,
+          "promoted_clock_only": 0,
+          "deferred": 0,
+          "harmful_outputs": 2063,
+          "spent": 424.125,
+          "written_kib": 340.73046875,
+          "cpu_us": 2.127043060302734,
+          "metal_us": 42.07036740112304
+        },
+        "Clock": {
+          "worst16": 0.08310033829931641,
+          "recovered": 146,
+          "spells": 256,
+          "ready_recovered": 144,
+          "ready_spells": 222,
+          "ready_censored_wait": 4.418918918918919,
+          "short_recovered": 48,
+          "short_spells": 128,
+          "first_train": 197,
+          "first_credit_below_eight": 35,
+          "next_three_train": 256,
+          "promoted": 152,
+          "promoted_clock_only": 84,
+          "deferred": 0,
+          "harmful_outputs": 2119,
+          "spent": 435.125,
+          "written_kib": 345.318359375,
+          "cpu_us": 2.1537134399414066,
+          "metal_us": 43.73244638061523
+        },
+        "Source": {
+          "worst16": 0.08271718858710939,
+          "recovered": 149,
+          "spells": 256,
+          "ready_recovered": 147,
+          "ready_spells": 222,
+          "ready_censored_wait": 4.103603603603603,
+          "short_recovered": 51,
+          "short_spells": 128,
+          "first_train": 256,
+          "first_credit_below_eight": 34,
+          "next_three_train": 287,
+          "promoted": 126,
+          "promoted_clock_only": 0,
+          "deferred": 0,
+          "harmful_outputs": 2071,
+          "spent": 434.0,
+          "written_kib": 342.48828125,
+          "cpu_us": 2.149029083251953,
+          "metal_us": 43.38188726806641
+        },
+        "Reserve": {
+          "worst16": 0.08297205243046876,
+          "recovered": 149,
+          "spells": 256,
+          "ready_recovered": 147,
+          "ready_spells": 222,
+          "ready_censored_wait": 4.13063063063063,
+          "short_recovered": 51,
+          "short_spells": 128,
+          "first_train": 235,
+          "first_credit_below_eight": 36,
+          "next_three_train": 277,
+          "promoted": 106,
+          "promoted_clock_only": 0,
+          "deferred": 21,
+          "harmful_outputs": 2093,
+          "spent": 433.375,
+          "written_kib": 344.16015625,
+          "cpu_us": 2.140748443603515,
+          "metal_us": 42.98504602050781
+        }
+      },
+      "contrasts": {
+        "Clock-Baseline": {
+          "worst16": [
+            0.0001845559992187532,
+            -0.0007891877801904262,
+            0.001201737249653324
+          ],
+          "recovery_rate": [
+            0.0078125,
+            -0.0234375,
+            0.0390625
+          ],
+          "ready_recovery_rate": [
+            0.009009009009009009,
+            -0.027652969790066564,
+            0.046511627906976744
+          ],
+          "ready_censored_wait": [
+            -0.03153153153153153,
+            -0.3198518472601041,
+            0.2570320759504373
+          ]
+        },
+        "Source-Baseline": {
+          "worst16": [
+            -0.00019859371298827904,
+            -0.0006887348282934556,
+            0.00021832996684570578
+          ],
+          "recovery_rate": [
+            0.01953125,
+            -0.0234375,
+            0.06640625
+          ],
+          "ready_recovery_rate": [
+            0.02252252252252252,
+            -0.02727272727272727,
+            0.07623318385650224
+          ],
+          "ready_censored_wait": [
+            -0.34684684684684686,
+            -0.8214408023483366,
+            0.07659398034398009
+          ]
+        },
+        "Reserve-Baseline": {
+          "worst16": [
+            5.627013037109519e-05,
+            -0.00025775120739990115,
+            0.00039032420289551115
+          ],
+          "recovery_rate": [
+            0.01953125,
+            -0.01953125,
+            0.05859375
+          ],
+          "ready_recovery_rate": [
+            0.02252252252252252,
+            -0.021647374364765666,
+            0.06607929515418502
+          ],
+          "ready_censored_wait": [
+            -0.31981981981981983,
+            -0.7203485264925943,
+            0.05119951040391623
+          ]
+        },
+        "Source-Clock": {
+          "worst16": [
+            -0.00038314971220703223,
+            -0.0013103224820141615,
+            0.00042544215571533065
+          ],
+          "recovery_rate": [
+            0.01171875,
+            -0.01953125,
+            0.04296875
+          ],
+          "ready_recovery_rate": [
+            0.013513513513513514,
+            -0.022321428571428572,
+            0.05140437607797518
+          ],
+          "ready_censored_wait": [
+            -0.3153153153153153,
+            -0.6504424778761062,
+            0.0
+          ]
+        },
+        "Reserve-Source": {
+          "worst16": [
+            0.00025486384335937423,
+            -2.9034451171881803e-06,
+            0.0007558740945312488
+          ],
+          "recovery_rate": [
+            0.0,
+            -0.01953125,
+            0.01953125
+          ],
+          "ready_recovery_rate": [
+            0.0,
+            -0.02262443438914027,
+            0.021929824561403508
+          ],
+          "ready_censored_wait": [
+            0.02702702702702703,
+            -0.11712346148965867,
+            0.18691690369768385
+          ]
+        }
+      },
+      "delivery": {
+        "clock_only": 159,
+        "source_only": 139,
+        "both": 117
+      }
+    },
+    "variable_middle": {
+      "methods": {
+        "Baseline": {
+          "worst16": 0.0820764371444336,
+          "recovered": 130,
+          "spells": 256,
+          "ready_recovered": 86,
+          "ready_spells": 128,
+          "ready_censored_wait": 2.90625,
+          "short_recovered": 24,
+          "short_spells": 128,
+          "first_train": 255,
+          "first_credit_below_eight": 256,
+          "next_three_train": 709,
+          "promoted": 0,
+          "promoted_clock_only": 0,
+          "deferred": 0,
+          "harmful_outputs": 1672,
+          "spent": 396.125,
+          "written_kib": 336.640625,
+          "cpu_us": 2.0688148498535153,
+          "metal_us": 38.74198721313476
+        },
+        "Clock": {
+          "worst16": 0.08202774608574219,
+          "recovered": 129,
+          "spells": 256,
+          "ready_recovered": 85,
+          "ready_spells": 128,
+          "ready_censored_wait": 2.9609375,
+          "short_recovered": 24,
+          "short_spells": 128,
+          "first_train": 256,
+          "first_credit_below_eight": 256,
+          "next_three_train": 713,
+          "promoted": 87,
+          "promoted_clock_only": 86,
+          "deferred": 0,
+          "harmful_outputs": 1674,
+          "spent": 400.4375,
+          "written_kib": 338.646484375,
+          "cpu_us": 2.075969543457031,
+          "metal_us": 39.668525939941404
+        },
+        "Source": {
+          "worst16": 0.08209805395175782,
+          "recovered": 129,
+          "spells": 256,
+          "ready_recovered": 85,
+          "ready_spells": 128,
+          "ready_censored_wait": 2.953125,
+          "short_recovered": 24,
+          "short_spells": 128,
+          "first_train": 256,
+          "first_credit_below_eight": 256,
+          "next_three_train": 710,
+          "promoted": 1,
+          "promoted_clock_only": 0,
+          "deferred": 0,
+          "harmful_outputs": 1684,
+          "spent": 396.625,
+          "written_kib": 337.1796875,
+          "cpu_us": 2.063869018554687,
+          "metal_us": 39.71465863037109
+        },
+        "Reserve": {
+          "worst16": 0.0820764371444336,
+          "recovered": 130,
+          "spells": 256,
+          "ready_recovered": 86,
+          "ready_spells": 128,
+          "ready_censored_wait": 2.90625,
+          "short_recovered": 24,
+          "short_spells": 128,
+          "first_train": 255,
+          "first_credit_below_eight": 256,
+          "next_three_train": 709,
+          "promoted": 0,
+          "promoted_clock_only": 0,
+          "deferred": 1,
+          "harmful_outputs": 1672,
+          "spent": 396.125,
+          "written_kib": 336.640625,
+          "cpu_us": 2.0575165405273435,
+          "metal_us": 38.74202920532227
+        }
+      },
+      "contrasts": {
+        "Clock-Baseline": {
+          "worst16": [
+            -4.8691058691405914e-05,
+            -0.0006320328957690435,
+            0.0006315885430957041
+          ],
+          "recovery_rate": [
+            -0.00390625,
+            -0.01171875,
+            0.0
+          ],
+          "ready_recovery_rate": [
+            -0.0078125,
+            -0.0234375,
+            0.0
+          ],
+          "ready_censored_wait": [
+            0.0546875,
+            0.0,
+            0.15625
+          ]
+        },
+        "Source-Baseline": {
+          "worst16": [
+            2.161680732421867e-05,
+            0.0,
+            6.485042197265601e-05
+          ],
+          "recovery_rate": [
+            -0.00390625,
+            -0.01171875,
+            0.0
+          ],
+          "ready_recovery_rate": [
+            -0.0078125,
+            -0.0234375,
+            0.0
+          ],
+          "ready_censored_wait": [
+            0.046875,
+            0.0,
+            0.140625
+          ]
+        },
+        "Reserve-Baseline": {
+          "worst16": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_censored_wait": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "Source-Clock": {
+          "worst16": [
+            7.030786601562459e-05,
+            -0.0006080073113647476,
+            0.0006542365077954092
+          ],
+          "recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_censored_wait": [
+            -0.0078125,
+            -0.0234375,
+            0.0
+          ]
+        },
+        "Reserve-Source": {
+          "worst16": [
+            -2.161680732421867e-05,
+            -6.485042197265601e-05,
+            0.0
+          ],
+          "recovery_rate": [
+            0.00390625,
+            0.0,
+            0.01171875
+          ],
+          "ready_recovery_rate": [
+            0.0078125,
+            0.0,
+            0.0234375
+          ],
+          "ready_censored_wait": [
+            -0.046875,
+            -0.140625,
+            0.0
+          ]
+        }
+      },
+      "delivery": {
+        "clock_only": 147,
+        "source_only": 135,
+        "both": 121
+      }
+    }
+  }
+}

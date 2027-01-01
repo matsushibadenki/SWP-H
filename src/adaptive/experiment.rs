@@ -3,6 +3,7 @@
 use super::*;
 pub mod coverage_run;
 pub mod expiry_run;
+pub mod gap_run;
 pub mod holdout_run;
 pub mod lifetime_run;
 pub mod long_run;
