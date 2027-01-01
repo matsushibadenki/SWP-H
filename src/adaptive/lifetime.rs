@@ -48,6 +48,7 @@ impl Counts {
 
 // Project the historical candidate's advantage onto a later slope estimate.
 // Only changed banks contribute. Signed 64-bit accumulation covers all 64 banks.
+#[derive(Clone)]
 struct Contrast(Vec<(usize, [[i16; 4]; 4])>);
 impl Contrast {
     fn new(proposal: &Signature, base: &Signature) -> Self {
@@ -75,6 +76,7 @@ impl Contrast {
     }
 }
 
+#[derive(Clone)]
 struct Pending {
     origin: usize,
     context: usize,
@@ -94,7 +96,7 @@ pub(super) struct Forecast {
     pub validity: Curve,
 }
 
-#[derive(Default)]
+#[derive(Clone, Default)]
 struct Predictor {
     counts: [Counts; 6],
     pending: VecDeque<Pending>,
@@ -162,7 +164,7 @@ pub(super) enum Gate {
     Latched,
 }
 
-#[derive(Default)]
+#[derive(Clone, Default)]
 pub(super) struct Deployment {
     pub enabled: bool,
     locked: bool,
@@ -194,6 +196,7 @@ impl Deployment {
     }
 }
 
+#[derive(Clone)]
 pub(super) struct Forecaster {
     pub staging: Controller,
     predictor: Predictor,

@@ -110,6 +110,7 @@ impl Estimate {
     }
 }
 
+#[derive(Clone)]
 pub(super) struct Controller {
     pub active: Model,
     mode: Mode,

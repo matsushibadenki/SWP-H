@@ -126,6 +126,7 @@ pub(super) enum BatchPriority {
     Common,
     Retain,
     Guard,
+    Horizon,
 }
 
 pub(super) const MAX_BATCH: usize = 3;
@@ -138,6 +139,7 @@ const DISAGREEMENT: u8 = 4;
 struct Retention {
     candidate_next: bool,
     older_after_next: bool,
+    extends_horizon: bool,
 }
 
 impl BatchPriority {
@@ -155,6 +157,7 @@ impl BatchPriority {
             Self::Guard => {
                 supported && (change || !(retention.candidate_next || retention.older_after_next))
             }
+            Self::Horizon => (supported && change) || retention.extends_horizon,
         }
     }
 
@@ -163,7 +166,10 @@ impl BatchPriority {
     }
 
     fn uses_matched_change(self) -> bool {
-        matches!(self, Self::Common | Self::Retain | Self::Guard)
+        matches!(
+            self,
+            Self::Common | Self::Retain | Self::Guard | Self::Horizon
+        )
     }
 }
 
@@ -214,6 +220,32 @@ pub(super) struct BatchTick {
     pub shared_scans: usize,
     pub candidate_next: bool,
     pub older_after_next: bool,
+}
+
+/// Evaluation-only snapshot after all monitoring and before the training slot.
+pub(super) struct BatchFork<'a> {
+    before: Learner,
+    candidates: [Packet<'a>; 2],
+    after_gap: bool,
+}
+
+impl BatchFork<'_> {
+    pub fn sources(&self) -> [usize; 2] {
+        self.candidates.map(|packet| packet.0)
+    }
+
+    pub fn branches(self, now: usize, chosen: usize, backend: &mut Backend) -> (Learner, Learner) {
+        let [old, new] = self.candidates;
+        assert!(chosen == old.0 || chosen == new.0);
+        let mut hold = self.before.clone();
+        hold.forecast.advance(now, None, backend);
+        hold.expire(now, &mut Tick::default());
+        let mut alternative = self.before;
+        let packet = if chosen == old.0 { new } else { old };
+        alternative.train_batch(now, packet, self.after_gap, backend);
+        alternative.expire(now, &mut Tick::default());
+        (alternative, hold)
+    }
 }
 
 #[derive(Clone, Copy, Default, PartialEq)]
@@ -291,6 +323,7 @@ struct CommonChange {
     onset: Snapshot,
 }
 
+#[derive(Clone)]
 struct Monitor {
     previous: [Option<Snapshot>; BANKS],
     packets: usize,
@@ -500,6 +533,7 @@ pub(super) struct Tick {
     pub resume_deferred: bool,
 }
 
+#[derive(Clone)]
 pub(super) struct Learner {
     pub forecast: Forecaster,
     schedule: Schedule,
@@ -682,6 +716,31 @@ impl Learner {
         order: BatchPriority,
         backend: &mut Backend,
     ) -> BatchTick {
+        self.advance_batch_inner(anchor, now, packets, order, backend, None)
+    }
+
+    pub fn advance_batch_audited<'a>(
+        &mut self,
+        anchor: &Model,
+        now: usize,
+        packets: &[Packet<'a>],
+        order: BatchPriority,
+        backend: &mut Backend,
+    ) -> (BatchTick, Option<BatchFork<'a>>) {
+        let mut fork = None;
+        let tick = self.advance_batch_inner(anchor, now, packets, order, backend, Some(&mut fork));
+        (tick, fork)
+    }
+
+    fn advance_batch_inner<'a>(
+        &mut self,
+        anchor: &Model,
+        now: usize,
+        packets: &[Packet<'a>],
+        order: BatchPriority,
+        backend: &mut Backend,
+        fork: Option<&mut Option<BatchFork<'a>>>,
+    ) -> BatchTick {
         if packets.len() <= 1 {
             let packet = packets.first().copied();
             let tick = self.advance(anchor, now, packet, backend);
@@ -766,23 +825,35 @@ impl Learner {
         });
         // Check the staged candidate with all observed adverse evidence and
         // without assuming that this window's training will succeed.
-        let retention = alternatives.map_or_else(Retention::default, |((older, _), _)| Retention {
-            candidate_next: self
-                .forecast
-                .last
-                .as_ref()
-                .is_some_and(|last| self.candidate_usable_next(now, last)),
-            older_after_next: now + 2 - older.0 <= MAX_LEAD,
-        });
+        let retention =
+            alternatives.map_or_else(Retention::default, |((older, _), (newer, _))| Retention {
+                candidate_next: self
+                    .forecast
+                    .last
+                    .as_ref()
+                    .is_some_and(|last| self.candidate_usable_next(now, last)),
+                older_after_next: now + 2 - older.0 <= MAX_LEAD,
+                extends_horizon: now + 4 - older.0 > MAX_LEAD && now + 4 - newer.0 <= MAX_LEAD,
+            });
         let selected = if order.prefers_newest(signals, retention) {
             newest.or(oldest)
         } else {
             oldest
         };
+        let after_gap = first_after_gap.is_some();
         let (trained_source, decision) =
             if let Some((packet, _)) = selected.filter(|_| self.credit >= 4) {
-                self.resume_followup = first_after_gap.is_some() && !self.can_verify(now, packet.0);
-                (Some(packet.0), self.train(now, packet, backend))
+                if let Some((target, ((older, _), (newer, _)))) = fork.zip(alternatives) {
+                    *target = Some(BatchFork {
+                        before: self.clone(),
+                        candidates: [older, newer],
+                        after_gap,
+                    });
+                }
+                (
+                    Some(packet.0),
+                    self.train_batch(now, packet, after_gap, backend),
+                )
             } else {
                 self.reset_on_resume |= selected.is_none() || detected;
                 (None, self.forecast.advance(now, None, backend))
@@ -802,6 +873,17 @@ impl Learner {
             candidate_next: retention.candidate_next && oldest_eligible.is_some(),
             older_after_next: retention.older_after_next && oldest_eligible.is_some(),
         }
+    }
+
+    fn train_batch(
+        &mut self,
+        now: usize,
+        packet: Packet<'_>,
+        after_gap: bool,
+        backend: &mut Backend,
+    ) -> Decision {
+        self.resume_followup = after_gap && !self.can_verify(now, packet.0);
+        self.train(now, packet, backend)
     }
 
     fn observe_packet(
@@ -1399,10 +1481,12 @@ mod tests {
         let live = Retention {
             candidate_next: true,
             older_after_next: false,
+            ..Retention::default()
         };
         let fallback = Retention {
             candidate_next: false,
             older_after_next: true,
+            ..Retention::default()
         };
         assert!(!BatchPriority::Retain.prefers_newest(timing, live));
         assert!(BatchPriority::Retain.prefers_newest(timing, fallback));
@@ -1411,6 +1495,14 @@ mod tests {
         assert!(BatchPriority::Guard.prefers_newest(timing, Retention::default()));
         assert!(BatchPriority::Guard.prefers_newest(timing | DISAGREEMENT, live));
         assert!(BatchPriority::Guard.prefers_newest(AGE_GAP | DISAGREEMENT, fallback));
+        assert!(BatchPriority::Horizon.prefers_newest(
+            0,
+            Retention {
+                extends_horizon: true,
+                ..Retention::default()
+            }
+        ));
+        assert!(!BatchPriority::Horizon.prefers_newest(timing, fallback));
     }
 
     #[test]
@@ -1458,6 +1550,45 @@ mod tests {
         assert!(!matched_change(&older, &newer));
         newer.common[0..2].fill(snapshot([[0.5; 4], [-0.5; 4], [0.5; 4], [-0.5; 4]], 8));
         assert!(matched_change(&older, &newer));
+    }
+
+    #[test]
+    fn forecast_fork_uses_the_other_observation_without_spending_the_live_budget() {
+        let anchor = Model {
+            gate: [1, 0, 2],
+            banks: [Bank::ZERO; BANKS],
+            revision: 0,
+        };
+        let mut live = Learner::with_controls(
+            &anchor,
+            Schedule::Rotate,
+            Controls {
+                expiry: Expiry::Both,
+                resume: Resume::Source,
+                ..Controls::default()
+            },
+        );
+        live.forecast.serving.enabled = true;
+        let mut regular = live.clone();
+        let packets: [Packet<'_>; 2] = [(9, &[], &[]), (10, &[], &[])];
+        let mut backend = Backend::default();
+        let ordinary =
+            regular.advance_batch(&anchor, 15, &packets, BatchPriority::Retain, &mut backend);
+        let (audited, fork) =
+            live.advance_batch_audited(&anchor, 15, &packets, BatchPriority::Retain, &mut backend);
+        assert_eq!(ordinary.trained_source, Some(9));
+        assert_eq!(ordinary.trained_source, audited.trained_source);
+        let (alternate, hold) = fork.unwrap().branches(15, 9, &mut backend);
+        assert_eq!(alternate.forecast.last.unwrap().source, 10);
+        assert!(hold.forecast.last.is_none());
+        assert_eq!(live.forecast.last.unwrap().source, 9);
+        assert_eq!(
+            live.forecast.staging.active,
+            regular.forecast.staging.active
+        );
+        assert_eq!(live.credit, regular.credit);
+        assert_eq!(alternate.credit, live.credit);
+        assert_eq!(hold.credit, live.credit + 4);
     }
 
     #[test]

@@ -188,7 +188,7 @@ def add_switch_metrics(out, counts, study, draws):
                 )
 
 
-def selection(data, oldest, signals, retention):
+def selection(data, oldest, latest, signals, retention, horizon):
     # Audit each rule using only the evidence recorded before the training
     # decision, independent of the simulator's recovery and truth labels.
     choose_newest = np.isin(signals[1:], (3, 5, 6, 7))
@@ -204,11 +204,15 @@ def selection(data, oldest, signals, retention):
     assert not (candidate & ~older).any()
     temporal = (signals == 3) & choice
     block_candidate = np.zeros_like(candidate)
-    block_candidate[3:] = temporal[3:] & candidate[3:]
+    block_candidate[3:5] = temporal[3:5] & candidate[3:5]
     block_horizon = np.zeros_like(candidate)
     block_horizon[4] = temporal[4] & ~candidate[4] & older[4]
     blocked = block_candidate | block_horizon
     choose_newest &= ~blocked[1:]
+    if horizon:
+        next_four = np.arange(WINDOWS) + 4
+        extends = (next_four - oldest[-1] > 7) & (next_four - latest <= 7)
+        choose_newest[-1] = extends | (choose_newest[-1] & (signals[-1] & 4 != 0))
     counts = (
         temporal,
         temporal & candidate,
@@ -226,7 +230,7 @@ def selection(data, oldest, signals, retention):
     )
 
 
-def summarize(folder, metal_path=None, study=STUDY, retention=False):
+def summarize(folder, metal_path=None, study=STUDY, retention=False, audit=None):
     steps = rows(folder, "steps")
     n = len(study.seeds)
     draws = np.random.default_rng(study.bootstrap_seed).integers(n, size=(5000, n))
@@ -256,12 +260,16 @@ def summarize(folder, metal_path=None, study=STUDY, retention=False):
         assert ((oldest[..., None] == sources[None, ...]).any(axis=3) | ~choice).all()
         assert not ((writes + restored + saved) * (~train)).any()
         assert np.array_equal(trained[0][choice[0]], oldest[0][choice[0]])
-        newest, blocked, reasons = selection(fields, oldest, signals, retention)
+        newest, blocked, reasons = selection(
+            fields, oldest, latest, signals, retention, study.methods[-1] == "Horizon"
+        )
         expected = np.where(newest, latest, oldest[1:])
         assert np.array_equal(trained[1:][choice[1:]], expected[choice[1:]])
         audit_budget(count, train)
         if delay == "Fixed3":
             assert not batch.any() and (data == data[:, :, :1]).all()
+        if audit is not None:
+            audit(cell, fields, sources, frozen)
         worst = sliding_window_view(mse, 16, axis=2).mean(axis=-1).max(axis=2)
         hit, ready_hit, wait, short, _, _ = evaluate_recovery(
             mse, sources, outage, study.seeds
