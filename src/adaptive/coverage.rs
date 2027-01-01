@@ -1,6 +1,6 @@
 //! E13 schedules for an equal derived monitoring budget. Bank histories are
 //! indexed by physical bank so comparisons never mix rotated groups.
-use super::lifetime::Forecaster;
+use super::lifetime::{Forecast, Forecaster};
 use super::switching::Decision;
 use super::*;
 
@@ -10,6 +10,9 @@ const SAMPLES: usize = 16;
 const DELIVERY_GAP: usize = 5;
 const MAX_LEAD: usize = 7;
 const MAX_RENEWAL: usize = 2;
+const MIN_PERSISTENCE: f64 = 0.75;
+const MIN_EVIDENCE_SURVIVAL: f64 = 0.1;
+const MIN_PROBE_DELAY: usize = MAX_LEAD - 2;
 const PROBE_BANKS: usize = 8;
 const PROBE_ROWS: usize = 8;
 
@@ -48,12 +51,46 @@ pub(super) enum ProbeTiming {
     SameDelivery,
     NextDelivery,
     NextRenewal,
+    NextPersistent,
+    NextSelective,
+}
+
+impl ProbeTiming {
+    fn renews(self) -> bool {
+        matches!(
+            self,
+            Self::NextRenewal | Self::NextPersistent | Self::NextSelective
+        )
+    }
+
+    fn needs_persistence(self) -> bool {
+        matches!(self, Self::NextPersistent | Self::NextSelective)
+    }
 }
 
 #[derive(Clone, Copy)]
 struct PendingProbe {
     banks: [usize; PROBE_BANKS],
     paid: bool,
+}
+
+#[derive(Clone, Copy)]
+struct Renewal {
+    evidence: usize,
+    until: usize,
+}
+
+fn persists(last: &Forecast, evidence: usize, output: usize) -> bool {
+    let survival = |t: usize| {
+        t.checked_sub(last.source).and_then(|age| match age {
+            0 => Some(1.),
+            _ => last.environment.get(age - 1).copied(),
+        })
+    };
+    evidence < output
+        && survival(evidence)
+            .zip(survival(output))
+            .is_some_and(|(from, to)| from >= MIN_EVIDENCE_SURVIVAL && to >= MIN_PERSISTENCE * from)
 }
 
 #[derive(Clone, Copy, Default)]
@@ -314,7 +351,7 @@ pub(super) struct Learner {
     adverse_at: Option<usize>,
     gap_unchecked: bool,
     probe: Option<PendingProbe>,
-    renewed_until: Option<usize>,
+    renewal: Option<Renewal>,
 }
 
 impl Learner {
@@ -336,7 +373,7 @@ impl Learner {
             adverse_at: None,
             gap_unchecked: false,
             probe: None,
-            renewed_until: None,
+            renewal: None,
         }
     }
 
@@ -366,7 +403,7 @@ impl Learner {
             if self.controls.partial != PartialCheck::Off {
                 self.gap_unchecked = true;
                 self.probe = None;
-                self.renewed_until = None;
+                self.renewal = None;
             }
         }
         let Some((source, edit, guard)) = packet else {
@@ -391,8 +428,12 @@ impl Learner {
             || self.monitor.quiet >= 32
             || elapsed >= 16;
         // Reserve room for a possible check before training the first
-        // candidate after a gap. Both paired timings use this admission rule.
-        let reserve = self.gap_unchecked && self.controls.probe_timing != ProbeTiming::LegacyNext;
+        // candidate after a gap, if packets are stale enough for that policy.
+        let selective = self.controls.probe_timing == ProbeTiming::NextSelective;
+        let can_probe = !selective || now - source >= MIN_PROBE_DELAY;
+        let reserve = self.gap_unchecked
+            && can_probe
+            && self.controls.probe_timing != ProbeTiming::LegacyNext;
         let available = self.credit >= 4 + usize::from(reserve);
         let mut tick = Tick {
             observation,
@@ -410,7 +451,7 @@ impl Learner {
                 holdout
             };
             self.check_probe(anchor, rows, &probe.banks, &mut tick);
-            if tick.partial == 2 && self.controls.probe_timing == ProbeTiming::NextRenewal {
+            if tick.partial == 2 && self.controls.probe_timing.renews() {
                 tick.renewal_granted = self.renew(now, source);
             }
             self.forecast.advance(now, None, backend);
@@ -433,7 +474,7 @@ impl Learner {
             self.monitor.changed = false;
             // Each new candidate forecast needs its own supporting evidence,
             // even if a candidate update happened to leave the weights intact.
-            self.renewed_until = None;
+            self.renewal = None;
             tick.decision = self.forecast.advance(now, packet, backend);
             tick.train = true;
             if self.validation == Validation::Prepare && self.forecast.serving.enabled {
@@ -447,9 +488,13 @@ impl Learner {
         self.expire(now, &mut tick);
         if self.gap_unchecked && self.forecast.serving.enabled {
             self.gap_unchecked = false;
-            let (banks, suspicious) = self.probe_banks(anchor, now, source);
-            if suspicious {
-                self.schedule_probe(anchor, holdout, banks, &mut tick);
+            // Screen the earliest possible next arrival. When the check runs,
+            // use its actual observation and arrival times.
+            if can_probe && (!selective || self.renewal_window(now + 1, source + 1).is_some()) {
+                let (banks, suspicious) = self.probe_banks(anchor, now, source);
+                if suspicious {
+                    self.schedule_probe(anchor, holdout, banks, &mut tick);
+                }
             }
         }
         tick
@@ -494,7 +539,7 @@ impl Learner {
         tick.partial = if passed { 2 } else { 1 };
         if !passed {
             self.forecast.last = None;
-            self.renewed_until = None;
+            self.renewal = None;
             self.forecast.serving.enabled = false;
         }
     }
@@ -552,23 +597,28 @@ impl Learner {
     }
 
     fn renew(&mut self, now: usize, source: usize) -> bool {
-        let Some(last) = self.forecast.last.as_ref() else {
-            return false;
-        };
+        self.renewal = self.renewal_window(now, source);
+        self.renewal.is_some()
+    }
+
+    fn renewal_window(&self, now: usize, source: usize) -> Option<Renewal> {
+        let last = self.forecast.last.as_ref()?;
         if source <= last.source
             || now + 1 - source > MAX_LEAD
             || self.adverse_at.is_some_and(|stamp| stamp >= last.source)
         {
-            return false;
+            return None;
         }
         let original_end = last.source + MAX_LEAD;
         let until = (source + MAX_LEAD).min(original_end + MAX_RENEWAL);
-        if now < until {
-            self.renewed_until = Some(until);
-            true
-        } else {
-            false
-        }
+        let first_output = (now + 1).max(original_end + 1);
+        (first_output <= until
+            && (!self.controls.probe_timing.needs_persistence()
+                || persists(last, source, first_output)))
+        .then_some(Renewal {
+            evidence: source,
+            until,
+        })
     }
 
     fn expire(&mut self, now: usize, tick: &mut Tick) {
@@ -583,8 +633,17 @@ impl Learner {
             && !adverse
             && self.validation == Validation::Clear
             && self.probe.is_none();
-        let renewed =
-            valid_candidate && deadline && self.renewed_until.is_some_and(|until| now < until);
+        let renewed = valid_candidate
+            && deadline
+            && self.renewal.is_some_and(|lease| {
+                now < lease.until
+                    && (!self.controls.probe_timing.needs_persistence()
+                        || self
+                            .forecast
+                            .last
+                            .as_ref()
+                            .is_some_and(|last| persists(last, lease.evidence, now + 1)))
+            });
         let eligible = valid_candidate && (!deadline || renewed);
         tick.renewal_used = renewed;
         let enabled = self.forecast.serving.enabled;
@@ -927,5 +986,53 @@ mod tests {
         assert!(!learner.renew(17, 11));
         learner.expire(17, &mut tick);
         assert!(!learner.forecast.serving.enabled);
+    }
+
+    #[test]
+    fn persistence_is_required_at_the_first_and_each_later_extended_output() {
+        let anchor = Model {
+            gate: [1, 0, 2],
+            banks: [Bank::ZERO; BANKS],
+            revision: 0,
+        };
+        let mut learner = Learner::with_controls(
+            &anchor,
+            Schedule::Rotate,
+            Controls {
+                expiry: Expiry::Both,
+                probe_timing: ProbeTiming::NextPersistent,
+                ..Controls::default()
+            },
+        );
+        let mut last = Forecast {
+            source: 10,
+            environment: [0.8; super::super::lifetime::H],
+            ..Default::default()
+        };
+        last.environment[7] = 0.59;
+        last.environment[8..].fill(0.5);
+        learner.forecast.last = Some(last);
+        // Output 17 is within the original deadline. Its score cannot
+        // authorize output 18, where persistence is below the threshold.
+        assert!(!learner.renew(16, 12));
+        learner.forecast.last.as_mut().unwrap().environment[7] = 0.65;
+        assert!(learner.renew(16, 12));
+        let mut tick = Tick::default();
+        learner.expire(17, &mut tick);
+        assert!(tick.renewal_used && learner.forecast.serving.enabled);
+        learner.expire(18, &mut tick);
+        assert!(!tick.renewal_used && !learner.forecast.serving.enabled);
+    }
+
+    #[test]
+    fn a_flat_low_survival_curve_cannot_support_renewal() {
+        let last = Forecast {
+            source: 10,
+            environment: [0.05; super::super::lifetime::H],
+            ..Default::default()
+        };
+        assert!(!persists(&last, 12, 18));
+        assert!(!persists(&last, 9, 18));
+        assert!(!persists(&last, 12, 23));
     }
 }

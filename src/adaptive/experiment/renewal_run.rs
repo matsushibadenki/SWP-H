@@ -1,4 +1,4 @@
-//! E17. Audit a bounded renewal against paired expiry and verification controls.
+//! Paired studies of bounded candidate renewal under delayed observations.
 use super::expiry_run::worlds;
 use super::long_run::Test;
 use super::*;
@@ -16,6 +16,11 @@ const BASELINE: Controls = Controls {
     partial: PartialCheck::Off,
     probe_timing: ProbeTiming::LegacyNext,
 };
+const RENEW: Controls = Controls {
+    partial: PartialCheck::Suspicious,
+    probe_timing: ProbeTiming::NextRenewal,
+    ..BASELINE
+};
 const METHODS: [(&str, Controls); 3] = [
     ("Baseline", BASELINE),
     (
@@ -26,12 +31,23 @@ const METHODS: [(&str, Controls); 3] = [
             ..BASELINE
         },
     ),
+    ("Renew", RENEW),
+];
+const PERSISTENCE_METHODS: [(&str, Controls); 4] = [
+    ("Baseline", BASELINE),
+    ("Renew", RENEW),
     (
-        "Renew",
+        "Persistent",
         Controls {
-            partial: PartialCheck::Suspicious,
-            probe_timing: ProbeTiming::NextRenewal,
-            ..BASELINE
+            probe_timing: ProbeTiming::NextPersistent,
+            ..RENEW
+        },
+    ),
+    (
+        "Selective",
+        Controls {
+            probe_timing: ProbeTiming::NextSelective,
+            ..RENEW
         },
     ),
 ];
@@ -72,15 +88,15 @@ fn world_at<'a>(t: usize, length: usize, acute: &'a [World], stable: &'a [World;
     }
 }
 
-fn series(
+fn series<const N: usize>(
     seed: usize,
-    length: usize,
-    delay: usize,
-    noise: Noise,
+    condition: (usize, usize, Noise),
+    methods: [(&str, Controls); N],
     backend: &mut Backend,
     steps: &mut impl Write,
     timing: &mut impl Write,
 ) -> io::Result<()> {
+    let (length, delay, noise) = condition;
     let (anchor, base, _) = setup(seed, Case::Stable);
     let (acute, stable) = worlds(&base, seed);
     let test = Test::new(&anchor, &mut Rng(seed as u64 + 60_000_000));
@@ -90,9 +106,9 @@ fn series(
     let mut holdout_burst_rng = Rng(seed as u64 + 100_000_000);
     let mut train_burst = None;
     let mut audit_burst = None;
-    let mut learners = METHODS.map(|(_, c)| Learner::with_controls(&anchor, Schedule::Rotate, c));
+    let mut learners = methods.map(|(_, c)| Learner::with_controls(&anchor, Schedule::Rotate, c));
     let mut pending = VecDeque::new();
-    let mut elapsed = [0u64; METHODS.len()];
+    let mut elapsed = [0u64; N];
 
     for t in 0..acute.len() {
         let world = world_at(t, length, &acute, &stable);
@@ -120,9 +136,9 @@ fn series(
             ))
         });
         let frozen = test.mse(world, &anchor);
-        let mut outcomes = [const { None }; METHODS.len()];
-        for offset in 0..METHODS.len() {
-            let j = (offset + t + seed) % METHODS.len();
+        let mut outcomes = [const { None }; N];
+        for offset in 0..N {
+            let j = (offset + t + seed) % N;
             let learner = &mut learners[j];
             let on = learner.forecast.serving.enabled;
             let mse = test.mse(world, learner.forecast.deployed(&anchor));
@@ -189,12 +205,27 @@ fn series(
 }
 
 pub fn run(out: &Path, backend: &mut Backend, pilot: bool) -> io::Result<()> {
+    let seeds = if pilot { 28000..28008 } else { 29000..29032 };
+    run_study(out, backend, METHODS, seeds)
+}
+
+pub fn run_persistence(out: &Path, backend: &mut Backend, pilot: bool) -> io::Result<()> {
+    let seeds = if pilot { 31000..31008 } else { 32000..32032 };
+    run_study(out, backend, PERSISTENCE_METHODS, seeds)
+}
+
+fn run_study<const N: usize>(
+    out: &Path,
+    backend: &mut Backend,
+    methods: [(&str, Controls); N],
+    seeds: std::ops::Range<usize>,
+) -> io::Result<()> {
     fs::create_dir_all(out)?;
     let mut steps = io::BufWriter::new(fs::File::create(out.join("steps.csv"))?);
     let mut timing = io::BufWriter::new(fs::File::create(out.join("timing.csv"))?);
     write!(steps, "seed,length,delay,noise,t,delivered,frozen")?;
     write!(timing, "seed,length,delay,noise")?;
-    for (name, _) in METHODS {
+    for (name, _) in methods {
         for field in [
             "mse",
             "on",
@@ -218,7 +249,7 @@ pub fn run(out: &Path, backend: &mut Backend, pilot: bool) -> io::Result<()> {
     writeln!(timing)?;
     let (anchor, base, _) = setup(27999, Case::Stable);
     let block = Block::new(&base, &mut Rng(42));
-    for (_, controls) in METHODS {
+    for (_, controls) in methods {
         let mut learner = Learner::with_controls(&anchor, Schedule::Rotate, controls);
         for t in 0..24 {
             learner.advance_with_holdout(
@@ -233,8 +264,15 @@ pub fn run(out: &Path, backend: &mut Backend, pilot: bool) -> io::Result<()> {
     for length in [14, 20, 32] {
         for delay in [1, 3, 6] {
             for noise in [Noise::Independent, Noise::Shared] {
-                for seed in if pilot { 28000..28008 } else { 29000..29032 } {
-                    series(seed, length, delay, noise, backend, &mut steps, &mut timing)?;
+                for seed in seeds.clone() {
+                    series(
+                        seed,
+                        (length, delay, noise),
+                        methods,
+                        backend,
+                        &mut steps,
+                        &mut timing,
+                    )?;
                 }
                 eprintln!("Completed {length} {delay} {noise:?}");
             }

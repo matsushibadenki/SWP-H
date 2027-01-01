@@ -6,6 +6,18 @@
 
 The CPU experiment holds a delayed input in memory, predicts a healthy readout, and uses prediction errors to select one of 64 weight matrices. A low-rank edit must improve validation error while preserving a specified input subspace. The original weights remain available for rollback. A separate delayed XOR task tests a circuit written directly from a specification.
 
+## Forecasting persistence before renewal
+
+E18 tests whether a candidate supported by a reserved sample is likely to remain useful at its next eligible output. Screening before verification cut checks from 1,352 to 430 and raised recoveries from 1,004 to 1,056 of 2,304 stable periods compared with E17-style renewal. The baseline without extra verification recovered in 1,068 periods and recovered sooner after observations arrived. It remains the reference policy. [Study and results](docs/persistence.md)
+
+```sh
+cargo run --release --offline --bin persistence -- cpu
+python -m swph.renewal_report runs/persistence-cpu --persistence
+# Optional on macOS with Metal
+cargo run --release --offline --features metal --bin persistence -- metal
+python -m swph.renewal_report runs/persistence-cpu --persistence --metal runs/persistence-metal
+```
+
 ## Renewing a candidate's expiry
 
 E17 tests a two-window expiry extension for the same candidate when a later, independent verification sample supports it. Across 18 conditions, renewal raised recovery from 1,004 to 1,024 of 2,304 stable periods versus verification alone. The baseline without verification recovered in 1,070 periods. Of 446 output windows enabled by renewal, 197 had higher MSE than the initial model. [Study and results](docs/renewal.md)
