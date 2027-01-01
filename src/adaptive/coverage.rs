@@ -122,9 +122,12 @@ pub(super) enum BatchPriority {
     AgeGap,
     Disagreement,
     Conditional,
+    CommonRates,
+    Common,
 }
 
 pub(super) const MAX_BATCH: usize = 3;
+const MATCHED_BANKS: usize = 8;
 const SHORT_DEADLINE: u8 = 1;
 const AGE_GAP: u8 = 2;
 const DISAGREEMENT: u8 = 4;
@@ -137,8 +140,12 @@ impl BatchPriority {
             Self::Deadline => signals & SHORT_DEADLINE != 0,
             Self::AgeGap => signals & AGE_GAP != 0,
             Self::Disagreement => signals & DISAGREEMENT != 0,
-            Self::Conditional => signals.count_ones() >= 2,
+            Self::Conditional | Self::CommonRates | Self::Common => signals.count_ones() >= 2,
         }
+    }
+
+    fn uses_common_banks(self) -> bool {
+        matches!(self, Self::CommonRates | Self::Common)
     }
 }
 
@@ -185,6 +192,8 @@ pub(super) struct BatchTick {
     pub decision: Decision,
     pub choice: bool,
     pub signals: u8,
+    pub oldest_eligible: Option<usize>,
+    pub shared_scans: usize,
 }
 
 #[derive(Clone, Copy, Default, PartialEq)]
@@ -222,6 +231,38 @@ struct Snapshot {
     slope: Matrix,
     present: u8,
     source: usize,
+}
+
+#[derive(Clone, Copy, Default)]
+struct BatchEvidence {
+    summary: MonitorSummary,
+    common: [Option<Snapshot>; MATCHED_BANKS],
+}
+
+fn matched_change(earlier: &BatchEvidence, later: &BatchEvidence) -> bool {
+    let mut compared = 0;
+    let mut changed = 0;
+    for (older, newer) in earlier.common.iter().zip(&later.common) {
+        if let Some((old, new)) = (*older).zip(*newer) {
+            let common_states = old.present & new.present;
+            if common_states.count_ones() >= 2 {
+                compared += 1;
+                let (energy, centered, _) = difference(&new.slope, &old, common_states);
+                changed += usize::from(energy > 0.015 && centered > 0.009);
+            }
+        }
+    }
+    compared >= 4 && changed >= 2
+}
+
+fn take_banks(mut mask: u64, count: usize) -> u64 {
+    let mut result = 0;
+    for _ in 0..count {
+        let bit = 1u64.checked_shl(mask.trailing_zeros()).unwrap_or(0);
+        result |= bit;
+        mask ^= bit;
+    }
+    result
 }
 
 #[derive(Clone, Copy)]
@@ -300,6 +341,18 @@ impl Monitor {
         options: Option<(&Model, Controls)>,
     ) -> Observation {
         let scanned = schedule.banks(self.packets);
+        self.observe_on(schedule, scanned, anchor, source, edit, options)
+    }
+
+    fn observe_on(
+        &mut self,
+        schedule: Schedule,
+        scanned: u64,
+        anchor: &Model,
+        source: usize,
+        edit: &[Reading],
+        options: Option<(&Model, Controls)>,
+    ) -> Observation {
         self.packets += 1;
         if scanned == 0 {
             return Observation::default();
@@ -507,7 +560,7 @@ impl Learner {
             return tick;
         };
         self.last_delivery = Some(now);
-        let (observation, source_gap) = self.observe_packet(anchor, source, edit);
+        let (observation, source_gap) = self.observe_packet(anchor, source, edit, None);
         let ready = self.ready(now, source);
         // Reserve room for a possible check before training the first
         // candidate after a gap, if packets are stale enough for that policy.
@@ -618,6 +671,8 @@ impl Learner {
                 decision: tick.decision,
                 choice: false,
                 signals: 0,
+                oldest_eligible: None,
+                shared_scans: 0,
             };
         }
         assert!(packets.len() <= MAX_BATCH);
@@ -629,10 +684,33 @@ impl Learner {
         let mut first_after_gap = None;
         let mut detected = false;
         let mut scanned = 0;
-        let mut summaries = [MonitorSummary::default(); MAX_BATCH];
-        for (&(source, edit, _), summary) in packets.iter().zip(&mut summaries) {
-            let (observation, source_gap) = self.observe_packet(anchor, source, edit);
-            *summary = (&observation).into();
+        let common = if order.uses_common_banks() {
+            let first = self.schedule.banks(self.monitor.packets);
+            let half = if (self.monitor.packets / 4).is_multiple_of(2) {
+                0xffff_ffff
+            } else {
+                0xffff_ffff_0000_0000
+            };
+            take_banks(first & half, MATCHED_BANKS)
+        } else {
+            0
+        };
+        let mut evidence = [BatchEvidence::default(); MAX_BATCH];
+        for (&(source, edit, _), evidence) in packets.iter().zip(&mut evidence) {
+            let mask = (common != 0).then(|| {
+                let rotating = self.schedule.banks(self.monitor.packets);
+                common | take_banks(rotating & !common, MATCHED_BANKS)
+            });
+            let (observation, source_gap) = self.observe_packet(anchor, source, edit, mask);
+            evidence.summary = (&observation).into();
+            if mask.is_some() {
+                for (bank, snapshot) in (0..BANKS)
+                    .filter(|&bank| common & (1 << bank) != 0)
+                    .zip(&mut evidence.common)
+                {
+                    *snapshot = self.monitor.previous[bank];
+                }
+            }
             if source_gap {
                 first_after_gap = Some(source);
             }
@@ -651,13 +729,18 @@ impl Learner {
         let mut eligible_packets = packets
             .iter()
             .copied()
-            .zip(summaries)
+            .zip(evidence)
             .filter(|(p, _)| eligible(p.0));
         let oldest = eligible_packets.next();
         let newest = eligible_packets.next_back();
         let alternatives = oldest.zip(newest);
         let signals = alternatives.map_or(0, |((older, old), (newer, new))| {
-            ranking_signals(now, (older.0, old), (newer.0, new))
+            let signals = ranking_signals(now, (older.0, old.summary), (newer.0, new.summary));
+            if matches!(order, BatchPriority::Common) {
+                (signals & !DISAGREEMENT) | (u8::from(matched_change(&old, &new)) * DISAGREEMENT)
+            } else {
+                signals
+            }
         });
         let selected = if order.prefers_newest(signals) {
             newest.or(oldest)
@@ -673,12 +756,17 @@ impl Learner {
                 (None, self.forecast.advance(now, None, backend))
             };
         self.expire(now, &mut Tick::default());
+        let oldest_eligible = alternatives
+            .filter(|_| trained_source.is_some())
+            .map(|((older, _), _)| older.0);
         BatchTick {
             trained_source,
             scanned,
             decision,
-            choice: alternatives.is_some() && trained_source.is_some(),
+            choice: oldest_eligible.is_some(),
             signals,
+            oldest_eligible,
+            shared_scans: common.count_ones() as usize * packets.len(),
         }
     }
 
@@ -687,12 +775,17 @@ impl Learner {
         anchor: &Model,
         source: usize,
         edit: &[Reading],
+        scanned: Option<u64>,
     ) -> (Observation, bool) {
         let previous = self.last_source.replace(source);
         let options = Some((&self.forecast.staging.active, self.controls));
-        let observation = self
-            .monitor
-            .observe(self.schedule, anchor, source, edit, options);
+        let observation = if let Some(scanned) = scanned {
+            self.monitor
+                .observe_on(self.schedule, scanned, anchor, source, edit, options)
+        } else {
+            self.monitor
+                .observe(self.schedule, anchor, source, edit, options)
+        };
         if observation.adverse {
             self.adverse_at = Some(source);
         }
@@ -1259,6 +1352,28 @@ mod tests {
         assert!(BatchPriority::Conditional.prefers_newest(deadline_and_gap));
         assert!(BatchPriority::Conditional.prefers_newest(gap_and_disagreement));
         assert!(!BatchPriority::Conditional.prefers_newest(unconfirmed_gap));
+    }
+
+    #[test]
+    fn same_bank_match_distinguishes_state_dependent_change_from_shared_direction() {
+        let snapshot = |slope, source| {
+            Some(Snapshot {
+                slope,
+                source,
+                present: 15,
+            })
+        };
+        let older = BatchEvidence {
+            common: [snapshot([[0.; 4]; 4], 7); MATCHED_BANKS],
+            ..BatchEvidence::default()
+        };
+        let mut newer = BatchEvidence {
+            common: [snapshot([[0.5; 4]; 4], 8); MATCHED_BANKS],
+            ..BatchEvidence::default()
+        };
+        assert!(!matched_change(&older, &newer));
+        newer.common[0..2].fill(snapshot([[0.5; 4], [-0.5; 4], [0.5; 4], [-0.5; 4]], 8));
+        assert!(matched_change(&older, &newer));
     }
 
     #[test]
