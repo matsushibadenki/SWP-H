@@ -27,14 +27,14 @@ def interval(delta):
     return [delta.mean(), lo, hi]
 
 
-def timing(path):
+def timing(path, seeds=SEEDS):
     with path.open() as stream:
         reader = csv.reader(stream)
         next(reader)
         result = {}
         for gap, delay in product(GAPS, DELAYS):
             times = []
-            for seed in SEEDS:
+            for seed in seeds:
                 s, g, d, *values = next(reader)
                 assert (int(s), int(g), int(d)) == (seed, gap, delay)
                 times.append([int(v) / WINDOWS / 1000 for v in values])
@@ -43,21 +43,30 @@ def timing(path):
     return result
 
 
-def read_cell(reader, gap, delay):
-    data = np.empty((len(SEEDS), WINDOWS, len(METHODS), 11))
-    arrivals = np.zeros((len(SEEDS), WINDOWS), dtype=bool)
-    frozen = np.empty((len(SEEDS), WINDOWS))
-    for i, seed in enumerate(SEEDS):
+def fixed_start(seed, cycle):
+    return START
+
+
+def read_cell(
+    reader, gap, delay, seeds=SEEDS, methods=METHODS, fields=11, start_at=fixed_start
+):
+    data = np.empty((len(seeds), WINDOWS, len(methods), fields))
+    arrivals = np.zeros((len(seeds), WINDOWS), dtype=bool)
+    frozen = np.empty((len(seeds), WINDOWS))
+    for i, seed in enumerate(seeds):
         for t in range(WINDOWS):
             s, g, d, tick, n, stable, arrived, loss, *values = next(reader)
             assert (int(s), int(g), int(d), int(tick)) == (seed, gap, delay, t)
             assert int(n) == stable_length(seed, t // CYCLE)
-            assert (stable == "1") == (START <= t % CYCLE < START + int(n))
-            expected = t >= delay and not START <= (t - delay) % CYCLE < START + gap
+            start = start_at(seed, t // CYCLE)
+            assert (stable == "1") == (start <= t % CYCLE < start + int(n))
+            source = t - delay
+            start = start_at(seed, source // CYCLE)
+            expected = source >= 0 and not start <= source % CYCLE < start + gap
             assert (arrived == "1") == expected
             arrivals[i, t] = expected
             frozen[i, t] = float(loss)
-            data[i, t] = np.asarray(values, dtype=float).reshape(len(METHODS), 11)
+            data[i, t] = np.asarray(values, dtype=float).reshape(len(methods), fields)
     return data, arrivals, frozen
 
 
@@ -65,24 +74,24 @@ def stable_length(seed, cycle):
     return 16 if (seed + cycle) % 2 == 0 else 28
 
 
-def evaluate_recovery(mse, arrivals, delay):
+def evaluate_recovery(mse, arrivals, delay, seeds=SEEDS, start_at=fixed_start):
     """Return per-seed rates and loss before/after the first 3 deliveries."""
-    shape = (len(METHODS), len(SEEDS), 4)
+    shape = (*mse.shape[:2], 4)
     reached = np.zeros(shape)
     ready_reached = np.zeros(shape)
     waits = np.full(shape, np.nan)
-    ready = np.zeros((len(SEEDS), 4), dtype=bool)
-    lengths = np.zeros((len(SEEDS), 4), dtype=int)
-    for i, seed in enumerate(SEEDS):
+    ready = np.zeros((len(seeds), 4), dtype=bool)
+    lengths = np.zeros((len(seeds), 4), dtype=int)
+    for i, seed in enumerate(seeds):
         for cycle in range(4):
-            start = cycle * CYCLE + START
+            start = cycle * CYCLE + start_at(seed, cycle)
             length = stable_length(seed, cycle)
             end = start + length
             lengths[i, cycle] = length
             times = np.flatnonzero(arrivals[i, start + delay : end]) + start + delay
             origin = times[2] + 1 if len(times) >= 3 else end
             ready[i, cycle] = origin <= end - 3
-            for j in range(len(METHODS)):
+            for j in range(mse.shape[0]):
                 _, hit = first_three(mse[j, i, start:end] <= 0.003)
                 reached[j, i, cycle] = hit
                 if ready[i, cycle]:

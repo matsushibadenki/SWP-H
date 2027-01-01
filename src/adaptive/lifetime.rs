@@ -169,11 +169,7 @@ pub(super) struct Deployment {
 }
 
 impl Deployment {
-    pub fn advance(&mut self, mode: Gate, now: usize, forecast: Option<&Forecast>, fresh: bool) {
-        let Some(f) = forecast else { return };
-        if self.locked || (!fresh && mode == Gate::NoExpiry) {
-            return;
-        }
+    pub(super) fn supports(&self, mode: Gate, now: usize, f: &Forecast) -> bool {
         // Decisions made after scoring window t first affect t+1.
         let lead = now + 1 - f.source;
         let curve = if mode == Gate::Duration {
@@ -181,17 +177,20 @@ impl Deployment {
         } else {
             &f.validity
         };
-        // Apply the same present-utility screen to both forecasting rules.
-        let p = if f.current {
-            curve.get(lead - 1).copied().unwrap_or(0.)
-        } else {
-            0.
-        };
         let threshold = if self.enabled { 0.5 } else { 0.60 };
-        if self.enabled && p < threshold && mode == Gate::Latched {
+        f.current && curve.get(lead - 1).is_some_and(|&p| p >= threshold)
+    }
+
+    pub fn advance(&mut self, mode: Gate, now: usize, forecast: Option<&Forecast>, fresh: bool) {
+        let Some(f) = forecast else { return };
+        if self.locked || (!fresh && mode == Gate::NoExpiry) {
+            return;
+        }
+        let supported = self.supports(mode, now, f);
+        if self.enabled && !supported && mode == Gate::Latched {
             self.locked = true;
         }
-        self.enabled = p >= threshold;
+        self.enabled = supported;
     }
 }
 

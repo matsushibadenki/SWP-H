@@ -2,7 +2,9 @@
 use super::coverage_run::{experiment, Condition};
 use super::long_run::{interfere, Test};
 use super::*;
-use crate::adaptive::coverage::{Controls, Expiry, Learner, PartialCheck, ProbeTiming, Schedule};
+use crate::adaptive::coverage::{
+    Controls, Expiry, Learner, PartialCheck, ProbeTiming, Resume, Schedule,
+};
 use std::{collections::VecDeque, time::Instant};
 
 const OFF: Controls = Controls {
@@ -11,6 +13,7 @@ const OFF: Controls = Controls {
     validation: false,
     partial: PartialCheck::Off,
     probe_timing: ProbeTiming::LegacyNext,
+    resume: Resume::Normal,
 };
 const METHODS: [(&str, Controls); 6] = [
     ("Rotate", OFF),

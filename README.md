@@ -6,6 +6,18 @@
 
 The CPU experiment holds a delayed input in memory, predicts a healthy readout, and uses prediction errors to select one of 64 weight matrices. A low-rank edit must improve validation error while preserving a specified input subspace. The original weights remain available for rollback. A separate delayed XOR task tests a circuit written directly from a specification.
 
+## Allocating deliveries after a gap
+
+E19 compares early selective regression with partial verification under the same budget. Across nine conditions with missing observations, early regression recovered in 612 of 1,152 stable periods, compared with 608 for partial verification priority and 591 for the baseline. With a fixed three-window delay, early regression shortened the mean censored wait after observations arrived from 5.074 to 4.652 windows. Its worst-16-window MSE was 0.088131, compared with 0.088321 for the baseline, with an uncertainty interval that includes zero. [Study and results](docs/resume.md)
+
+```sh
+cargo run --release --offline --bin resume -- cpu
+python -m swph.resume_report runs/resume-cpu
+# Optional on macOS with Metal
+cargo run --release --offline --features metal --bin resume -- metal
+python -m swph.resume_report runs/resume-cpu --metal runs/resume-metal
+```
+
 ## Forecasting persistence before renewal
 
 E18 tests whether a candidate supported by a reserved sample is likely to remain useful at its next eligible output. Screening before verification cut checks from 1,352 to 430 and raised recoveries from 1,004 to 1,056 of 2,304 stable periods compared with E17-style renewal. The baseline without extra verification recovered in 1,068 periods and recovered sooner after observations arrived. It remains the reference policy. [Study and results](docs/persistence.md)

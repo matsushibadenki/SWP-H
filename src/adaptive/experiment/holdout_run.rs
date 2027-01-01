@@ -1,8 +1,10 @@
-//! E16. Compare verification timing with disjoint, identically drawn rows.
+//! Paired studies of how to use observations that arrive after a gap.
 use super::expiry_run::worlds;
 use super::long_run::{interfere, Test};
 use super::*;
-use crate::adaptive::coverage::{Controls, Expiry, Learner, PartialCheck, ProbeTiming, Schedule};
+use crate::adaptive::coverage::{
+    Controls, Expiry, Learner, PartialCheck, ProbeTiming, Resume, Schedule,
+};
 use std::{collections::VecDeque, time::Instant};
 
 const CYCLE: usize = 128;
@@ -14,6 +16,7 @@ const BASELINE: Controls = Controls {
     validation: false,
     partial: PartialCheck::Off,
     probe_timing: ProbeTiming::LegacyNext,
+    resume: Resume::Normal,
 };
 const METHODS: [(&str, Controls); 5] = [
     ("Baseline", BASELINE),
@@ -50,6 +53,40 @@ const METHODS: [(&str, Controls); 5] = [
         },
     ),
 ];
+const RESUME_METHODS: [(&str, Controls); 3] = [
+    ("Baseline", BASELINE),
+    (
+        "Regress",
+        Controls {
+            resume: Resume::Regress,
+            ..BASELINE
+        },
+    ),
+    (
+        "Verify",
+        Controls {
+            resume: Resume::Verify,
+            ..BASELINE
+        },
+    ),
+];
+
+struct Study<const N: usize> {
+    methods: [(&'static str, Controls); N],
+    seeds: std::ops::Range<usize>,
+    record_resume: bool,
+}
+
+impl<const N: usize> Study<N> {
+    fn start(&self, seed: usize, cycle: usize) -> usize {
+        if self.record_resume {
+            // Vary the credit phase at which each outage begins.
+            START - 3 + (seed + cycle) % 7
+        } else {
+            START
+        }
+    }
+}
 
 fn stable_length(seed: usize, cycle: usize) -> usize {
     // Swap the order across paired seeds. Each trace contains two short and
@@ -61,10 +98,11 @@ fn stable_length(seed: usize, cycle: usize) -> usize {
     }
 }
 
-fn series(
+fn series<const N: usize>(
     seed: usize,
     gap: usize,
     delay: usize,
+    study: &Study<N>,
     backend: &mut Backend,
     steps: &mut impl Write,
     timing: &mut impl Write,
@@ -75,13 +113,15 @@ fn series(
     let mut readings = Rng(seed as u64 + 70_000_000);
     let mut noise = Rng(seed as u64 + 80_000_000);
     let mut audit_readings = Rng(seed as u64 + 90_000_000);
-    let mut learners =
-        METHODS.map(|(_, controls)| Learner::with_controls(&anchor, Schedule::Rotate, controls));
+    let mut learners = study
+        .methods
+        .map(|(_, controls)| Learner::with_controls(&anchor, Schedule::Rotate, controls));
     let mut pending = VecDeque::new();
-    let mut elapsed = [0u64; METHODS.len()];
+    let mut elapsed = [0u64; N];
     for (t, background) in acute.iter().enumerate() {
         let length = stable_length(seed, t / CYCLE);
-        let stable_now = (START..START + length).contains(&(t % CYCLE));
+        let start = study.start(seed, t / CYCLE);
+        let stable_now = (start..start + length).contains(&(t % CYCLE));
         let world = if stable_now {
             &stable[t / CYCLE]
         } else {
@@ -96,16 +136,17 @@ fn series(
         let delivered = (pending.len() > delay).then(|| pending.pop_front().unwrap());
         let packet = delivered.as_ref().and_then(|(block, audit)| {
             let source = t - delay;
-            (!(START..START + gap).contains(&(source % CYCLE))).then_some((
+            let start = study.start(seed, source / CYCLE);
+            (!(start..start + gap).contains(&(source % CYCLE))).then_some((
                 source,
                 block.edit.as_slice(),
                 block.guard.as_slice(),
                 audit.as_slice(),
             ))
         });
-        let mut results = [const { None }; METHODS.len()];
-        for offset in 0..METHODS.len() {
-            let j = (offset + t + seed) % METHODS.len();
+        let mut results = [const { None }; N];
+        for offset in 0..N {
+            let j = (offset + t + seed) % N;
             let forecaster = &learners[j].forecast;
             let on = forecaster.serving.enabled;
             let mse = test.mse(world, forecaster.deployed(&anchor));
@@ -144,6 +185,13 @@ fn series(
                 d.saved as u8,
                 tick.observation.scanned.count_ones()
             )?;
+            if study.record_resume {
+                write!(
+                    steps,
+                    ",{},{}",
+                    tick.resume_train as u8, tick.resume_compare as u8
+                )?;
+            }
         }
         writeln!(steps)?;
     }
@@ -155,12 +203,38 @@ fn series(
 }
 
 pub fn run(out: &Path, backend: &mut Backend, pilot: bool) -> io::Result<()> {
+    let seeds = if pilot { 26000..26012 } else { 27000..27032 };
+    run_study(
+        out,
+        backend,
+        Study {
+            methods: METHODS,
+            seeds,
+            record_resume: false,
+        },
+    )
+}
+
+pub fn run_resume(out: &Path, backend: &mut Backend, pilot: bool) -> io::Result<()> {
+    let seeds = if pilot { 33000..33008 } else { 34000..34032 };
+    run_study(
+        out,
+        backend,
+        Study {
+            methods: RESUME_METHODS,
+            seeds,
+            record_resume: true,
+        },
+    )
+}
+
+fn run_study<const N: usize>(out: &Path, backend: &mut Backend, study: Study<N>) -> io::Result<()> {
     fs::create_dir_all(out)?;
     let mut steps = io::BufWriter::new(fs::File::create(out.join("steps.csv"))?);
     let mut timing = io::BufWriter::new(fs::File::create(out.join("timing.csv"))?);
     write!(steps, "seed,gap,delay,t,length,stable,delivered,frozen")?;
     write!(timing, "seed,gap,delay")?;
-    for (name, _) in METHODS {
+    for (name, _) in study.methods {
         for field in [
             "mse",
             "enabled",
@@ -176,6 +250,9 @@ pub fn run(out: &Path, backend: &mut Backend, pilot: bool) -> io::Result<()> {
         ] {
             write!(steps, ",{name}_{field}")?;
         }
+        if study.record_resume {
+            write!(steps, ",{name}_resume_train,{name}_resume_compare")?;
+        }
         write!(timing, ",{name}_ns")?;
     }
     writeln!(steps)?;
@@ -183,7 +260,7 @@ pub fn run(out: &Path, backend: &mut Backend, pilot: bool) -> io::Result<()> {
     let (anchor, base, _) = setup(25999, Case::Stable);
     let block = Block::new(&base, &mut Rng(42));
     let holdout = base.draw(&mut Rng(43), HOLDOUT, false);
-    for (_, controls) in METHODS {
+    for (_, controls) in study.methods {
         let mut learner = Learner::with_controls(&anchor, Schedule::Rotate, controls);
         for t in 0..24 {
             learner.advance_with_holdout(
@@ -197,8 +274,8 @@ pub fn run(out: &Path, backend: &mut Backend, pilot: bool) -> io::Result<()> {
     }
     for gap in [0, 4, 8, 12] {
         for delay in [1, 3, 6] {
-            for seed in if pilot { 26000..26012 } else { 27000..27032 } {
-                series(seed, gap, delay, backend, &mut steps, &mut timing)?;
+            for seed in study.seeds.clone() {
+                series(seed, gap, delay, &study, backend, &mut steps, &mut timing)?;
             }
             eprintln!("Completed {gap} {delay}");
         }

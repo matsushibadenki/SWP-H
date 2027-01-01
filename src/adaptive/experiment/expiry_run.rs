@@ -3,7 +3,7 @@ use super::long_run::{interfere, Test};
 use super::switching_run::{Regime, Schedule as Generator};
 use super::*;
 use crate::adaptive::coverage::{
-    Controls, Expiry, Learner, PartialCheck, ProbeTiming, Schedule, Tick,
+    Controls, Expiry, Learner, PartialCheck, ProbeTiming, Resume, Schedule, Tick,
 };
 use std::{collections::VecDeque, time::Instant};
 
@@ -18,6 +18,7 @@ const OFF: Controls = Controls {
     validation: false,
     partial: PartialCheck::Off,
     probe_timing: ProbeTiming::LegacyNext,
+    resume: Resume::Normal,
 };
 const BOTH: Controls = Controls {
     expiry: Expiry::Both,

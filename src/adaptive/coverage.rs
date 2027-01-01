@@ -1,6 +1,6 @@
 //! E13 schedules for an equal derived monitoring budget. Bank histories are
 //! indexed by physical bank so comparisons never mix rotated groups.
-use super::lifetime::{Forecast, Forecaster};
+use super::lifetime::{Forecast, Forecaster, Gate};
 use super::switching::Decision;
 use super::*;
 
@@ -100,6 +100,15 @@ pub(super) struct Controls {
     pub validation: bool,
     pub partial: PartialCheck,
     pub probe_timing: ProbeTiming,
+    pub resume: Resume,
+}
+
+#[derive(Clone, Copy, Default, PartialEq)]
+pub(super) enum Resume {
+    #[default]
+    Normal,
+    Regress,
+    Verify,
 }
 
 #[derive(Clone, Copy, Default, PartialEq)]
@@ -336,6 +345,8 @@ pub(super) struct Tick {
     pub same_delivery: bool,
     pub renewal_granted: bool,
     pub renewal_used: bool,
+    pub resume_train: bool,
+    pub resume_compare: bool,
 }
 
 pub(super) struct Learner {
@@ -352,6 +363,7 @@ pub(super) struct Learner {
     gap_unchecked: bool,
     probe: Option<PendingProbe>,
     renewal: Option<Renewal>,
+    resume_followup: bool,
 }
 
 impl Learner {
@@ -374,6 +386,7 @@ impl Learner {
             gap_unchecked: false,
             probe: None,
             renewal: None,
+            resume_followup: false,
         }
     }
 
@@ -395,7 +408,8 @@ impl Learner {
         holdout: &[Reading],
         backend: &mut Backend,
     ) -> Tick {
-        if self.last_delivery.is_some_and(|t| now - t == DELIVERY_GAP) {
+        let since_delivery = self.last_delivery.map(|t| now - t);
+        if since_delivery == Some(DELIVERY_GAP) {
             if self.controls.validation {
                 self.validation = Validation::Prepare;
                 self.forecast.serving.enabled = false;
@@ -435,6 +449,14 @@ impl Learner {
             && can_probe
             && self.controls.probe_timing != ProbeTiming::LegacyNext;
         let available = self.credit >= 4 + usize::from(reserve);
+        let first = since_delivery.is_some_and(|n| n >= DELIVERY_GAP);
+        let followup = std::mem::take(&mut self.resume_followup) && since_delivery == Some(1);
+        let resume = self.controls.resume != Resume::Normal
+            && (first || followup)
+            && available
+            && now + 1 - source <= MAX_LEAD;
+        let compare = resume && self.can_verify(now, source);
+        let early_train = resume && (first || compare);
         let mut tick = Tick {
             observation,
             ..Tick::default()
@@ -455,6 +477,14 @@ impl Learner {
                 tick.renewal_granted = self.renew(now, source);
             }
             self.forecast.advance(now, None, backend);
+        } else if compare && self.controls.resume == Resume::Verify {
+            let (banks, _) = self.probe_banks(anchor, now, source);
+            self.credit -= 1;
+            tick.probe_charged = true;
+            tick.same_delivery = true;
+            tick.resume_compare = true;
+            self.check_probe(anchor, holdout, &banks, &mut tick);
+            self.forecast.advance(now, None, backend);
         } else if available && self.validation == Validation::Verify {
             self.credit -= 4;
             let passed = guard_supports(&self.forecast.staging.active, anchor, guard);
@@ -464,7 +494,7 @@ impl Learner {
                 self.forecast.last = None;
             }
             self.forecast.advance(now, None, backend);
-        } else if available && ready {
+        } else if available && (ready || early_train) {
             self.credit -= 4;
             if self.reset_on_resume || elapsed > 12 {
                 self.forecast.resume_training(self.monitor.changed);
@@ -477,6 +507,9 @@ impl Learner {
             self.renewal = None;
             tick.decision = self.forecast.advance(now, packet, backend);
             tick.train = true;
+            tick.resume_train = early_train;
+            tick.resume_compare = compare;
+            self.resume_followup = early_train && first && !compare;
             if self.validation == Validation::Prepare && self.forecast.serving.enabled {
                 self.validation = Validation::Verify;
             }
@@ -498,6 +531,15 @@ impl Learner {
             }
         }
         tick
+    }
+
+    fn can_verify(&self, now: usize, source: usize) -> bool {
+        self.forecast.last.as_ref().is_some_and(|last| {
+            source > last.source
+                && now + 1 - last.source <= MAX_LEAD
+                && self.adverse_at.is_none_or(|stamp| stamp < last.source)
+                && self.forecast.serving.supports(Gate::Predict, now, last)
+        })
     }
 
     fn schedule_probe(
@@ -856,6 +898,66 @@ mod tests {
         assert!(!tick.train);
         assert_eq!(learner.credit, 6);
         assert_eq!(learner.forecast.staging.active.revision, 0);
+    }
+
+    #[test]
+    fn a_fresh_candidate_competes_for_one_delivery_after_a_gap() {
+        let anchor = Model {
+            gate: [1, 0, 2],
+            banks: [Bank::ZERO; BANKS],
+            revision: 0,
+        };
+        let holdout: [_; PROBE_ROWS] = std::array::from_fn(|_| Reading {
+            input: Input {
+                tokens: [2; WIDTH],
+                x: 1.,
+            },
+            channels: [[0.5; 4]; BANKS],
+            frame: 0,
+        });
+        for (resume, candidate_source) in [
+            (Resume::Regress, 10),
+            (Resume::Verify, 10),
+            (Resume::Verify, 8),
+        ] {
+            let mut learner = Learner::with_controls(
+                &anchor,
+                Schedule::Rotate,
+                Controls {
+                    expiry: Expiry::Both,
+                    resume,
+                    ..Controls::default()
+                },
+            );
+            learner.last_delivery = Some(10);
+            learner.last_training = Some(candidate_source);
+            learner.credit = 2;
+            learner.forecast.staging.active.banks.fill(Bank {
+                offset: [[0.; 4]; 4],
+                slope: [[0.5; 4]; 4],
+            });
+            learner.forecast.last = Some(Forecast {
+                source: candidate_source,
+                current: true,
+                validity: [1.; super::super::lifetime::H],
+                ..Default::default()
+            });
+            let tick = learner.advance_with_holdout(
+                &anchor,
+                15,
+                Some((12, &[], &[])),
+                &holdout,
+                &mut Backend::default(),
+            );
+            let verify = candidate_source == 10 && resume == Resume::Verify;
+            assert_eq!(tick.resume_compare, candidate_source == 10);
+            assert_eq!(tick.resume_train, !verify);
+            assert_eq!(tick.train, !verify);
+            assert_eq!(tick.partial, if verify { 2 } else { 0 });
+            assert_eq!(learner.credit, if verify { 4 } else { 1 });
+            assert_eq!(learner.resume_followup, candidate_source == 8);
+            assert!(!tick.renewal_granted);
+        }
     }
 
     #[test]

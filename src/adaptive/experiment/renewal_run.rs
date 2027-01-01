@@ -2,7 +2,9 @@
 use super::expiry_run::worlds;
 use super::long_run::Test;
 use super::*;
-use crate::adaptive::coverage::{Controls, Expiry, Learner, PartialCheck, ProbeTiming, Schedule};
+use crate::adaptive::coverage::{
+    Controls, Expiry, Learner, PartialCheck, ProbeTiming, Resume, Schedule,
+};
 use std::{collections::VecDeque, time::Instant};
 
 const CYCLE: usize = 128;
@@ -15,6 +17,7 @@ const BASELINE: Controls = Controls {
     validation: false,
     partial: PartialCheck::Off,
     probe_timing: ProbeTiming::LegacyNext,
+    resume: Resume::Normal,
 };
 const RENEW: Controls = Controls {
     partial: PartialCheck::Suspicious,
