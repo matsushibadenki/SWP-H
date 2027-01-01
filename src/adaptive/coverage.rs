@@ -15,7 +15,7 @@ const MIN_EVIDENCE_SURVIVAL: f64 = 0.1;
 const MIN_PROBE_DELAY: usize = MAX_LEAD - 2;
 const PROBE_BANKS: usize = 8;
 const PROBE_ROWS: usize = 8;
-type Packet<'a> = (usize, &'a [Reading], &'a [Reading]);
+pub(super) type Packet<'a> = (usize, &'a [Reading], &'a [Reading]);
 
 #[derive(Clone, Copy, Default, PartialEq)]
 pub(super) enum Expiry {
@@ -210,10 +210,12 @@ fn ranking_signals(
         | (u8::from(disagree) * DISAGREEMENT)
 }
 
+#[derive(Default)]
 pub(super) struct BatchTick {
     pub trained_source: Option<usize>,
     pub scanned: usize,
     pub decision: Decision,
+    pub deployment_blocks: u8,
     pub choice: bool,
     pub signals: u8,
     pub oldest_eligible: Option<usize>,
@@ -229,22 +231,73 @@ pub(super) struct BatchFork<'a> {
     after_gap: bool,
 }
 
+struct ForkCapture<'a> {
+    onset: Option<usize>,
+    snapshot: Option<BatchFork<'a>>,
+}
+
+type Replayed = (Learner, BatchTick);
+
 impl BatchFork<'_> {
     pub fn sources(&self) -> [usize; 2] {
         self.candidates.map(|packet| packet.0)
     }
 
     pub fn branches(self, now: usize, chosen: usize, backend: &mut Backend) -> (Learner, Learner) {
+        let (alternative, (hold, _)) = self.replay(now, chosen, backend, false);
+        (alternative.unwrap().0, hold)
+    }
+
+    // Reserve the same first slot in all three paths. Its four credits cannot
+    // be carried forward by the path that chooses to leave it unused.
+    pub fn replay_reserved(
+        self,
+        now: usize,
+        chosen: usize,
+        backend: &mut Backend,
+    ) -> (Option<Replayed>, Replayed) {
+        self.replay(now, chosen, backend, true)
+    }
+
+    fn replay(
+        self,
+        now: usize,
+        chosen: usize,
+        backend: &mut Backend,
+        reserve: bool,
+    ) -> (Option<Replayed>, Replayed) {
         let [old, new] = self.candidates;
         assert!(chosen == old.0 || chosen == new.0);
-        let mut hold = self.before.clone();
+        let mut hold = self.before;
+        let alternative = if old.0 == new.0 {
+            None
+        } else {
+            let mut learner = hold.clone();
+            let packet = if chosen == old.0 { new } else { old };
+            let decision = learner.train_batch(now, packet, self.after_gap, backend);
+            let mut tick = Tick::default();
+            learner.expire(now, &mut tick);
+            Some((
+                learner,
+                BatchTick {
+                    trained_source: Some(packet.0),
+                    decision,
+                    deployment_blocks: tick.deployment_blocks,
+                    ..BatchTick::default()
+                },
+            ))
+        };
+        if reserve {
+            hold.credit -= 4;
+        }
         hold.forecast.advance(now, None, backend);
-        hold.expire(now, &mut Tick::default());
-        let mut alternative = self.before;
-        let packet = if chosen == old.0 { new } else { old };
-        alternative.train_batch(now, packet, self.after_gap, backend);
-        alternative.expire(now, &mut Tick::default());
-        (alternative, hold)
+        let mut tick = Tick::default();
+        hold.expire(now, &mut tick);
+        let abstained = BatchTick {
+            deployment_blocks: tick.deployment_blocks,
+            ..BatchTick::default()
+        };
+        (alternative, (hold, abstained))
     }
 }
 
@@ -521,6 +574,9 @@ pub(super) struct Tick {
     pub expired: bool,
     pub expire_deadline: bool,
     pub expire_adverse: bool,
+    // Low bits, in order: absent, deadline, adverse, no current gain,
+    // below forecast threshold, and pending validation.
+    pub deployment_blocks: u8,
     pub partial: u8, // 1 = attempted and rejected, 2 = passed
     pub probe_reserved: bool,
     pub probe_charged: bool,
@@ -594,6 +650,18 @@ impl Learner {
         packet: Option<Packet<'_>>,
         holdout: &[Reading],
         backend: &mut Backend,
+    ) -> Tick {
+        self.advance_sample(anchor, now, packet, holdout, backend, None)
+    }
+
+    fn advance_sample<'a>(
+        &mut self,
+        anchor: &Model,
+        now: usize,
+        packet: Option<Packet<'a>>,
+        holdout: &[Reading],
+        backend: &mut Backend,
+        capture: Option<&mut ForkCapture<'a>>,
     ) -> Tick {
         let since_delivery = self.last_delivery.map(|t| now - t);
         if since_delivery == Some(DELIVERY_GAP) {
@@ -679,6 +747,14 @@ impl Learner {
             }
             self.forecast.advance(now, None, backend);
         } else if available && (ready || early_train) {
+            if let Some(capture) = capture.filter(|c| c.onset.is_some_and(|s| source >= s)) {
+                let packet = (source, edit, guard);
+                capture.snapshot = Some(BatchFork {
+                    before: self.clone(),
+                    candidates: [packet; 2],
+                    after_gap: first,
+                });
+            }
             tick.decision = self.train(now, (source, edit, guard), backend);
             tick.train = true;
             tick.resume_train = early_train;
@@ -727,9 +803,25 @@ impl Learner {
         order: BatchPriority,
         backend: &mut Backend,
     ) -> (BatchTick, Option<BatchFork<'a>>) {
-        let mut fork = None;
-        let tick = self.advance_batch_inner(anchor, now, packets, order, backend, Some(&mut fork));
-        (tick, fork)
+        self.capture_batch(anchor, now, packets, order, backend, None)
+    }
+
+    pub fn capture_batch<'a>(
+        &mut self,
+        anchor: &Model,
+        now: usize,
+        packets: &[Packet<'a>],
+        order: BatchPriority,
+        backend: &mut Backend,
+        onset: Option<usize>,
+    ) -> (BatchTick, Option<BatchFork<'a>>) {
+        let mut capture = ForkCapture {
+            onset,
+            snapshot: None,
+        };
+        let tick =
+            self.advance_batch_inner(anchor, now, packets, order, backend, Some(&mut capture));
+        (tick, capture.snapshot)
     }
 
     fn advance_batch_inner<'a>(
@@ -739,15 +831,16 @@ impl Learner {
         packets: &[Packet<'a>],
         order: BatchPriority,
         backend: &mut Backend,
-        fork: Option<&mut Option<BatchFork<'a>>>,
+        capture: Option<&mut ForkCapture<'a>>,
     ) -> BatchTick {
         if packets.len() <= 1 {
             let packet = packets.first().copied();
-            let tick = self.advance(anchor, now, packet, backend);
+            let tick = self.advance_sample(anchor, now, packet, &[], backend, capture);
             return BatchTick {
                 trained_source: packet.filter(|_| tick.train).map(|p| p.0),
                 scanned: tick.observation.scanned.count_ones() as usize,
                 decision: tick.decision,
+                deployment_blocks: tick.deployment_blocks,
                 choice: false,
                 signals: 0,
                 oldest_eligible: None,
@@ -843,8 +936,16 @@ impl Learner {
         let after_gap = first_after_gap.is_some();
         let (trained_source, decision) =
             if let Some((packet, _)) = selected.filter(|_| self.credit >= 4) {
-                if let Some((target, ((older, _), (newer, _)))) = fork.zip(alternatives) {
-                    *target = Some(BatchFork {
+                if let Some((target, ((older, _), (newer, _)))) =
+                    capture
+                        .zip(alternatives)
+                        .filter(|(target, ((old, _), (new, _)))| {
+                            target
+                                .onset
+                                .is_none_or(|onset| old.0 < onset && onset <= new.0)
+                        })
+                {
+                    target.snapshot = Some(BatchFork {
                         before: self.clone(),
                         candidates: [older, newer],
                         after_gap,
@@ -858,7 +959,8 @@ impl Learner {
                 self.reset_on_resume |= selected.is_none() || detected;
                 (None, self.forecast.advance(now, None, backend))
             };
-        self.expire(now, &mut Tick::default());
+        let mut tick = Tick::default();
+        self.expire(now, &mut tick);
         let oldest_eligible = alternatives
             .filter(|_| trained_source.is_some())
             .map(|((older, _), _)| older.0);
@@ -866,6 +968,7 @@ impl Learner {
             trained_source,
             scanned,
             decision,
+            deployment_blocks: tick.deployment_blocks,
             choice: oldest_eligible.is_some(),
             signals,
             oldest_eligible,
@@ -873,6 +976,10 @@ impl Learner {
             candidate_next: retention.candidate_next && oldest_eligible.is_some(),
             older_after_next: retention.older_after_next && oldest_eligible.is_some(),
         }
+    }
+
+    pub fn credit(&self) -> usize {
+        self.credit
     }
 
     fn train_batch(
@@ -1100,6 +1207,18 @@ impl Learner {
         tick.expire_adverse = enabled && adverse;
         tick.expired = enabled && !eligible;
         self.forecast.serving.enabled = (enabled || renewed) && eligible;
+        if !self.forecast.serving.enabled {
+            // Record all active gates. A prediction failure can coincide with
+            // a hard deadline or a newer observation invalidating the source.
+            let absent = self.forecast.last.is_none();
+            let current = self.forecast.last.as_ref().is_some_and(|last| last.current);
+            tick.deployment_blocks = u8::from(absent)
+                | (u8::from(deadline && !renewed) << 1)
+                | (u8::from(adverse) << 2)
+                | (u8::from(!absent && !current) << 3)
+                | (u8::from(current && !enabled && !renewed) << 4)
+                | (u8::from(self.validation != Validation::Clear || self.probe.is_some()) << 5);
+        }
     }
 }
 
@@ -1589,6 +1708,68 @@ mod tests {
         assert_eq!(live.credit, regular.credit);
         assert_eq!(alternate.credit, live.credit);
         assert_eq!(hold.credit, live.credit + 4);
+    }
+
+    #[test]
+    fn a_single_delivery_replay_reserves_the_same_slot_for_hold() {
+        let anchor = Model {
+            gate: [1, 0, 2],
+            banks: [Bank::ZERO; BANKS],
+            revision: 0,
+        };
+        let mut live = Learner::with_controls(
+            &anchor,
+            Schedule::Rotate,
+            Controls {
+                expiry: Expiry::Both,
+                resume: Resume::Source,
+                ..Controls::default()
+            },
+        );
+        live.credit = 4;
+        live.forecast.serving.enabled = true;
+        let mut backend = Backend::default();
+        let (tick, fork) = live.capture_batch(
+            &anchor,
+            13,
+            &[(10, &[], &[])],
+            BatchPriority::Retain,
+            &mut backend,
+            Some(10),
+        );
+        assert_eq!(tick.trained_source, Some(10));
+        assert_eq!(tick.deployment_blocks, 8); // no current gain
+        let fork = fork.unwrap();
+        assert_eq!(fork.sources(), [10, 10]);
+        let (alternate, (hold, held_tick)) = fork.replay_reserved(13, 10, &mut backend);
+        assert!(alternate.is_none());
+        assert_eq!(held_tick.deployment_blocks, 1); // no candidate
+        assert_eq!(live.credit(), hold.credit());
+        assert_eq!(hold.last_training, None);
+    }
+
+    #[test]
+    fn deployment_reports_concurrent_blockers_even_if_the_prediction_has_failed() {
+        let anchor = Model {
+            gate: [1, 0, 2],
+            banks: [Bank::ZERO; BANKS],
+            revision: 0,
+        };
+        let controls = Controls {
+            expiry: Expiry::Both,
+            ..Controls::default()
+        };
+        let mut learner = Learner::with_controls(&anchor, Schedule::Rotate, controls);
+        learner.adverse_at = Some(12);
+        learner.forecast.last = Some(Forecast {
+            source: 11,
+            current: true,
+            ..Forecast::default()
+        });
+        let mut tick = Tick::default();
+        learner.expire(18, &mut tick);
+        assert_eq!(tick.deployment_blocks, 2 | 4 | 16);
+        assert!(!tick.expired);
     }
 
     #[test]

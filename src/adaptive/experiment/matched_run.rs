@@ -3,10 +3,14 @@ use super::expiry_run::worlds;
 use super::gap_run::{Delay, Outage, CYCLE, OUTAGES};
 use super::holdout_run::{stable_length, varied_start, BASELINE};
 use super::long_run::Test;
-use super::renewal_run::{burst, corrupt};
+use super::renewal_run::{burst, corrupt, Burst};
 use super::*;
-use crate::adaptive::coverage::{BatchPriority, Controls, Learner, Resume, Schedule, MAX_BATCH};
+use crate::adaptive::coverage::{
+    BatchPriority, Controls, Learner, Packet, Resume, Schedule, MAX_BATCH,
+};
 use std::{collections::VecDeque, time::Instant};
+
+pub mod followup;
 
 const PRELUDE: usize = 8;
 const LAST_FORK_HORIZON: usize = 4;
@@ -101,6 +105,98 @@ fn world_at<'a>(
     }
 }
 
+struct Scene {
+    anchor: Model,
+    acute: Vec<World>,
+    stable: [World; 4],
+    precursor: [World; 4],
+    test: Test,
+}
+
+impl Scene {
+    fn new(seed: usize) -> Self {
+        let (anchor, base, _) = setup(seed, Case::Stable);
+        let (acute, stable) = worlds(&base, seed);
+        let mut change_rng = Rng(seed as u64 + 110_000_000);
+        let precursor = stable.clone().map(|mut world| {
+            world.change(Case::Shift, &change_rng.banks()[..24], &mut change_rng);
+            world
+        });
+        let test = Test::new(&anchor, &mut Rng(seed as u64 + 60_000_000));
+        Self {
+            anchor,
+            acute,
+            stable,
+            precursor,
+            test,
+        }
+    }
+
+    fn world(&self, seed: usize, condition: Condition, t: usize) -> &World {
+        world_at(
+            t,
+            seed,
+            condition.transition,
+            &self.acute,
+            &self.stable,
+            &self.precursor,
+        )
+    }
+}
+
+struct Deliveries {
+    readings: Rng,
+    noise: Rng,
+    event: Option<Burst>,
+    pending: VecDeque<(usize, usize, Block)>,
+    delivery: Vec<(usize, usize, Block)>,
+}
+
+impl Deliveries {
+    fn new(seed: usize) -> Self {
+        Self {
+            readings: Rng(seed as u64 + 70_000_000),
+            noise: Rng(seed as u64 + 80_000_000),
+            event: None,
+            pending: VecDeque::new(),
+            delivery: Vec::with_capacity(MAX_BATCH),
+        }
+    }
+
+    fn advance(&mut self, world: &World, seed: usize, condition: Condition, t: usize) {
+        let cycle = t / CYCLE;
+        let local = t % CYCLE;
+        let mut block = Block::new(world, &mut self.readings);
+        if matches!(condition.sharing, Sharing::Independent)
+            || t == 0
+            || (t + seed % 4).is_multiple_of(4)
+        {
+            self.event = burst(&mut self.noise);
+        }
+        corrupt(&mut block.edit, self.event);
+        corrupt(&mut block.guard, self.event);
+        let gap = varied_start(seed, cycle) + condition.outage.offset;
+        if !(gap..gap + condition.outage.length).contains(&local) {
+            self.pending
+                .push_back((t + condition.requested(seed, t), t, block));
+        }
+        self.delivery.clear();
+        while self.delivery.len() < MAX_BATCH
+            && self.pending.front().is_some_and(|(due, _, _)| *due <= t)
+        {
+            self.delivery.push(self.pending.pop_front().unwrap());
+        }
+    }
+
+    fn packets<'a>(&'a self, slots: &'a mut [Packet<'a>; MAX_BATCH]) -> &'a [Packet<'a>] {
+        let packets = &mut slots[..self.delivery.len()];
+        for (packet, (_, source, data)) in packets.iter_mut().zip(&self.delivery) {
+            *packet = (*source, &data.edit, &data.guard);
+        }
+        packets
+    }
+}
+
 type Csv = io::BufWriter<fs::File>;
 
 struct Logs {
@@ -122,56 +218,24 @@ fn series<const N: usize>(
         timing,
         forks,
     } = logs;
-    let (anchor, base, _) = setup(seed, Case::Stable);
-    let (acute, stable) = worlds(&base, seed);
-    let mut change_rng = Rng(seed as u64 + 110_000_000);
-    let precursor = stable.clone().map(|mut world| {
-        world.change(Case::Shift, &change_rng.banks()[..24], &mut change_rng);
-        world
-    });
-    let test = Test::new(&anchor, &mut Rng(seed as u64 + 60_000_000));
-    let mut readings = Rng(seed as u64 + 70_000_000);
-    let mut noise = Rng(seed as u64 + 80_000_000);
-    let mut event = None;
-    let mut learners = methods.map(|_| Learner::with_controls(&anchor, Schedule::Rotate, CONTROLS));
-    let mut pending = VecDeque::new();
-    let mut delivery = Vec::with_capacity(MAX_BATCH);
+    let scene = Scene::new(seed);
+    let Scene { anchor, test, .. } = &scene;
+    let mut learners = methods.map(|_| Learner::with_controls(anchor, Schedule::Rotate, CONTROLS));
+    let mut deliveries = Deliveries::new(seed);
     let mut elapsed = [0u64; N];
-    for t in 0..acute.len() {
-        let cycle = t / CYCLE;
-        let start = varied_start(seed, cycle);
-        let local = t % CYCLE;
-        let world = world_at(t, seed, condition.transition, &acute, &stable, &precursor);
-        let mut block = Block::new(world, &mut readings);
-        if matches!(condition.sharing, Sharing::Independent)
-            || t == 0
-            || (t + seed % 4).is_multiple_of(4)
-        {
-            event = burst(&mut noise);
-        }
-        corrupt(&mut block.edit, event);
-        corrupt(&mut block.guard, event);
-        let gap = start + condition.outage.offset;
-        if !(gap..gap + condition.outage.length).contains(&local) {
-            pending.push_back((t + condition.requested(seed, t), t, block));
-        }
-        delivery.clear();
-        while delivery.len() < MAX_BATCH && pending.front().is_some_and(|(due, _, _)| *due <= t) {
-            delivery.push(pending.pop_front().unwrap());
-        }
-        let mut slots: [(usize, &[Reading], &[Reading]); MAX_BATCH] = [(0, &[], &[]); MAX_BATCH];
-        let packets = &mut slots[..delivery.len()];
-        for (packet, (_, source, data)) in packets.iter_mut().zip(&delivery) {
-            *packet = (*source, &data.edit, &data.guard);
-        }
-        let frozen = test.mse(world, &anchor);
+    for t in 0..scene.acute.len() {
+        let world = scene.world(seed, condition, t);
+        deliveries.advance(world, seed, condition, t);
+        let mut slots = [(0, &[][..], &[][..]); MAX_BATCH];
+        let packets = deliveries.packets(&mut slots);
+        let frozen = test.mse(world, anchor);
         let mut results = [const { None }; N];
         for offset in 0..N {
             let j = (offset + t + seed) % N;
             let learner = &mut learners[j];
             let on = learner.forecast.serving.enabled;
             let mse = if on {
-                test.mse(world, learner.forecast.deployed(&anchor))
+                test.mse(world, learner.forecast.deployed(anchor))
             } else {
                 frozen
             };
@@ -179,12 +243,12 @@ fn series<const N: usize>(
             let order = methods[j].1;
             let (tick, fork) = if forks.is_some()
                 && matches!(order, BatchPriority::Retain)
-                && t + LAST_FORK_HORIZON < acute.len()
+                && t + LAST_FORK_HORIZON < scene.acute.len()
             {
-                learner.advance_batch_audited(&anchor, t, packets, order, backend)
+                learner.advance_batch_audited(anchor, t, packets, order, backend)
             } else {
                 (
-                    learner.advance_batch(&anchor, t, packets, order, backend),
+                    learner.advance_batch(anchor, t, packets, order, backend),
                     None,
                 )
             };
@@ -204,17 +268,10 @@ fn series<const N: usize>(
                     branches.swap(0, 1);
                 }
                 for h in 1..=LAST_FORK_HORIZON {
-                    let future = world_at(
-                        t + h,
-                        seed,
-                        condition.transition,
-                        &acute,
-                        &stable,
-                        &precursor,
-                    );
+                    let future = scene.world(seed, condition, t + h);
                     for branch in &mut branches {
                         if h != 3 {
-                            let deployed = branch.forecast.deployed(&anchor);
+                            let deployed = branch.forecast.deployed(anchor);
                             write!(
                                 out,
                                 ",{:.10},{}",
@@ -223,7 +280,7 @@ fn series<const N: usize>(
                             )?;
                         }
                         if h < LAST_FORK_HORIZON {
-                            branch.advance(&anchor, t + h, None, backend);
+                            branch.advance(anchor, t + h, None, backend);
                         }
                     }
                 }

@@ -6,6 +6,18 @@
 
 The CPU experiment holds a delayed input in memory, predicts a healthy readout, and uses prediction errors to select one of 64 weight matrices. A low-rank edit must improve validation error while preserving a specified input subspace. The original weights remain available for rollback. A separate delayed XOR task tests a circuit written directly from a specification.
 
+## Replaying deliveries after an abrupt change
+
+E26 changes the first training decision and replays the same subsequent observations under a shared budget. Adverse evidence blocked deployment in all 111 paired decisions spanning a real change. After later deliveries, starting with the newest observation reduced mean recovery wait from 3.000 to 2.200 windows compared with holding the update. The initial forecast was never deployed in these paired decisions. [Study and results](docs/replay-recovery.md)
+
+```sh
+cargo run --release --offline --bin followup -- cpu
+python -m swph.followup_report runs/followup-cpu
+# Optional on macOS with Metal
+cargo run --release --offline --features metal --bin followup -- metal
+python -m swph.followup_report runs/followup-cpu --metal runs/followup-metal
+```
+
 ## Measuring the value of an observation
 
 E25 forks the learner state after monitoring. It compares one regression using the oldest eligible observation, one using the newest, and holding the update. Across 2,428 paired decisions, the newest observation reduced mean MSE at horizons of one, two, and four windows from 0.029198 to 0.020225. In the 115 decisions spanning a real change, both regressions used the initial model at the evaluated horizons. A rule that prioritizes coverage four windows ahead cut the live recovery wait from 1.702 to 1.671 windows compared with Retain. [Study and results](docs/observation-value.md)
