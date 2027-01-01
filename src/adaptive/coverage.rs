@@ -15,6 +15,7 @@ const MIN_EVIDENCE_SURVIVAL: f64 = 0.1;
 const MIN_PROBE_DELAY: usize = MAX_LEAD - 2;
 const PROBE_BANKS: usize = 8;
 const PROBE_ROWS: usize = 8;
+type Packet<'a> = (usize, &'a [Reading], &'a [Reading]);
 
 #[derive(Clone, Copy, Default, PartialEq)]
 pub(super) enum Expiry {
@@ -111,6 +112,18 @@ pub(super) enum Resume {
     Verify,
     Source,
     Reserve,
+}
+
+#[derive(Clone, Copy)]
+pub(super) enum BatchPriority {
+    Oldest,
+    Newest,
+}
+
+pub(super) struct BatchTick {
+    pub trained_source: Option<usize>,
+    pub scanned: usize,
+    pub decision: Decision,
 }
 
 #[derive(Clone, Copy, Default, PartialEq)]
@@ -400,7 +413,7 @@ impl Learner {
         &mut self,
         anchor: &Model,
         now: usize,
-        packet: Option<(usize, &[Reading], &[Reading])>,
+        packet: Option<Packet<'_>>,
         backend: &mut Backend,
     ) -> Tick {
         self.advance_with_holdout(anchor, now, packet, &[], backend)
@@ -410,7 +423,7 @@ impl Learner {
         &mut self,
         anchor: &Model,
         now: usize,
-        packet: Option<(usize, &[Reading], &[Reading])>,
+        packet: Option<Packet<'_>>,
         holdout: &[Reading],
         backend: &mut Backend,
     ) -> Tick {
@@ -433,21 +446,8 @@ impl Learner {
             return tick;
         };
         self.last_delivery = Some(now);
-        let previous_source = self.last_source.replace(source);
-        let options = Some((&self.forecast.staging.active, self.controls));
-        let observation = self
-            .monitor
-            .observe(self.schedule, anchor, source, edit, options);
-        if observation.adverse {
-            self.adverse_at = Some(source);
-        }
-
-        self.credit = (self.credit + 3).min(8);
-        let elapsed = self.last_training.map_or(source + 1, |last| source - last);
-        let ready = self.forecast.serving.enabled
-            || now - source <= 1
-            || self.monitor.quiet >= 32
-            || elapsed >= 16;
+        let (observation, source_gap) = self.observe_packet(anchor, source, edit);
+        let ready = self.ready(now, source);
         // Reserve room for a possible check before training the first
         // candidate after a gap, if packets are stale enough for that policy.
         let selective = self.controls.probe_timing == ProbeTiming::NextSelective;
@@ -457,9 +457,7 @@ impl Learner {
             && self.controls.probe_timing != ProbeTiming::LegacyNext;
         let available = self.credit >= 4 + usize::from(reserve);
         let first = match self.controls.resume {
-            Resume::Source | Resume::Reserve => {
-                previous_source.is_some_and(|s| source - s >= DELIVERY_GAP)
-            }
+            Resume::Source | Resume::Reserve => source_gap,
             _ => since_delivery.is_some_and(|n| n >= DELIVERY_GAP),
         };
         let followup = std::mem::take(&mut self.resume_followup) && since_delivery == Some(1);
@@ -513,17 +511,7 @@ impl Learner {
             }
             self.forecast.advance(now, None, backend);
         } else if available && (ready || early_train) {
-            self.credit -= 4;
-            if self.reset_on_resume || elapsed > 12 {
-                self.forecast.resume_training(self.monitor.changed);
-            }
-            self.reset_on_resume = false;
-            self.last_training = Some(source);
-            self.monitor.changed = false;
-            // Each new candidate forecast needs its own supporting evidence,
-            // even if a candidate update happened to leave the weights intact.
-            self.renewal = None;
-            tick.decision = self.forecast.advance(now, packet, backend);
+            tick.decision = self.train(now, (source, edit, guard), backend);
             tick.train = true;
             tick.resume_train = early_train;
             tick.resume_compare = compare;
@@ -550,6 +538,114 @@ impl Learner {
             }
         }
         tick
+    }
+
+    pub fn advance_batch(
+        &mut self,
+        anchor: &Model,
+        now: usize,
+        packets: &[Packet<'_>],
+        order: BatchPriority,
+        backend: &mut Backend,
+    ) -> BatchTick {
+        if packets.len() <= 1 {
+            let packet = packets.first().copied();
+            let tick = self.advance(anchor, now, packet, backend);
+            return BatchTick {
+                trained_source: packet.filter(|_| tick.train).map(|p| p.0),
+                scanned: tick.observation.scanned.count_ones() as usize,
+                decision: tick.decision,
+            };
+        }
+        assert!(self.controls.resume == Resume::Source);
+        assert!(self.controls.partial == PartialCheck::Off && !self.controls.validation);
+        let previous_delivery = self.last_delivery.replace(now);
+        let followup = std::mem::take(&mut self.resume_followup)
+            && previous_delivery.is_some_and(|t| now - t == 1);
+        let mut first_after_gap = None;
+        let mut detected = false;
+        let mut scanned = 0;
+        for &(source, edit, _) in packets {
+            let (observation, source_gap) = self.observe_packet(anchor, source, edit);
+            if source_gap {
+                first_after_gap = Some(source);
+            }
+            scanned += observation.scanned.count_ones() as usize;
+            detected |= observation.detected != 0;
+        }
+        // Monitor every packet in order before either policy spends its one
+        // training slot. A batch spanning a gap trains only after the gap.
+        let eligible = |source| {
+            now + 1 - source <= MAX_LEAD
+                && first_after_gap.is_none_or(|first| source >= first)
+                && (self.ready(now, source)
+                    || first_after_gap.is_some()
+                    || (followup && self.can_verify(now, source)))
+        };
+        let mut eligible_packets = packets.iter().copied().filter(|p| eligible(p.0));
+        let selected = match order {
+            BatchPriority::Oldest => eligible_packets.next(),
+            BatchPriority::Newest => eligible_packets.next_back(),
+        };
+        let (trained_source, decision) = if let Some(packet) = selected.filter(|_| self.credit >= 4)
+        {
+            self.resume_followup = first_after_gap.is_some() && !self.can_verify(now, packet.0);
+            (Some(packet.0), self.train(now, packet, backend))
+        } else {
+            self.reset_on_resume |= selected.is_none() || detected;
+            (None, self.forecast.advance(now, None, backend))
+        };
+        self.expire(now, &mut Tick::default());
+        BatchTick {
+            trained_source,
+            scanned,
+            decision,
+        }
+    }
+
+    fn observe_packet(
+        &mut self,
+        anchor: &Model,
+        source: usize,
+        edit: &[Reading],
+    ) -> (Observation, bool) {
+        let previous = self.last_source.replace(source);
+        let options = Some((&self.forecast.staging.active, self.controls));
+        let observation = self
+            .monitor
+            .observe(self.schedule, anchor, source, edit, options);
+        if observation.adverse {
+            self.adverse_at = Some(source);
+        }
+        self.credit = (self.credit + 3).min(8);
+        (
+            observation,
+            previous.is_some_and(|s| source - s >= DELIVERY_GAP),
+        )
+    }
+
+    fn training_gap(&self, source: usize) -> usize {
+        self.last_training.map_or(source + 1, |last| source - last)
+    }
+
+    fn ready(&self, now: usize, source: usize) -> bool {
+        self.forecast.serving.enabled
+            || now - source <= 1
+            || self.monitor.quiet >= 32
+            || self.training_gap(source) >= 16
+    }
+
+    fn train(&mut self, now: usize, packet: Packet<'_>, backend: &mut Backend) -> Decision {
+        self.credit -= 4;
+        if self.reset_on_resume || self.training_gap(packet.0) > 12 {
+            self.forecast.resume_training(self.monitor.changed);
+        }
+        self.reset_on_resume = false;
+        self.last_training = Some(packet.0);
+        self.monitor.changed = false;
+        // New candidate forecasts need evidence specific to that candidate.
+        self.renewal = None;
+        self.forecast.advance(now, Some(packet), backend)
     }
 
     fn can_verify(&self, now: usize, source: usize) -> bool {
@@ -1017,6 +1113,46 @@ mod tests {
             assert_eq!(tick.resume_deferred, deferred);
             assert_eq!(tick.train, promoted);
             assert_eq!(learner.credit, balance + 3 - 4 * usize::from(promoted));
+        }
+    }
+
+    #[test]
+    fn a_delivery_batch_monitors_both_packets_and_trains_at_most_once() {
+        let anchor = Model {
+            gate: [1, 0, 2],
+            banks: [Bank::ZERO; BANKS],
+            revision: 0,
+        };
+        for (order, newest, expected) in [
+            (BatchPriority::Oldest, 10, 9),
+            (BatchPriority::Newest, 10, 10),
+            (BatchPriority::Oldest, 14, 14),
+        ] {
+            let mut learner = Learner::with_controls(
+                &anchor,
+                Schedule::Rotate,
+                Controls {
+                    expiry: Expiry::Both,
+                    resume: Resume::Source,
+                    ..Controls::default()
+                },
+            );
+            learner.last_source = Some(8);
+            learner.last_delivery = Some(10);
+            learner.last_training = Some(8);
+            learner.forecast.serving.enabled = true;
+            let tick = learner.advance_batch(
+                &anchor,
+                15,
+                &[(9, &[], &[]), (newest, &[], &[])],
+                order,
+                &mut Backend::default(),
+            );
+            assert_eq!(tick.trained_source, Some(expected));
+            assert_eq!(tick.scanned, 32);
+            assert_eq!(learner.credit, 2);
+            assert_eq!(learner.last_source, Some(newest));
+            assert_eq!(learner.forecast.last.unwrap().source, expected);
         }
     }
 

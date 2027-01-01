@@ -6,6 +6,18 @@
 
 The CPU experiment holds a delayed input in memory, predicts a healthy readout, and uses prediction errors to select one of 64 weight matrices. A low-rank edit must improve validation error while preserving a specified input subspace. The original weights remain available for rollback. A separate delayed XOR task tests a circuit written directly from a specification.
 
+## Choosing a regression input when deliveries coincide
+
+E21 lets two observations arrive in one window as delays fall. Both policies monitor both observations in timestamp order and have one training slot per window. They differ in whether they choose the oldest or newest eligible observation. With variable delay and outages, both recovered in 71 of 256 short stable periods. Choosing the newest reduced worst-16-window MSE from 0.084776 to 0.084618 and increased the mean wait after observations arrived from 4.026 to 4.125 windows. The histories matched at a fixed three-window delay. [Study and results](docs/batch-delivery.md)
+
+```sh
+cargo run --release --offline --bin batch -- cpu
+python -m swph.batch_report runs/batch-cpu
+# Optional on macOS with Metal
+cargo run --release --offline --features metal --bin batch -- metal
+python -m swph.batch_report runs/batch-cpu --metal runs/batch-metal
+```
+
 ## Distinguishing outages from delivery delay
 
 E20 compares post-gap regression triggered by delivery time with regression triggered by gaps in observation timestamps. With variable delay and missing observations, the timestamp rule avoided 170 early updates triggered solely by longer delivery intervals. It shortened the mean wait after observations arrived from 3.886 to 3.683 windows compared with E19's delivery-time rule. At a fixed three-window delay, both rules produced identical histories. The overall recovery-rate difference against the baseline remains uncertain. [Study and results](docs/delivery-gaps.md)

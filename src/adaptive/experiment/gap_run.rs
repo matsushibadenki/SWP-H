@@ -6,7 +6,7 @@ use super::*;
 use crate::adaptive::coverage::{Controls, Learner, Resume, Schedule};
 use std::{collections::VecDeque, time::Instant};
 
-const CYCLE: usize = 128;
+pub(super) const CYCLE: usize = 128;
 const METHODS: [(&str, Controls); 4] = [
     ("Baseline", BASELINE),
     (
@@ -33,14 +33,14 @@ const METHODS: [(&str, Controls); 4] = [
 ];
 
 #[derive(Clone, Copy, Debug)]
-enum Delay {
+pub(super) enum Delay {
     Fixed3,
     Fixed6,
     Variable,
 }
 
 impl Delay {
-    fn requested(self, seed: usize, source: usize) -> usize {
+    pub(super) fn requested(self, seed: usize, source: usize) -> usize {
         match self {
             Self::Fixed3 => 3,
             Self::Fixed6 => 6,
@@ -56,13 +56,13 @@ impl Delay {
 }
 
 #[derive(Clone, Copy)]
-struct Outage {
-    name: &'static str,
-    offset: usize,
-    length: usize,
+pub(super) struct Outage {
+    pub name: &'static str,
+    pub offset: usize,
+    pub length: usize,
 }
 
-const OUTAGES: [Outage; 5] = [
+pub(super) const OUTAGES: [Outage; 5] = [
     Outage {
         name: "None",
         offset: 0,

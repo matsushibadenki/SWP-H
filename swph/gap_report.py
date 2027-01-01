@@ -69,12 +69,12 @@ def read_cell(reader, cell, study):
     return data, frozen, sources
 
 
-def read_timing(path, study):
+def read_timing(path, study, delays=DELAYS):
     result = {}
     with path.open() as stream:
         reader = csv.reader(stream)
         next(reader)
-        for cell in product(OUTAGES, DELAYS):
+        for cell in product(OUTAGES, delays):
             times = []
             for seed in study.seeds:
                 s, outage, delay, *values = next(reader)
@@ -115,7 +115,7 @@ def evaluate_recovery(mse, sources, outage, seeds):
     ready_hit = np.zeros_like(hit)
     wait = np.full_like(hit, np.nan)
     short = np.zeros((len(seeds), 4), dtype=bool)
-    first = np.zeros_like(sources, dtype=bool)
+    first = np.zeros(sources.shape[:2], dtype=bool)
     next_three = np.zeros_like(first)
     offset, length = OUTAGES[outage]
     for i, seed in enumerate(seeds):
@@ -126,11 +126,11 @@ def evaluate_recovery(mse, sources, outage, seeds):
             target = start + offset + length
             # Track training on early deliveries even if they arrive too
             # late to affect this stable spell.
-            returned = np.flatnonzero(sources[i] >= target)
+            returned = np.nonzero(sources[i] >= target)[0]
             if len(returned):
                 first[i, returned[0]] = True
                 next_three[i, returned[1:4]] = True
-            evidence = np.flatnonzero((sources[i] >= target) & (sources[i] < end))
+            evidence = np.nonzero((sources[i] >= target) & (sources[i] < end))[0]
             if not len(evidence) or evidence[0] + 1 > end - 3:
                 continue
             for j in range(mse.shape[0]):

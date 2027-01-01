@@ -1,6 +1,7 @@
 //! A synthetic world exposes noisy delayed observations. Exact future values
 //! and the environment's masks remain private to generation and scoring.
 use super::*;
+pub mod batch_run;
 pub mod coverage_run;
 pub mod expiry_run;
 pub mod gap_run;

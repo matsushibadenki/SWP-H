@@ -1,0 +1,1206 @@
+{
+  "cells": {
+    "None-Fixed3": {
+      "methods": {
+        "Oldest": {
+          "worst16": 0.08602356276054687,
+          "recovered": 113,
+          "spells": 128,
+          "ready_recovered": 113,
+          "ready_spells": 128,
+          "ready_censored_wait": 5.6796875,
+          "short_recovered": 50,
+          "short_spells": 64,
+          "written_kib": 347.5078125,
+          "training": 3845,
+          "trained_in_batch": 0,
+          "newest_in_batch": 0,
+          "batch_training_age_sum": 0,
+          "spent": 480.625,
+          "cpu_us": 2.4572606811523436,
+          "metal_us": 47.534435974121095
+        },
+        "Newest": {
+          "worst16": 0.08602356276054687,
+          "recovered": 113,
+          "spells": 128,
+          "ready_recovered": 113,
+          "ready_spells": 128,
+          "ready_censored_wait": 5.6796875,
+          "short_recovered": 50,
+          "short_spells": 64,
+          "written_kib": 347.5078125,
+          "training": 3845,
+          "trained_in_batch": 0,
+          "newest_in_batch": 0,
+          "batch_training_age_sum": 0,
+          "spent": 480.625,
+          "cpu_us": 2.4510333862304696,
+          "metal_us": 47.68382763671875
+        }
+      },
+      "contrasts": {
+        "Newest-Oldest": {
+          "worst16": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_censored_wait": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "short_recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "written_kib": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "delivery": {
+        "packets": 16288,
+        "batches": 0,
+        "both_train": 0,
+        "different_training_sources": 0
+      }
+    },
+    "None-Variable": {
+      "methods": {
+        "Oldest": {
+          "worst16": 0.08636442953691406,
+          "recovered": 86,
+          "spells": 128,
+          "ready_recovered": 86,
+          "ready_spells": 128,
+          "ready_censored_wait": 6.5078125,
+          "short_recovered": 32,
+          "short_spells": 64,
+          "written_kib": 671.6875,
+          "training": 6633,
+          "trained_in_batch": 541,
+          "newest_in_batch": 221,
+          "batch_training_age_sum": 1653,
+          "spent": 829.125,
+          "cpu_us": 3.642036682128906,
+          "metal_us": 76.93509960937499
+        },
+        "Newest": {
+          "worst16": 0.08672194063027344,
+          "recovered": 86,
+          "spells": 128,
+          "ready_recovered": 86,
+          "ready_spells": 128,
+          "ready_censored_wait": 6.5390625,
+          "short_recovered": 32,
+          "short_spells": 64,
+          "written_kib": 663.80078125,
+          "training": 6637,
+          "trained_in_batch": 542,
+          "newest_in_batch": 542,
+          "batch_training_age_sum": 1339,
+          "spent": 829.625,
+          "cpu_us": 3.640142272949219,
+          "metal_us": 78.48644360351562
+        }
+      },
+      "contrasts": {
+        "Newest-Oldest": {
+          "worst16": [
+            0.00035751109335937495,
+            -0.00033266526601562684,
+            0.0013577728931347653
+          ],
+          "recovery_rate": [
+            0.0,
+            -0.0234375,
+            0.0234375
+          ],
+          "ready_recovery_rate": [
+            0.0,
+            -0.0234375,
+            0.0234375
+          ],
+          "ready_censored_wait": [
+            0.03125,
+            -0.1796875,
+            0.2578125
+          ],
+          "short_recovery_rate": [
+            0.0,
+            -0.046875,
+            0.046875
+          ],
+          "written_kib": [
+            -7.88671875,
+            -18.57041015625,
+            0.4417968749999943
+          ]
+        }
+      },
+      "delivery": {
+        "packets": 16256,
+        "batches": 1257,
+        "both_train": 538,
+        "different_training_sources": 317
+      }
+    },
+    "Onset4-Fixed3": {
+      "methods": {
+        "Oldest": {
+          "worst16": 0.08695963874765625,
+          "recovered": 77,
+          "spells": 128,
+          "ready_recovered": 77,
+          "ready_spells": 128,
+          "ready_censored_wait": 5.0703125,
+          "short_recovered": 13,
+          "short_spells": 64,
+          "written_kib": 346.96484375,
+          "training": 3694,
+          "trained_in_batch": 0,
+          "newest_in_batch": 0,
+          "batch_training_age_sum": 0,
+          "spent": 461.75,
+          "cpu_us": 2.325458190917969,
+          "metal_us": 46.864336364746094
+        },
+        "Newest": {
+          "worst16": 0.08695963874765625,
+          "recovered": 77,
+          "spells": 128,
+          "ready_recovered": 77,
+          "ready_spells": 128,
+          "ready_censored_wait": 5.0703125,
+          "short_recovered": 13,
+          "short_spells": 64,
+          "written_kib": 346.96484375,
+          "training": 3694,
+          "trained_in_batch": 0,
+          "newest_in_batch": 0,
+          "batch_training_age_sum": 0,
+          "spent": 461.75,
+          "cpu_us": 2.3157144775390623,
+          "metal_us": 46.60436096191407
+        }
+      },
+      "contrasts": {
+        "Newest-Oldest": {
+          "worst16": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_censored_wait": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "short_recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "written_kib": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "delivery": {
+        "packets": 15776,
+        "batches": 0,
+        "both_train": 0,
+        "different_training_sources": 0
+      }
+    },
+    "Onset4-Variable": {
+      "methods": {
+        "Oldest": {
+          "worst16": 0.08655390403203125,
+          "recovered": 78,
+          "spells": 128,
+          "ready_recovered": 78,
+          "ready_spells": 128,
+          "ready_censored_wait": 4.546875,
+          "short_recovered": 27,
+          "short_spells": 64,
+          "written_kib": 665.16015625,
+          "training": 6326,
+          "trained_in_batch": 499,
+          "newest_in_batch": 224,
+          "batch_training_age_sum": 1488,
+          "spent": 790.75,
+          "cpu_us": 3.499302612304687,
+          "metal_us": 73.70742736816408
+        },
+        "Newest": {
+          "worst16": 0.08642510354687499,
+          "recovered": 78,
+          "spells": 128,
+          "ready_recovered": 78,
+          "ready_spells": 128,
+          "ready_censored_wait": 4.59375,
+          "short_recovered": 27,
+          "short_spells": 64,
+          "written_kib": 660.734375,
+          "training": 6333,
+          "trained_in_batch": 502,
+          "newest_in_batch": 502,
+          "batch_training_age_sum": 1227,
+          "spent": 791.625,
+          "cpu_us": 3.489827087402344,
+          "metal_us": 75.5971760864258
+        }
+      },
+      "contrasts": {
+        "Newest-Oldest": {
+          "worst16": [
+            -0.0001288004851562499,
+            -0.0003864014554687497,
+            0.0
+          ],
+          "recovery_rate": [
+            0.0,
+            -0.0234375,
+            0.0234375
+          ],
+          "ready_recovery_rate": [
+            0.0,
+            -0.0234375,
+            0.0234375
+          ],
+          "ready_censored_wait": [
+            0.046875,
+            -0.09375,
+            0.1640625
+          ],
+          "short_recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "written_kib": [
+            -4.42578125,
+            -15.074902343749999,
+            3.6018554687499957
+          ]
+        }
+      },
+      "delivery": {
+        "packets": 15744,
+        "batches": 1196,
+        "both_train": 497,
+        "different_training_sources": 273
+      }
+    },
+    "Onset8-Fixed3": {
+      "methods": {
+        "Oldest": {
+          "worst16": 0.08468315797128906,
+          "recovered": 66,
+          "spells": 128,
+          "ready_recovered": 61,
+          "ready_spells": 64,
+          "ready_censored_wait": 6.3125,
+          "short_recovered": 5,
+          "short_spells": 64,
+          "written_kib": 316.4453125,
+          "training": 3025,
+          "trained_in_batch": 0,
+          "newest_in_batch": 0,
+          "batch_training_age_sum": 0,
+          "spent": 378.125,
+          "cpu_us": 2.074947998046875,
+          "metal_us": 38.89571624755859
+        },
+        "Newest": {
+          "worst16": 0.08468315797128906,
+          "recovered": 66,
+          "spells": 128,
+          "ready_recovered": 61,
+          "ready_spells": 64,
+          "ready_censored_wait": 6.3125,
+          "short_recovered": 5,
+          "short_spells": 64,
+          "written_kib": 316.4453125,
+          "training": 3025,
+          "trained_in_batch": 0,
+          "newest_in_batch": 0,
+          "batch_training_age_sum": 0,
+          "spent": 378.125,
+          "cpu_us": 2.070595336914063,
+          "metal_us": 38.78630670166015
+        }
+      },
+      "contrasts": {
+        "Newest-Oldest": {
+          "worst16": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_censored_wait": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "short_recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "written_kib": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "delivery": {
+        "packets": 15264,
+        "batches": 0,
+        "both_train": 0,
+        "different_training_sources": 0
+      }
+    },
+    "Onset8-Variable": {
+      "methods": {
+        "Oldest": {
+          "worst16": 0.08609314518203125,
+          "recovered": 56,
+          "spells": 128,
+          "ready_recovered": 54,
+          "ready_spells": 96,
+          "ready_censored_wait": 4.875,
+          "short_recovered": 19,
+          "short_spells": 64,
+          "written_kib": 651.80859375,
+          "training": 5977,
+          "trained_in_batch": 438,
+          "newest_in_batch": 216,
+          "batch_training_age_sum": 1273,
+          "spent": 747.125,
+          "cpu_us": 3.4708622436523444,
+          "metal_us": 70.22446765136718
+        },
+        "Newest": {
+          "worst16": 0.08589671234101562,
+          "recovered": 55,
+          "spells": 128,
+          "ready_recovered": 53,
+          "ready_spells": 96,
+          "ready_censored_wait": 4.875,
+          "short_recovered": 17,
+          "short_spells": 64,
+          "written_kib": 646.515625,
+          "training": 5975,
+          "trained_in_batch": 436,
+          "newest_in_batch": 436,
+          "batch_training_age_sum": 1045,
+          "spent": 746.875,
+          "cpu_us": 4.179759704589843,
+          "metal_us": 72.16883380126953
+        }
+      },
+      "contrasts": {
+        "Newest-Oldest": {
+          "worst16": [
+            -0.00019643284101562462,
+            -0.0005216661671874991,
+            0.0
+          ],
+          "recovery_rate": [
+            -0.0078125,
+            -0.03125,
+            0.015625
+          ],
+          "ready_recovery_rate": [
+            -0.010416666666666666,
+            -0.053763440860215055,
+            0.03333333333333333
+          ],
+          "ready_censored_wait": [
+            0.0,
+            -0.22340425531914893,
+            0.2
+          ],
+          "short_recovery_rate": [
+            -0.03125,
+            -0.078125,
+            0.0
+          ],
+          "written_kib": [
+            -5.29296875,
+            -16.98046875,
+            4.382910156249999
+          ]
+        }
+      },
+      "delivery": {
+        "packets": 15232,
+        "batches": 1130,
+        "both_train": 435,
+        "different_training_sources": 219
+      }
+    },
+    "Middle4-Fixed3": {
+      "methods": {
+        "Oldest": {
+          "worst16": 0.08195977024375001,
+          "recovered": 63,
+          "spells": 128,
+          "ready_recovered": 63,
+          "ready_spells": 64,
+          "ready_censored_wait": 1.015625,
+          "short_recovered": 0,
+          "short_spells": 64,
+          "written_kib": 310.4140625,
+          "training": 3151,
+          "trained_in_batch": 0,
+          "newest_in_batch": 0,
+          "batch_training_age_sum": 0,
+          "spent": 393.875,
+          "cpu_us": 2.211836059570312,
+          "metal_us": 41.59063397216797
+        },
+        "Newest": {
+          "worst16": 0.08195977024375001,
+          "recovered": 63,
+          "spells": 128,
+          "ready_recovered": 63,
+          "ready_spells": 64,
+          "ready_censored_wait": 1.015625,
+          "short_recovered": 0,
+          "short_spells": 64,
+          "written_kib": 310.4140625,
+          "training": 3151,
+          "trained_in_batch": 0,
+          "newest_in_batch": 0,
+          "batch_training_age_sum": 0,
+          "spent": 393.875,
+          "cpu_us": 2.209079284667968,
+          "metal_us": 41.807013366699216
+        }
+      },
+      "contrasts": {
+        "Newest-Oldest": {
+          "worst16": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_censored_wait": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "short_recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "written_kib": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "delivery": {
+        "packets": 15776,
+        "batches": 0,
+        "both_train": 0,
+        "different_training_sources": 0
+      }
+    },
+    "Middle4-Variable": {
+      "methods": {
+        "Oldest": {
+          "worst16": 0.08332391946269532,
+          "recovered": 75,
+          "spells": 128,
+          "ready_recovered": 49,
+          "ready_spells": 64,
+          "ready_censored_wait": 3.390625,
+          "short_recovered": 25,
+          "short_spells": 64,
+          "written_kib": 663.546875,
+          "training": 6261,
+          "trained_in_batch": 450,
+          "newest_in_batch": 236,
+          "batch_training_age_sum": 1271,
+          "spent": 782.625,
+          "cpu_us": 3.673480895996094,
+          "metal_us": 72.64149871826172
+        },
+        "Newest": {
+          "worst16": 0.08317225157324218,
+          "recovered": 75,
+          "spells": 128,
+          "ready_recovered": 47,
+          "ready_spells": 64,
+          "ready_censored_wait": 3.6875,
+          "short_recovered": 27,
+          "short_spells": 64,
+          "written_kib": 657.29296875,
+          "training": 6260,
+          "trained_in_batch": 449,
+          "newest_in_batch": 449,
+          "batch_training_age_sum": 1054,
+          "spent": 782.5,
+          "cpu_us": 3.6490093383789066,
+          "metal_us": 74.52495343017577
+        }
+      },
+      "contrasts": {
+        "Newest-Oldest": {
+          "worst16": [
+            -0.00015166788945312516,
+            -0.0004451964437500004,
+            0.0
+          ],
+          "recovery_rate": [
+            0.0,
+            -0.03125,
+            0.03125
+          ],
+          "ready_recovery_rate": [
+            -0.03125,
+            -0.078125,
+            0.0
+          ],
+          "ready_censored_wait": [
+            0.296875,
+            0.046875,
+            0.609375
+          ],
+          "short_recovery_rate": [
+            0.03125,
+            0.0,
+            0.078125
+          ],
+          "written_kib": [
+            -6.25390625,
+            -17.18369140625,
+            2.9296875
+          ]
+        }
+      },
+      "delivery": {
+        "packets": 15744,
+        "batches": 1168,
+        "both_train": 448,
+        "different_training_sources": 212
+      }
+    },
+    "Middle8-Fixed3": {
+      "methods": {
+        "Oldest": {
+          "worst16": 0.08184847062265625,
+          "recovered": 61,
+          "spells": 128,
+          "ready_recovered": 61,
+          "ready_spells": 64,
+          "ready_censored_wait": 0.625,
+          "short_recovered": 0,
+          "short_spells": 64,
+          "written_kib": 304.51953125,
+          "training": 2768,
+          "trained_in_batch": 0,
+          "newest_in_batch": 0,
+          "batch_training_age_sum": 0,
+          "spent": 346.0,
+          "cpu_us": 1.982958190917969,
+          "metal_us": 37.74619213867187
+        },
+        "Newest": {
+          "worst16": 0.08184847062265625,
+          "recovered": 61,
+          "spells": 128,
+          "ready_recovered": 61,
+          "ready_spells": 64,
+          "ready_censored_wait": 0.625,
+          "short_recovered": 0,
+          "short_spells": 64,
+          "written_kib": 304.51953125,
+          "training": 2768,
+          "trained_in_batch": 0,
+          "newest_in_batch": 0,
+          "batch_training_age_sum": 0,
+          "spent": 346.0,
+          "cpu_us": 1.9802127685546875,
+          "metal_us": 37.80687548828124
+        }
+      },
+      "contrasts": {
+        "Newest-Oldest": {
+          "worst16": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_censored_wait": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "short_recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "written_kib": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "delivery": {
+        "packets": 15264,
+        "batches": 0,
+        "both_train": 0,
+        "different_training_sources": 0
+      }
+    },
+    "Middle8-Variable": {
+      "methods": {
+        "Oldest": {
+          "worst16": 0.08313135102929688,
+          "recovered": 44,
+          "spells": 128,
+          "ready_recovered": 37,
+          "ready_spells": 64,
+          "ready_censored_wait": 2.34375,
+          "short_recovered": 0,
+          "short_spells": 64,
+          "written_kib": 660.3203125,
+          "training": 5886,
+          "trained_in_batch": 427,
+          "newest_in_batch": 216,
+          "batch_training_age_sum": 1232,
+          "spent": 735.75,
+          "cpu_us": 3.3475884399414064,
+          "metal_us": 70.52396728515626
+        },
+        "Newest": {
+          "worst16": 0.08297968313984375,
+          "recovered": 42,
+          "spells": 128,
+          "ready_recovered": 35,
+          "ready_spells": 64,
+          "ready_censored_wait": 2.5,
+          "short_recovered": 0,
+          "short_spells": 64,
+          "written_kib": 653.26953125,
+          "training": 5883,
+          "trained_in_batch": 425,
+          "newest_in_batch": 425,
+          "batch_training_age_sum": 1014,
+          "spent": 735.375,
+          "cpu_us": 3.3498366699218747,
+          "metal_us": 72.7000969848633
+        }
+      },
+      "contrasts": {
+        "Newest-Oldest": {
+          "worst16": [
+            -0.00015166788945312516,
+            -0.0004451964437500004,
+            0.0
+          ],
+          "recovery_rate": [
+            -0.015625,
+            -0.0390625,
+            0.0
+          ],
+          "ready_recovery_rate": [
+            -0.03125,
+            -0.078125,
+            0.0
+          ],
+          "ready_censored_wait": [
+            0.15625,
+            0.0,
+            0.34375
+          ],
+          "short_recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "written_kib": [
+            -7.05078125,
+            -17.18046875,
+            1.0160156249999943
+          ]
+        }
+      },
+      "delivery": {
+        "packets": 15232,
+        "batches": 1142,
+        "both_train": 422,
+        "different_training_sources": 206
+      }
+    }
+  },
+  "pooled": {
+    "with_outage": {
+      "methods": {
+        "Oldest": {
+          "worst16": 0.08431916966142577,
+          "recovered": 520,
+          "spells": 1024,
+          "ready_recovered": 480,
+          "ready_spells": 672,
+          "ready_censored_wait": 3.831845238095238,
+          "short_recovered": 89,
+          "short_spells": 512,
+          "written_kib": 489.8974609375,
+          "training": 37088,
+          "trained_in_batch": 1814,
+          "newest_in_batch": 892,
+          "batch_training_age_sum": 5264,
+          "spent": 579.5,
+          "cpu_us": 2.823304328918457,
+          "metal_us": 56.52427996826172
+        },
+        "Newest": {
+          "worst16": 0.08424059852329102,
+          "recovered": 517,
+          "spells": 1024,
+          "ready_recovered": 475,
+          "ready_spells": 672,
+          "ready_censored_wait": 3.8839285714285716,
+          "short_recovered": 89,
+          "short_spells": 512,
+          "written_kib": 487.01953125,
+          "training": 37089,
+          "trained_in_batch": 1812,
+          "newest_in_batch": 1812,
+          "batch_training_age_sum": 4340,
+          "spent": 579.515625,
+          "cpu_us": 2.9055043334960935,
+          "metal_us": 57.49945210266114
+        }
+      },
+      "contrasts": {
+        "Newest-Oldest": {
+          "worst16": [
+            -7.857113813476528e-05,
+            -0.00018363294497070271,
+            -2.451806152343333e-06
+          ],
+          "recovery_rate": [
+            -0.0029296875,
+            -0.009765625,
+            0.0029296875
+          ],
+          "ready_recovery_rate": [
+            -0.00744047619047619,
+            -0.016616942653034174,
+            0.0014814814814814814
+          ],
+          "ready_censored_wait": [
+            0.052083333333333336,
+            0.004424453409682457,
+            0.10252695546157654
+          ],
+          "short_recovery_rate": [
+            0.0,
+            -0.0078125,
+            0.0078125
+          ],
+          "written_kib": [
+            -2.8779296875,
+            -7.9954345703125,
+            1.1945312499999972
+          ]
+        }
+      },
+      "delivery": {
+        "packets": 124032,
+        "batches": 4636,
+        "both_train": 1802,
+        "different_training_sources": 910
+      }
+    },
+    "Fixed3": {
+      "methods": {
+        "Oldest": {
+          "worst16": 0.08386275939633789,
+          "recovered": 267,
+          "spells": 512,
+          "ready_recovered": 262,
+          "ready_spells": 320,
+          "ready_censored_wait": 3.61875,
+          "short_recovered": 18,
+          "short_spells": 256,
+          "written_kib": 319.5859375,
+          "training": 12638,
+          "trained_in_batch": 0,
+          "newest_in_batch": 0,
+          "batch_training_age_sum": 0,
+          "spent": 394.9375,
+          "cpu_us": 2.148800109863281,
+          "metal_us": 41.27421968078613
+        },
+        "Newest": {
+          "worst16": 0.08386275939633789,
+          "recovered": 267,
+          "spells": 512,
+          "ready_recovered": 262,
+          "ready_spells": 320,
+          "ready_censored_wait": 3.61875,
+          "short_recovered": 18,
+          "short_spells": 256,
+          "written_kib": 319.5859375,
+          "training": 12638,
+          "trained_in_batch": 0,
+          "newest_in_batch": 0,
+          "batch_training_age_sum": 0,
+          "spent": 394.9375,
+          "cpu_us": 2.143900466918945,
+          "metal_us": 41.251139129638666
+        }
+      },
+      "contrasts": {
+        "Newest-Oldest": {
+          "worst16": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "ready_censored_wait": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "short_recovery_rate": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "written_kib": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "delivery": {
+        "packets": 62080,
+        "batches": 0,
+        "both_train": 0,
+        "different_training_sources": 0
+      }
+    },
+    "Variable": {
+      "methods": {
+        "Oldest": {
+          "worst16": 0.08477557992651368,
+          "recovered": 253,
+          "spells": 512,
+          "ready_recovered": 218,
+          "ready_spells": 352,
+          "ready_censored_wait": 4.025568181818182,
+          "short_recovered": 71,
+          "short_spells": 256,
+          "written_kib": 660.208984375,
+          "training": 24450,
+          "trained_in_batch": 1814,
+          "newest_in_batch": 892,
+          "batch_training_age_sum": 5264,
+          "spent": 764.0625,
+          "cpu_us": 3.497808547973633,
+          "metal_us": 71.77434025573731
+        },
+        "Newest": {
+          "worst16": 0.08461843765024414,
+          "recovered": 250,
+          "spells": 512,
+          "ready_recovered": 213,
+          "ready_spells": 352,
+          "ready_censored_wait": 4.125,
+          "short_recovered": 71,
+          "short_spells": 256,
+          "written_kib": 654.453125,
+          "training": 24451,
+          "trained_in_batch": 1812,
+          "newest_in_batch": 1812,
+          "batch_training_age_sum": 4340,
+          "spent": 764.09375,
+          "cpu_us": 3.6671082000732422,
+          "metal_us": 73.7477650756836
+        }
+      },
+      "contrasts": {
+        "Newest-Oldest": {
+          "worst16": [
+            -0.0001571422762695323,
+            -0.0003672658899414081,
+            -4.903612304688401e-06
+          ],
+          "recovery_rate": [
+            -0.005859375,
+            -0.01953125,
+            0.005859375
+          ],
+          "ready_recovery_rate": [
+            -0.014204545454545454,
+            -0.03216610073571024,
+            0.0028169014084507044
+          ],
+          "ready_censored_wait": [
+            0.09943181818181818,
+            0.008378724394785847,
+            0.19701812366737737
+          ],
+          "short_recovery_rate": [
+            0.0,
+            -0.015625,
+            0.015625
+          ],
+          "written_kib": [
+            -5.755859375,
+            -15.990869140625,
+            2.3890624999999943
+          ]
+        }
+      },
+      "delivery": {
+        "packets": 61952,
+        "batches": 4636,
+        "both_train": 1802,
+        "different_training_sources": 910
+      }
+    },
+    "variable_onset": {
+      "methods": {
+        "Oldest": {
+          "worst16": 0.08632352460703124,
+          "recovered": 134,
+          "spells": 256,
+          "ready_recovered": 132,
+          "ready_spells": 224,
+          "ready_censored_wait": 4.6875,
+          "short_recovered": 46,
+          "short_spells": 128,
+          "written_kib": 658.484375,
+          "training": 12303,
+          "trained_in_batch": 937,
+          "newest_in_batch": 440,
+          "batch_training_age_sum": 2761,
+          "spent": 768.9375,
+          "cpu_us": 3.485082427978516,
+          "metal_us": 71.96594750976563
+        },
+        "Newest": {
+          "worst16": 0.0861609079439453,
+          "recovered": 133,
+          "spells": 256,
+          "ready_recovered": 131,
+          "ready_spells": 224,
+          "ready_censored_wait": 4.714285714285714,
+          "short_recovered": 44,
+          "short_spells": 128,
+          "written_kib": 653.625,
+          "training": 12308,
+          "trained_in_batch": 938,
+          "newest_in_batch": 938,
+          "batch_training_age_sum": 2272,
+          "spent": 769.25,
+          "cpu_us": 3.8347933959960936,
+          "metal_us": 73.88300494384767
+        }
+      },
+      "contrasts": {
+        "Newest-Oldest": {
+          "worst16": [
+            -0.00016261666308593726,
+            -0.00045403381132812443,
+            0.0
+          ],
+          "recovery_rate": [
+            -0.00390625,
+            -0.01953125,
+            0.01171875
+          ],
+          "ready_recovery_rate": [
+            -0.004464285714285714,
+            -0.026905829596412557,
+            0.018018018018018018
+          ],
+          "ready_censored_wait": [
+            0.026785714285714284,
+            -0.10378105523777,
+            0.1511111111111111
+          ],
+          "short_recovery_rate": [
+            -0.015625,
+            -0.0390625,
+            0.0
+          ],
+          "written_kib": [
+            -4.859375,
+            -15.46904296875,
+            3.3653320312499986
+          ]
+        }
+      },
+      "delivery": {
+        "packets": 30976,
+        "batches": 2326,
+        "both_train": 932,
+        "different_training_sources": 492
+      }
+    },
+    "variable_middle": {
+      "methods": {
+        "Oldest": {
+          "worst16": 0.0832276352459961,
+          "recovered": 119,
+          "spells": 256,
+          "ready_recovered": 86,
+          "ready_spells": 128,
+          "ready_censored_wait": 2.8671875,
+          "short_recovered": 25,
+          "short_spells": 128,
+          "written_kib": 661.93359375,
+          "training": 12147,
+          "trained_in_batch": 877,
+          "newest_in_batch": 452,
+          "batch_training_age_sum": 2503,
+          "spent": 759.1875,
+          "cpu_us": 3.5105346679687504,
+          "metal_us": 71.58273300170899
+        },
+        "Newest": {
+          "worst16": 0.08307596735654296,
+          "recovered": 117,
+          "spells": 256,
+          "ready_recovered": 82,
+          "ready_spells": 128,
+          "ready_censored_wait": 3.09375,
+          "short_recovered": 27,
+          "short_spells": 128,
+          "written_kib": 655.28125,
+          "training": 12143,
+          "trained_in_batch": 874,
+          "newest_in_batch": 874,
+          "batch_training_age_sum": 2068,
+          "spent": 758.9375,
+          "cpu_us": 3.4994230041503904,
+          "metal_us": 73.61252520751952
+        }
+      },
+      "contrasts": {
+        "Newest-Oldest": {
+          "worst16": [
+            -0.00015166788945312516,
+            -0.0004451964437500004,
+            0.0
+          ],
+          "recovery_rate": [
+            -0.0078125,
+            -0.02734375,
+            0.01171875
+          ],
+          "ready_recovery_rate": [
+            -0.03125,
+            -0.0625,
+            -0.0078125
+          ],
+          "ready_censored_wait": [
+            0.2265625,
+            0.078125,
+            0.3984375
+          ],
+          "short_recovery_rate": [
+            0.015625,
+            0.0,
+            0.0390625
+          ],
+          "written_kib": [
+            -6.65234375,
+            -17.0529296875,
+            1.8164550781249993
+          ]
+        }
+      },
+      "delivery": {
+        "packets": 30976,
+        "batches": 2310,
+        "both_train": 870,
+        "different_training_sources": 418
+      }
+    }
+  }
+}
