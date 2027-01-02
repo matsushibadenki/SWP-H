@@ -6,6 +6,44 @@
 
 系统保留输入，根据正常输出的预测误差从64个矩阵中选出一个。只有当验证误差下降且指定输入子空间的响应保持不变时，系统才接受低秩修改。原始权重保留以便回滚。另一个实验验证了根据规则直接构建的延迟异或电路。
 
+## 整体架构
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 210, "nodeSpacing": 24, "rankSpacing": 26}}}%%
+flowchart TD
+    Inputs["合成输入与观测"]
+
+    subgraph Core["模型构建与适应"]
+        Build["构建选择性记忆<br/>和读出模块"]
+        Monitor["潜在表征预测与监测"]
+        Select["分层选择回路<br/>统计或脉冲控制"]
+        Edit["生成候选方案<br/>局部更新或记忆恢复"]
+        Verify{"是否通过验证<br/>并满足保护条件"}
+        Use["应用候选方案"]
+        Hold["暂缓更新<br/>继续监测"]
+
+        Build --> Monitor --> Select --> Edit --> Verify
+        Verify -->|通过| Use
+        Verify -->|拒绝或失效| Hold
+        Use -.-> Monitor
+        Hold -.-> Monitor
+    end
+
+    subgraph Studies["独立研究实验"]
+        Transfer["权重移植<br/>对齐、验证与取舍"]
+        Revision["知识修订<br/>验证证据来源和适用条件"]
+        Transfer ~~~ Revision
+    end
+
+    Engine["Rust CPU · Metal 内核<br/>Python 参考实现与汇总分析"]
+    Inputs --> Core
+    Inputs --> Studies
+    Core -.-> Engine
+    Studies -.-> Engine
+```
+
+图中展示了适应流程，以及权重移植和知识修订的独立实验。 [集成模型](docs/adaptive.md) · [Rust 与 Metal 设计](docs/rust-metal.md) · [路线图](docs/roadmap.md)
+
 ## 用独立证据修订主张
 
 E29 使用合成观测历史，在相同预算下比较多数表决与考虑证据来源和适用条件的方法。独立验证使错误拒绝率从 3.88% 降至 0.20%，原有知识保留率从 91.35% 升至 99.15%，纠正率从 92.19% 降至 73.31%。 [研究结果](docs/hypothesis-revision-experiment.md) · [运行步骤](README.md#revising-claims-with-independent-evidence)

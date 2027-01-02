@@ -6,6 +6,44 @@
 
 The CPU experiment holds a delayed input in memory, predicts a healthy readout, and uses prediction errors to select one of 64 weight matrices. A low-rank edit must improve validation error while preserving a specified input subspace. The original weights remain available for rollback. A separate delayed XOR task tests a circuit written directly from a specification.
 
+## Architecture overview
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 210, "nodeSpacing": 24, "rankSpacing": 26}}}%%
+flowchart TD
+    Inputs["Synthetic observations"]
+
+    subgraph Core["Model construction and adaptation"]
+        Build["Selective memory<br/>and readout"]
+        Monitor["Latent prediction<br/>and monitoring"]
+        Select["Hierarchical search<br/>Statistical or spiking control"]
+        Edit["Local update<br/>or memory restore"]
+        Verify{"Validation and<br/>protection passed?"}
+        Use["Use the candidate"]
+        Hold["Hold and monitor"]
+
+        Build --> Monitor --> Select --> Edit --> Verify
+        Verify -->|Pass| Use
+        Verify -->|Fail or expire| Hold
+        Use -.-> Monitor
+        Hold -.-> Monitor
+    end
+
+    subgraph Studies["Separate research experiments"]
+        Transfer["Weight transfer<br/>Align, validate, apply or hold"]
+        Revision["Claim revision<br/>Check evidence origin and scope"]
+        Transfer ~~~ Revision
+    end
+
+    Engine["Rust CPU · Metal kernels<br/>Python reference and analysis"]
+    Inputs --> Core
+    Inputs --> Studies
+    Core -.-> Engine
+    Studies -.-> Engine
+```
+
+The diagram summarizes the adaptation loop and the separate benchmarks. [Integrated model](docs/adaptive.md) · [Rust and Metal design](docs/rust-metal.md) · [Roadmap](docs/roadmap.md)
+
 ## Revising claims with independent evidence
 
 E29 used synthetic evidence histories with known changes, shared sources, and missing observations. At the same observation and verification limits, independent verification reduced false rejection from 3.88% to 0.20% and raised retention from 91.35% to 99.15%. Correction fell from 92.19% to 73.31%. [Study and results](docs/hypothesis-revision-experiment.md)

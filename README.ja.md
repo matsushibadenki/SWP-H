@@ -6,6 +6,44 @@
 
 入力を保持し、正常時の出力予測とのずれから64個の行列のうち1個を選びます。検証誤差が改善し、指定した入力空間の応答を維持した場合だけ差分を採用します。元の重みは保存します。別途、仕様から直接構築した遅延XOR回路を検証しました。
 
+## 全体構成
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 210, "nodeSpacing": 24, "rankSpacing": 26}}}%%
+flowchart TD
+    Inputs["合成入力と観測"]
+
+    subgraph Core["モデルの構築と適応"]
+        Build["選択的な記憶<br/>読み出しの構築"]
+        Monitor["潜在予測と監視"]
+        Select["階層的な回路選択<br/>統計・スパイク制御"]
+        Edit["更新候補の作成<br/>局所修正・記憶復元"]
+        Verify{"検証・保護条件を<br/>満たしたか"}
+        Use["候補を反映"]
+        Hold["更新を保留<br/>監視を継続"]
+
+        Build --> Monitor --> Select --> Edit --> Verify
+        Verify -->|通過| Use
+        Verify -->|棄却または失効| Hold
+        Use -.-> Monitor
+        Hold -.-> Monitor
+    end
+
+    subgraph Studies["独立した研究実験"]
+        Transfer["重み移植<br/>座標合わせと採否"]
+        Revision["知識更新<br/>出所と適用条件を検証"]
+        Transfer ~~~ Revision
+    end
+
+    Engine["Rust CPU・Metalカーネル<br/>Pythonの参照実装と集計"]
+    Inputs --> Core
+    Inputs --> Studies
+    Core -.-> Engine
+    Studies -.-> Engine
+```
+
+適応の処理ループと、重み移植・知識更新の独立した実験を示します。 [統合モデル](docs/adaptive.md) · [Rust・Metal設計](docs/rust-metal.md) · [ロードマップ](docs/roadmap.md)
+
 ## 独立した根拠で主張を更新する
 
 E29では合成された観測履歴で、多数決と出所・適用条件を使う方式を比較しました。同じ予算で独立検証を使うと、誤棄却率は3.88%から0.20%、既存知識の保持率は91.35%から99.15%になりました。訂正率は92.19%から73.31%に下がりました。 [研究結果](docs/hypothesis-revision-experiment.md) · [実行手順](README.md#revising-claims-with-independent-evidence)
