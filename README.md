@@ -6,6 +6,18 @@
 
 The CPU experiment holds a delayed input in memory, predicts a healthy readout, and uses prediction errors to select one of 64 weight matrices. A low-rank edit must improve validation error while preserving a specified input subspace. The original weights remain available for rollback. A separate delayed XOR task tests a circuit written directly from a specification.
 
+## Choosing whether to transfer a weight patch
+
+E28 compares direct copying, alignment, and holding the update when the coordinate family is unknown. With an eight-weight limit, adding a protection bound reduced false approvals among committed transfers from 5.70% to 0.71%. The commit rate fell from 55.81% to 46.97%. [Study and results](docs/transfer-routing.md)
+
+```sh
+cargo run --release --offline --bin transplant -- cpu runs/transfer-routing-cpu adaptive
+python -m swph.transfer_routing_report runs/transfer-routing-cpu
+# Optional on macOS with Metal
+cargo run --release --offline --features metal --bin transplant -- metal runs/transfer-routing-metal adaptive
+python -m swph.transfer_routing_report runs/transfer-routing-cpu --metal runs/transfer-routing-metal
+```
+
 ## Transferring local weights between synthetic circuits
 
 E27 compared direct copying, random placement, and activation alignment with the same eight-weight write budget. Under an unknown orthogonal rotation, aligned transfer achieved 95.14% target accuracy and 97.07% accuracy on the recipient’s existing task. The CPU and Metal runs produced identical trial records. [Study and results](docs/transplant-experiment.md) · [Research plan](docs/weight-transplant.md)

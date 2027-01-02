@@ -113,29 +113,56 @@ pub struct Fit {
     pub ridge: Matrix,
 }
 
-pub fn fit(backend: &mut Backend, source: &[Vector], target: &[Vector], rotate: bool) -> Fit {
-    assert_eq!(source.len(), target.len());
-    let rows = source.len();
-    let columns = |values: &[Vector]| -> Vec<f32> {
-        (0..DIM)
-            .flat_map(|i| values.iter().map(move |row| row[i]))
-            .collect()
-    };
-    let scale = 1. / rows as f32;
-    let mut cross =
-        as_matrix(&backend.multiply(&columns(target), source.as_flattened(), rows, DIM));
-    cross.iter_mut().flatten().for_each(|x| *x *= scale);
-    let gram = as_matrix(&backend.multiply(&columns(source), source.as_flattened(), rows, DIM));
-    let aligned = if rotate {
-        procrustes(cross)
-    } else {
+struct Moments {
+    cross: Matrix,
+    gram: Matrix,
+    scale: f32,
+}
+
+impl Moments {
+    fn collect(backend: &mut Backend, source: &[Vector], target: &[Vector]) -> Self {
+        assert_eq!(source.len(), target.len());
+        let rows = source.len();
+        let columns = |values: &[Vector]| -> Vec<f32> {
+            (0..DIM)
+                .flat_map(|i| values.iter().map(move |row| row[i]))
+                .collect()
+        };
+        let scale = 1. / rows as f32;
+        let mut cross =
+            as_matrix(&backend.multiply(&columns(target), source.as_flattened(), rows, DIM));
+        cross.iter_mut().flatten().for_each(|x| *x *= scale);
+        let gram = as_matrix(&backend.multiply(&columns(source), source.as_flattened(), rows, DIM));
+        Self { cross, gram, scale }
+    }
+
+    fn permutation(&self, target: &[Vector]) -> Matrix {
         let variances: Vector = std::array::from_fn(|i| target.iter().map(|r| r[i] * r[i]).sum());
         let normalized = std::array::from_fn(|i| {
             std::array::from_fn(|j| {
-                cross[i][j] / ((variances[i] * gram[j][j]).sqrt() * scale).max(1e-6)
+                self.cross[i][j] / ((variances[i] * self.gram[j][j]).sqrt() * self.scale).max(1e-6)
             })
         });
-        Some(permutation(normalized))
+        permutation(normalized)
+    }
+}
+
+pub fn fit_unknown(
+    backend: &mut Backend,
+    source: &[Vector],
+    target: &[Vector],
+) -> (Matrix, Option<Matrix>) {
+    let moments = Moments::collect(backend, source, target);
+    (moments.permutation(target), procrustes(moments.cross))
+}
+
+pub fn fit(backend: &mut Backend, source: &[Vector], target: &[Vector], rotate: bool) -> Fit {
+    let moments = Moments::collect(backend, source, target);
+    let Moments { cross, gram, scale } = moments;
+    let aligned = if rotate {
+        procrustes(cross)
+    } else {
+        Some(moments.permutation(target))
     };
     let mut gram = gram.map(|r| r.map(|x| f64::from(x * scale)));
     for (i, row) in gram.iter_mut().enumerate() {

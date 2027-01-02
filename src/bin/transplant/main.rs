@@ -1,6 +1,7 @@
-//! E27: equal-write transfer of a local readout between synthetic circuits.
+//! Equal-write transfer of local readouts between synthetic circuits.
 mod alignment;
 mod backend;
+mod routing;
 
 use alignment::{apply, fit, identity, product, transpose};
 use backend::Backend;
@@ -216,23 +217,22 @@ fn add_noise(mut vector: Vector, sigma: f32, rng: &mut Rng) -> Vector {
     vector
 }
 
-fn calibration(
-    backend: &mut Backend,
-    seed: u64,
-    cond: Condition,
-    base: &Matrix,
-    truth: Maps,
-) -> (Option<Maps>, Maps) {
-    let data = samples(seed, cond.pairs, 16, false);
-    let count = cond.pairs * (100 - cond.missing_pct) / 100;
+struct ProbePairs {
+    receiver_in: Vec<Vector>,
+    donor_in: Vec<Vector>,
+    receiver_out: Vec<Vector>,
+    donor_out: Vec<Vector>,
+}
+
+fn paired_probes(seed: u64, count: usize, sigma: f32, base: &Matrix, truth: Maps) -> ProbePairs {
+    let data = samples(seed, count, 16, false);
     let mut receiver_in = Vec::with_capacity(count);
     let mut donor_in = Vec::with_capacity(count);
     let mut receiver_out = Vec::with_capacity(count);
     let mut donor_out = Vec::with_capacity(count);
     let mut rng = Rng(seed + 1_000_000);
-    let sigma = cond.noise_pct as f32 / 100.;
     let out_in_donor = transpose(&truth.output);
-    for row in data.iter().take(count) {
+    for row in data {
         let x = row.encoded;
         let y = apply(base, &x);
         receiver_in.push(add_noise(x, sigma, &mut rng));
@@ -240,9 +240,26 @@ fn calibration(
         receiver_out.push(add_noise(y, sigma, &mut rng));
         donor_out.push(add_noise(apply(&out_in_donor, &y), sigma, &mut rng));
     }
+    ProbePairs {
+        receiver_in,
+        donor_in,
+        receiver_out,
+        donor_out,
+    }
+}
+
+fn calibration(
+    backend: &mut Backend,
+    seed: u64,
+    cond: Condition,
+    base: &Matrix,
+    truth: Maps,
+) -> (Option<Maps>, Maps) {
+    let count = cond.pairs * (100 - cond.missing_pct) / 100;
+    let pairs = paired_probes(seed, count, cond.noise_pct as f32 / 100., base, truth);
     let rotate = matches!(cond.frame, Frame::Rotated);
-    let input = fit(backend, &receiver_in, &donor_in, rotate);
-    let output = fit(backend, &donor_out, &receiver_out, rotate);
+    let input = fit(backend, &pairs.receiver_in, &pairs.donor_in, rotate);
+    let output = fit(backend, &pairs.donor_out, &pairs.receiver_out, rotate);
     (
         input
             .aligned
@@ -261,16 +278,21 @@ struct Scores {
     retained: usize,
     target_loss: f64,
     protected_loss: f64,
+    protected_square_loss: f64,
 }
 
 fn score(row: &[f32], reference: &Vector, scores: &mut Scores) {
     let hits = |start: usize| (start..start + HEADS).all(|i| row[i] * reference[i] > 0.);
     scores.retained += usize::from(hits(0));
     scores.acquired += usize::from(hits(HEADS));
+    let mut protected = 0.;
     for i in 0..HEADS {
-        scores.protected_loss += (f64::from(row[i]) - f64::from(reference[i])).powi(2);
+        let loss = (f64::from(row[i]) - f64::from(reference[i])).powi(2);
+        scores.protected_loss += loss;
+        protected += loss;
         scores.target_loss += (f64::from(row[HEADS + i]) - f64::from(reference[HEADS + i])).powi(2);
     }
+    scores.protected_square_loss += protected * protected;
 }
 
 fn evaluate(
@@ -281,8 +303,19 @@ fn evaluate(
 ) -> ([Scores; METHODS.len()], [Scores; METHODS.len()]) {
     let guard = samples(seed, GUARD, 24, true);
     let test = samples(seed + 1_000_000, TEST, 72, true);
-    let width = DIM * METHODS.len();
-    let input: Vec<_> = guard.iter().chain(&test).flat_map(|s| s.encoded).collect();
+    evaluate_sets(backend, teacher, candidates, &guard, &test, None)
+}
+
+fn evaluate_sets<const N: usize>(
+    backend: &mut Backend,
+    teacher: &Matrix,
+    candidates: &[Matrix; N],
+    guard: &[Sample],
+    test: &[Sample],
+    decoder: Option<&Matrix>,
+) -> ([Scores; N], [Scores; N]) {
+    let width = DIM * N;
+    let input: Vec<_> = guard.iter().chain(test).flat_map(|s| s.encoded).collect();
     let weights: Vec<_> = (0..DIM)
         .flat_map(|i| {
             candidates
@@ -291,24 +324,38 @@ fn evaluate(
         })
         .collect();
     let prediction = backend.multiply(&input, &weights, DIM, width);
-    let mut validation = [Scores::default(); METHODS.len()];
+    let mut validation = [Scores::default(); N];
     let mut measured = validation;
     for (t, (observed, sample)) in prediction
         .chunks_exact(width)
-        .zip(guard.iter().chain(&test))
+        .zip(guard.iter().chain(test))
         .enumerate()
     {
         let reference = apply(teacher, &sample.truth);
-        let metrics = if t < GUARD {
+        let metrics = if t < guard.len() {
             &mut validation
         } else {
             &mut measured
         };
         for (row, m) in observed.as_chunks::<DIM>().0.iter().zip(metrics) {
-            score(row, &reference, m);
+            if let Some(decoder) = decoder {
+                score(&apply(decoder, row), &reference, m);
+            } else {
+                score(row, &reference, m);
+            }
         }
     }
     (validation, measured)
+}
+
+fn donor_difference(backend: &mut Backend, truth: Maps, base: &Matrix, full: &Matrix) -> Matrix {
+    let donor_out = transpose(&truth.output);
+    let donor_in = transpose(&truth.input);
+    let donor_coordinates_base = product(backend, &donor_out, base);
+    let donor_coordinates_full = product(backend, &donor_out, full);
+    let donor_base = product(backend, &donor_coordinates_base, &donor_in);
+    let donor_full = product(backend, &donor_coordinates_full, &donor_in);
+    std::array::from_fn(|i| std::array::from_fn(|j| donor_full[i][j] - donor_base[i][j]))
 }
 
 fn alignment_error(maps: Maps, truth: Maps, probes: &[Sample], base: &Matrix) -> f64 {
@@ -357,13 +404,7 @@ fn trial(
     let (aligned, ridge) = calibration(backend, seed + 12_000_000, condition, &base, truth);
     let fit_ns = clock.elapsed().as_nanos();
     let clock = Instant::now();
-    let donor_coordinates_base = product(backend, &transpose(&truth.output), &base);
-    let donor_coordinates_full = product(backend, &transpose(&truth.output), &teacher);
-    let input_from_donor = transpose(&truth.input);
-    let donor_base = product(backend, &donor_coordinates_base, &input_from_donor);
-    let donor_full = product(backend, &donor_coordinates_full, &input_from_donor);
-    let donor_delta =
-        std::array::from_fn(|i| std::array::from_fn(|j| donor_full[i][j] - donor_base[i][j]));
+    let donor_delta = donor_difference(backend, truth, &base, &teacher);
     let direct = ranked(&donor_delta);
     let random = std::array::from_fn::<_, WRITES, _>(|i| (sites[i], direct[i].1));
     let map = aligned.unwrap_or_else(Maps::identity);
@@ -473,7 +514,14 @@ fn main() -> Result<(), String> {
         args.next()
             .unwrap_or_else(|| format!("runs/transplant-{mode}")),
     );
-    run(&path, &mut backend, args.next().as_deref() == Some("pilot")).map_err(|e| e.to_string())
+    match args.next().as_deref() {
+        None => run(&path, &mut backend, false),
+        Some("pilot") => run(&path, &mut backend, true),
+        Some("adaptive") => routing::run(&path, &mut backend, false),
+        Some("adaptive-pilot") => routing::run(&path, &mut backend, true),
+        Some(_) => return Err("expected pilot, adaptive, or adaptive-pilot".into()),
+    }
+    .map_err(|e| e.to_string())
 }
 
 #[cfg(test)]
