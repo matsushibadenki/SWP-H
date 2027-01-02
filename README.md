@@ -6,7 +6,17 @@
 
 The CPU experiment holds a delayed input in memory, predicts a healthy readout, and uses prediction errors to select one of 64 weight matrices. A low-rank edit must improve validation error while preserving a specified input subspace. The original weights remain available for rollback. A separate delayed XOR task tests a circuit written directly from a specification.
 
-A planned study tests how contradictions can trigger independent validation and revision of stored claims. It uses synthetic evidence histories with known changes, shared sources, and missing observations. [Hypothesis revision study plan](docs/hypothesis-revision.md)
+## Revising claims with independent evidence
+
+E29 used synthetic evidence histories with known changes, shared sources, and missing observations. At the same observation and verification limits, independent verification reduced false rejection from 3.88% to 0.20% and raised retention from 91.35% to 99.15%. Correction fell from 92.19% to 73.31%. [Study and results](docs/hypothesis-revision-experiment.md)
+
+```sh
+cargo run --release --offline --bin revision -- cpu
+python -m swph.revision_report runs/revision-cpu
+# Optional on macOS with Metal
+cargo run --release --offline --features metal --bin revision -- metal
+python -m swph.revision_report runs/revision-cpu --metal runs/revision-metal
+```
 
 ## Choosing whether to transfer a weight patch
 

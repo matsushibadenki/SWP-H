@@ -1,5 +1,4 @@
-use super::backend::Backend;
-use super::{Matrix, Vector, DIM};
+use super::{Backend, Matrix, Vector, DIM};
 
 type Double = [[f64; DIM]; DIM];
 

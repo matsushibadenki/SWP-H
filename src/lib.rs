@@ -215,3 +215,4 @@ mod tests {
 }
 
 pub mod adaptive;
+pub mod compute;

@@ -1,14 +1,13 @@
 //! Equal-write transfer of local readouts between synthetic circuits.
 mod alignment;
-mod backend;
 mod routing;
 
 use alignment::{apply, fit, identity, product, transpose};
-use backend::Backend;
 use std::fs::{self, File};
 use std::io::{self, BufWriter, Write};
 use std::path::{Path, PathBuf};
 use std::time::Instant;
+use swph::compute::Backend;
 
 const DIM: usize = 8;
 const HEADS: usize = DIM / 2;

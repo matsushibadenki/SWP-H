@@ -38,7 +38,6 @@ impl Backend {
 mod gpu {
     use std::ffi::{c_char, c_void, CString};
     use std::ptr::NonNull;
-    use swph as _; // Link the package's native Metal bridge.
 
     extern "C" {
         fn swph_open_transplant(source: *const c_char) -> *mut c_void;
@@ -56,11 +55,11 @@ mod gpu {
 
     impl Pipeline {
         pub fn open() -> Result<Self, String> {
-            let source = CString::new(include_str!("../../../metal/transplant.metal")).unwrap();
+            let source = CString::new(include_str!("../metal/transplant.metal")).unwrap();
             // SAFETY: the bridge compiles the NUL-terminated source synchronously.
             NonNull::new(unsafe { swph_open_transplant(source.as_ptr()) })
                 .map(Self)
-                .ok_or_else(|| "Metal weight-transfer pipeline unavailable".to_string())
+                .ok_or_else(|| "Metal matrix multiplication pipeline unavailable".to_string())
         }
 
         pub fn multiply(&mut self, a: &[f32], b: &[f32], shape: [usize; 3]) -> Vec<f32> {
@@ -78,7 +77,7 @@ mod gpu {
                     out.as_mut_ptr(),
                 )
             };
-            assert_eq!(code, 0, "Metal weight-transfer product failed");
+            assert_eq!(code, 0, "Metal matrix multiplication failed");
             out
         }
     }
