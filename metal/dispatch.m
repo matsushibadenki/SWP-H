@@ -147,3 +147,70 @@ int swph_change_energy(void *owner, const int16_t *observed, const int16_t *refe
         return 0;
     }
 }
+
+// E27 uses the same synchronous buffer ownership for rectangular products.
+void *swph_open_transplant(const char *source) {
+    @autoreleasepool {
+        id<MTLDevice> device = MTLCreateSystemDefaultDevice();
+        if (!device) return NULL;
+        fprintf(stderr, "Metal device: %s\n", device.name.UTF8String);
+        NSError *error = nil;
+        MTLCompileOptions *options = [MTLCompileOptions new];
+        options.fastMathEnabled = NO;
+        id<MTLLibrary> library = [device newLibraryWithSource:@(source) options:options error:&error];
+        if (!library) { NSLog(@"%@", error); return NULL; }
+        id<MTLFunction> function = [library newFunctionWithName:@"transplant_product"];
+        if (!function) return NULL;
+        SWPHForecast *owner = [SWPHForecast new];
+        owner.pipeline = [device newComputePipelineStateWithFunction:function error:&error];
+        owner.queue = [device newCommandQueue];
+        if (!owner.pipeline) { NSLog(@"%@", error); return NULL; }
+        if (!owner.queue) return NULL;
+        return (__bridge_retained void *)owner;
+    }
+}
+
+int swph_transplant_product(void *handle, const float *a, const float *b,
+                            const uint32_t *shape, float *out) {
+    @autoreleasepool {
+        SWPHForecast *owner = (__bridge SWPHForecast *)handle;
+        if (!owner) return 1;
+        for (int i = 0; i < 3; ++i) {
+            if (shape[i] == 0 || shape[i] > 8192) return 1;
+        }
+        size_t rows = shape[0], inner = shape[1], cols = shape[2];
+        size_t aBytes = rows * inner * sizeof(float);
+        size_t bBytes = inner * cols * sizeof(float);
+        size_t outBytes = rows * cols * sizeof(float);
+        id<MTLDevice> device = owner.queue.device;
+        if (owner.input.length < aBytes)
+            owner.input = [device newBufferWithLength:aBytes options:MTLResourceStorageModeShared];
+        if (owner.weights.length < bBytes)
+            owner.weights = [device newBufferWithLength:bBytes options:MTLResourceStorageModeShared];
+        if (owner.output.length < outBytes)
+            owner.output = [device newBufferWithLength:outBytes options:MTLResourceStorageModeShared];
+        if (!owner.input || !owner.weights || !owner.output) return 2;
+        memcpy(owner.input.contents, a, aBytes);
+        memcpy(owner.weights.contents, b, bBytes);
+        id<MTLCommandBuffer> command = [owner.queue commandBuffer];
+        id<MTLComputeCommandEncoder> encoder = [command computeCommandEncoder];
+        if (!encoder) return 3;
+        [encoder setComputePipelineState:owner.pipeline];
+        [encoder setBuffer:owner.input offset:0 atIndex:0];
+        [encoder setBuffer:owner.weights offset:0 atIndex:1];
+        [encoder setBytes:shape length:3*sizeof(uint32_t) atIndex:2];
+        [encoder setBuffer:owner.output offset:0 atIndex:3];
+        [encoder dispatchThreads:MTLSizeMake(rows*cols,1,1)
+            threadsPerThreadgroup:MTLSizeMake(owner.pipeline.threadExecutionWidth,1,1)];
+        [encoder endEncoding];
+        [command commit];
+        [command waitUntilCompleted];
+        if (command.status != MTLCommandBufferStatusCompleted) { NSLog(@"%@", command.error); return 4; }
+        memcpy(out, owner.output.contents, outBytes);
+        return 0;
+    }
+}
+
+void swph_close_transplant(void *owner) {
+    swph_close_forecast(owner);
+}

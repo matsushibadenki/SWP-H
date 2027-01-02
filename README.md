@@ -6,7 +6,17 @@
 
 The CPU experiment holds a delayed input in memory, predicts a healthy readout, and uses prediction errors to select one of 64 weight matrices. A low-rank edit must improve validation error while preserving a specified input subspace. The original weights remain available for rollback. A separate delayed XOR task tests a circuit written directly from a specification.
 
-The roadmap includes a planned study on transferring local weight changes between models. It starts with controlled synthetic circuits to measure how activation alignment affects the transferred capability and the recipient’s existing capabilities. [Weight transfer study plan](docs/weight-transplant.md)
+## Transferring local weights between synthetic circuits
+
+E27 compared direct copying, random placement, and activation alignment with the same eight-weight write budget. Under an unknown orthogonal rotation, aligned transfer achieved 95.14% target accuracy and 97.07% accuracy on the recipient’s existing task. The CPU and Metal runs produced identical trial records. [Study and results](docs/transplant-experiment.md) · [Research plan](docs/weight-transplant.md)
+
+```sh
+cargo run --release --offline --bin transplant -- cpu
+python -m swph.transplant_report runs/transplant-cpu
+# Optional on macOS with Metal
+cargo run --release --offline --features metal --bin transplant -- metal
+python -m swph.transplant_report runs/transplant-cpu --metal runs/transplant-metal
+```
 
 ## Replaying deliveries after an abrupt change
 
