@@ -6,6 +6,8 @@
 
 The CPU experiment holds a delayed input in memory, predicts a healthy readout, and uses prediction errors to select one of 64 weight matrices. A low-rank edit must improve validation error while preserving a specified input subspace. The original weights remain available for rollback. A separate delayed XOR task tests a circuit written directly from a specification.
 
+A planned study tests how contradictions can trigger independent validation and revision of stored claims. It uses synthetic evidence histories with known changes, shared sources, and missing observations. [Hypothesis revision study plan](docs/hypothesis-revision.md)
+
 ## Choosing whether to transfer a weight patch
 
 E28 compares direct copying, alignment, and holding the update when the coordinate family is unknown. With an eight-weight limit, adding a protection bound reduced false approvals among committed transfers from 5.70% to 0.71%. The commit rate fell from 55.81% to 46.97%. [Study and results](docs/transfer-routing.md)
